@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.dprietob.planly</id>
+
+  <name>Planly</name>
+  <summary translatable="yes">Floor plan editor</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <developer id="com.dprietob">
+    <name>Daniel Prieto</name>
+  </developer>
+
+  <description>
+    <p translatable="yes">
+      Planly is a simple, fast floor plan editor. Draw walls on a canvas
+      and instantly see their length in pixels and real-world meters, as
+      well as their angle in degrees.
+    </p>
+    <p translatable="yes">
+      Hold Shift while drawing to snap walls to the 8 cardinal directions
+      (0°, 45°, 90° …). Click on any existing wall to select and edit it.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.dprietob.planly.desktop</launchable>
+
+  <url type="homepage">https://github.com/dprietob/planly</url>
+  <url type="bugtracker">https://github.com/dprietob/planly/issues</url>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-15">
+      <description>
+        <p translatable="yes">Initial release.</p>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1"/>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+</component>

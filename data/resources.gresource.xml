@@ -1,20 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-    <gresource prefix="/com/dprietob/planly">
-        <file>icons/symbolic/new-symbolic.svg</file>
-        <file>icons/symbolic/open-symbolic.svg</file>
-        <file>icons/symbolic/save-symbolic.svg</file>
-        <file>icons/symbolic/export-symbolic.svg</file>
-        <file>icons/symbolic/settings-symbolic.svg</file>
-        <file>icons/symbolic/cursor-symbolic.svg</file>
-        <file>icons/symbolic/bulb-symbolic.svg</file>
-        <file>icons/symbolic/column-symbolic.svg</file>
-        <file>icons/symbolic/door-symbolic.svg</file>
-        <file>icons/symbolic/faucet-symbolic.svg</file>
-        <file>icons/symbolic/outlet-symbolic.svg</file>
-        <file>icons/symbolic/wall-symbolic.svg</file>
-        <file>icons/symbolic/window-symbolic.svg</file>
-        <file>icons/symbolic/furniture-symbolic.svg</file>
-        <file>icons/symbolic/zoom-in-symbolic.svg</file>
-        <file>icons/symbolic/zoom-out-symbolic.svg</file>
-    </gresource>
+  <gresource prefix="/io/github/dprietob/planly/ui">
+    <file alias="window.ui" preprocess="xml-stripblanks">data/ui/window.ui</file>
+    <file alias="tool-bar.ui" preprocess="xml-stripblanks">src/modules/Canvas/ui/tool-bar.ui</file>
+  </gresource>
+  <gresource prefix="/io/github/dprietob/planly">
+    <file alias="shortcuts-dialog.ui" preprocess="xml-stripblanks">data/ui/shortcuts-dialog.ui</file>
+  </gresource>
+  <gresource prefix="/io/github/dprietob/planly/icons/symbolic">
+    <file alias="new-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/new-symbolic.svg</file>
+    <file alias="open-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/open-symbolic.svg</file>
+    <file alias="save-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/save-symbolic.svg</file>
+    <file alias="export-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/export-symbolic.svg</file>
+    <file alias="settings-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/settings-symbolic.svg</file>
+    <file alias="cursor-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/cursor-symbolic.svg</file>
+    <file alias="bulb-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/bulb-symbolic.svg</file>
+    <file alias="column-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/column-symbolic.svg</file>
+    <file alias="door-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/door-symbolic.svg</file>
+    <file alias="faucet-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/faucet-symbolic.svg</file>
+    <file alias="outlet-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/outlet-symbolic.svg</file>
+    <file alias="wall-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/wall-symbolic.svg</file>
+    <file alias="window-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/window-symbolic.svg</file>
+    <file alias="furniture-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/furniture-symbolic.svg</file>
+    <file alias="zoom-in-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/zoom-in-symbolic.svg</file>
+    <file alias="zoom-out-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/zoom-out-symbolic.svg</file>
+  </gresource>
+  <gresource prefix="/io/github/dprietob/planly/icons/scalable/apps">
+    <file alias="io.github.dprietob.planly.svg" preprocess="xml-stripblanks">data/icons/hicolor/scalable/apps/io.github.dprietob.planly.svg</file>
+  </gresource>
+  <gresource prefix="/io/github/dprietob/planly/icons/256x256/apps">
+    <file alias="io.github.dprietob.planly.png">data/icons/hicolor/256x256/apps/io.github.dprietob.planly.png</file>
+  </gresource>
 </gresources>

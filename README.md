@@ -1,158 +1,104 @@
+<img src="data/icons/hicolor/256x256/apps/io.github.dprietob.planly.png?raw=true" width="128" alt="Planly icon">
+
 # Planly
 
-Aplicación para el diseño de planos a escala, escrita en **Vala** con **GTK4** y **libadwaita**.
+A simple and fast floor plan editor for the GNOME desktop.
 
-## Estado
+Planly lets you draw walls on a canvas at real-world scale (200 px = 1 m)
+and see lengths, angles and areas in pixels and meters as you draw.
 
-Work in progress.
+- Draw walls click by click, open or closed, with straight segments or
+  cubic Bézier curves
+- Hold **Shift** while drawing to snap to the 8 cardinal directions
+  (0°, 45°, 90° …)
+- Architectural dimension lines and vertex angles painted on the canvas
+- Select shapes to move, resize and rotate them; double-click to edit
+  their vertices and Bézier handles
+- Zoom with buttons, Ctrl+wheel or Ctrl + / − / 0, with light, dark or
+  system appearance
 
-## Características
+Planly is work in progress: project files (save/open/export) and the
+remaining tools (column, bulb, outlet, door, window, faucet, furniture)
+are not implemented yet.
 
-- Dibuja líneas en un canvas a escala (200 px = 1 metro).
-- Muestra en tiempo real la longitud en píxeles y metros, y el ángulo en grados.
-- Mantén **Shift** mientras dibujas para fijar la línea a las 8 direcciones cardinales (0°, 45°, 90°…).
-- Haz clic sobre cualquier línea existente para seleccionarla.
-- Tema oscuro por defecto; cambiable a claro o del sistema desde el menú de apariencia.
+## Made for GNOME
 
-## Dependencias
+Planly is built with GTK 4 and libadwaita to feel right at home on the
+GNOME desktop, following the GNOME Human Interface Guidelines and
+respecting the system style.
 
-| Dependencia | Versión mínima | Notas                |
-| ----------- | -------------- | -------------------- |
-| Vala        | 0.56           |                      |
-| GTK4        | 4.10           |                      |
-| libadwaita  | 1.4            | `libadwaita-1`       |
-| Meson       | 0.62           | Sistema de build     |
-| Ninja       | —              | Backend de Meson     |
-| gettext     | —              | Herramientas de i18n |
+## Your data stays on your device
 
-En Fedora / RHEL:
+Planly keeps everything local: there is no online account and nothing
+leaves your computer. Application preferences such as the theme and
+window state are stored with GSettings, and the drawing palette can be
+edited in `~/.config/planly/colors.conf`.
+
+## Developing and Building
+
+The easiest way to build and run Planly is with [GNOME Builder]: open the
+project and press Run.
+
+To build the Flatpak from the command line:
 
 ```shell
-sudo dnf install vala vala-devel vala-language-server gtk4-devel libadwaita-devel meson ninja-build gettext-devel
+flatpak install flathub org.gnome.Platform//50 org.gnome.Sdk//50
+flatpak-builder --user --install --force-clean build-flatpak io.github.dprietob.planly.yaml
+flatpak run io.github.dprietob.planly
 ```
 
-En Debian / Ubuntu:
+Or build natively with Meson and Ninja:
 
 ```shell
-sudo apt install valac libvala-dev vala-language-server libgtk-4-dev libadwaita-1-dev meson ninja-build gettext
-```
-
-En Arch Linux:
-
-```shell
-sudo pacman -S vala vala-language-server gtk4 libadwaita meson ninja gettext base-devel
-```
-
-## Compilación y ejecución
-
-```shell
-# Clona el repositorio
-git clone git@github.com:dprietob/planly.git
-cd planly
-
-# Configura el build en el directorio _build/
 meson setup _build
-
-# Compila
 ninja -C _build
-
-# Ejecuta directamente desde el directorio de build
 ./_build/planly
 ```
 
-### Instalación en el sistema
+Run the test suite (unit tests plus desktop/metainfo, translation and
+GSettings validation) with:
 
 ```shell
-# Instala en /usr/local (o el prefix configurado)
-sudo ninja -C _build install
-
-# Ejecuta como cualquier otra aplicación
-planly
+meson test -C _build
 ```
 
-Para desinstalar:
+Dependencies: Vala, GTK 4 (>= 4.21.1), libadwaita (>= 1.9), Meson, Ninja
+and gettext. On Fedora:
 
 ```shell
-sudo ninja -C _build uninstall
+sudo dnf install vala vala-devel gtk4-devel libadwaita-devel meson ninja-build gettext-devel
 ```
 
-### Prefix personalizado
+On Debian/Ubuntu:
 
 ```shell
-# Instalar en ~/.local (sin sudo)
-meson setup _build --prefix ~/.local
-ninja -C _build
-ninja -C _build install
+sudo apt install valac libvala-dev libgtk-4-dev libadwaita-1-dev meson ninja-build gettext
 ```
 
-## Desarrollo
-
-### Recompilar tras cambios
-
-Meson detecta automáticamente los cambios en los ficheros fuente; basta con volver a ejecutar `ninja`:
-
-```shell
-ninja -C _build
-```
-
-Si modificas `meson.build` o `meson_options.txt`, Meson se regenera solo al invocar `ninja`.
-
-### Estructura del proyecto
+### Project structure
 
 ```
 planly/
-├── meson.build                  # Build principal
-├── meson_options.txt            # Opciones: profile (default/development)
-├── src/
-│   ├── config.vapi              # Constantes generadas por Meson (APP_ID, VERSION…)
-│   ├── constants.vala           # Constantes de la aplicación (dimensiones, escala)
-│   ├── utils.vala               # Utilidades matemáticas (redondeo, conversión)
-│   ├── planly.vala              # Punto de entrada y clase Application
-│   ├── gui/
-│   │   ├── draw-mode.vala       # Enum DrawMode: NORMAL / FLATTEN
-│   │   ├── scene.vala           # Canvas principal (Gtk.DrawingArea + Cairo)
-│   │   ├── window.vala          # Ventana principal (Adw.ApplicationWindow)
-│   │   └── components/
-│   │       ├── drawable.vala    # Interfaz Drawable (GObject)
-│   │       └── line.vala        # Entidad Line: geometría, métricas, interacción
-│   └── project/
-│       └── project.vala         # Placeholder para futura gestión de proyectos
-├── data/
-│   ├── com.dprietob.planly.desktop.in   # Acceso directo freedesktop
-│   ├── com.dprietob.planly.appdata.xml.in  # Metadatos GNOME Software / AppStream
-│   └── icons/hicolor/scalable/apps/
-│       └── com.dprietob.planly.svg      # Icono de la aplicación
-└── po/
-    ├── LINGUAS                  # Idiomas disponibles
-    ├── POTFILES                 # Ficheros fuente con cadenas traducibles
-    └── es.po                    # Traducción al español
+├── meson.build
+├── meson_options.txt
+├── io.github.dprietob.planly.yaml    # Flatpak manifest
+├── data/                             # desktop, metainfo, gschema, .ui, icons
+├── po/                               # translations (POTFILES)
+├── tests/                            # unit tests + data/i18n checks
+└── src/
+    ├── Main.vala                     # Application entry point
+    ├── Window.vala                   # shell: composition root and wiring
+    └── modules/Canvas/
+        ├── models/                   # Shape, Wall, Vertex, enums
+        ├── validators/               # WallStoreValidator
+        ├── actions/                  # one action per canvas operation
+        ├── controllers/              # CanvasController (owns the shape store)
+        ├── services/                 # DrawingMath, ColorTheme
+        └── ui/                       # Scene, ToolBar, WallRenderer
 ```
 
-### Añadir un nuevo idioma
+When adding a translatable string to a new file, add the file to
+`po/POTFILES` and refresh the catalog with `ninja -C _build planly-pot`;
+the test suite checks both.
 
-1. Añade el código de idioma a `po/LINGUAS` (p. ej. `fr`).
-2. Genera el fichero `.po` inicial desde el directorio `_build/`:
-
-```shell
-ninja -C _build planly-pot       # Actualiza el fichero .pot
-msginit -l fr -o po/fr.po -i _build/po/planly.pot
-```
-
-3. Traduce las cadenas en `po/fr.po`.
-4. Recompila con `ninja -C _build`.
-
-### Actualizar las cadenas traducibles
-
-Cuando se añaden o modifican cadenas en el código:
-
-```shell
-ninja -C _build planly-update-po
-```
-
-Esto actualiza todos los ficheros `.po` existentes con las nuevas cadenas.
-
-## ID de la aplicación
-
-`com.dprietob.planly`
-
-Sigue la convención de nomenclatura inversa de dominios de freedesktop / GNOME.
+[GNOME Builder]: https://apps.gnome.org/Builder/

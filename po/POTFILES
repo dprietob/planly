@@ -1,6 +1,8 @@
-src/Planly.vala
-src/gui/Window.vala
-src/gui/Scene.vala
-src/gui/components/Wall.vala
-data/com.dprietob.planly.desktop.in
-data/com.dprietob.planly.appdata.xml.in
+src/Window.vala
+src/modules/Canvas/models/Wall.vala
+src/modules/Canvas/validators/WallStoreValidator.vala
+src/modules/Canvas/ui/tool-bar.ui
+data/ui/window.ui
+data/ui/shortcuts-dialog.ui
+data/io.github.dprietob.planly.desktop.in
+data/io.github.dprietob.planly.metainfo.xml.in
