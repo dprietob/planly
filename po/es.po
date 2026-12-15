@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-13 19:53+0200\n"
+"POT-Creation-Date: 2026-12-15 00:44+0100\n"
 "PO-Revision-Date: 2026-04-12 00:00+0000\n"
 "Last-Translator: Daniel Prieto\n"
 "Language-Team: Spanish <es@li.org>\n"
@@ -16,40 +16,40 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/Window.vala:59
+#: src/Window.vala:74
 #, fuzzy
 msgid "Follow System"
 msgstr "Sistema"
 
-#: src/Window.vala:60
+#: src/Window.vala:75
 msgid "Light"
 msgstr "Claro"
 
-#: src/Window.vala:61
+#: src/Window.vala:76
 msgid "Dark"
 msgstr "Oscuro"
 
-#: src/Window.vala:64
+#: src/Window.vala:79
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: src/Window.vala:65
+#: src/Window.vala:80
 msgid "Settings"
 msgstr ""
 
-#: src/Window.vala:66 data/ui/shortcuts-dialog.ui:11
+#: src/Window.vala:81 data/ui/shortcuts-dialog.ui:11
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: src/Window.vala:67
+#: src/Window.vala:82
 msgid "About Planly"
 msgstr ""
 
-#: src/Window.vala:71 data/ui/window.ui:89
+#: src/Window.vala:86 data/ui/window.ui:89
 msgid "Export"
 msgstr ""
 
-#: src/Window.vala:72
+#: src/Window.vala:87
 msgid "Render"
 msgstr ""
 

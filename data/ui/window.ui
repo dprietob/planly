@@ -278,18 +278,12 @@
                 <property name="orientation">horizontal</property>
                 <property name="spacing">0</property>
                 <child>
-                  <object class="PlanlyCanvasToolBar" id="tool_bar"/>
+                  <object class="GtkBox" id="tool_bar_slot"/>
                 </child>
                 <child>
-                  <object class="GtkScrolledWindow">
+                  <object class="GtkScrolledWindow" id="scrolled_window">
                     <property name="hexpand">true</property>
                     <property name="vexpand">true</property>
-                    <child>
-                      <object class="PlanlyCanvasScene" id="scene">
-                        <property name="hexpand">true</property>
-                        <property name="vexpand">true</property>
-                      </object>
-                    </child>
                   </object>
                 </child>
               </object>

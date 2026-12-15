@@ -12,7 +12,9 @@ namespace Planly {
         [GtkChild]
         private unowned Adw.ToastOverlay toast_overlay;
         [GtkChild]
-        private unowned Canvas.Scene scene;
+        private unowned Gtk.Box tool_bar_slot;
+        [GtkChild]
+        private unowned Gtk.ScrolledWindow scrolled_window;
         [GtkChild]
         private unowned Gtk.Label lbl_version;
         [GtkChild]
@@ -31,6 +33,7 @@ namespace Planly {
         private Canvas.CanvasController controller;
         private Canvas.ColorTheme color_theme;
         private Settings settings;
+        private Canvas.Scene scene;
 
         public Window(Gtk.Application application, Canvas.CanvasController controller,
             Canvas.ColorTheme color_theme)
@@ -44,7 +47,19 @@ namespace Planly {
             settings.bind("window-height", this, "default-height", SettingsBindFlags.DEFAULT);
             settings.bind("window-maximized", this, "maximized", SettingsBindFlags.DEFAULT);
 
+            // Custom widgets are created in code and plugged into the
+            // slots declared in window.ui, like queue does with its
+            // sidebar and panel: GtkBuilder cannot instantiate unregistered
+            // custom types from the template.
+            var tool_bar = new Canvas.ToolBar();
+            tool_bar_slot.append(tool_bar);
+
+            scene = new Canvas.Scene();
+            scene.hexpand = true;
+            scene.vexpand = true;
+            scrolled_window.set_child(scene);
             scene.bind_controller(controller, color_theme);
+
             lbl_version.label = Config.VERSION;
 
             setup_menus();

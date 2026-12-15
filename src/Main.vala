@@ -45,11 +45,6 @@ namespace Planly {
                 return;
             }
 
-            // Register the widget types declared in window.ui before the
-            // GtkBuilder template of the window is initialized.
-            typeof(Canvas.Scene);
-            typeof(Canvas.ToolBar);
-
             color_theme = new Canvas.ColorTheme();
             color_theme.load();
             apply_color_scheme(settings.get_string("color-scheme"));
