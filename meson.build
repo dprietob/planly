@@ -69,6 +69,11 @@ planly_sources = files(
   'src/modules/Rendering3D/SceneRenderer.vala',
   'src/modules/Rendering3D/Viewport3D.vala',
   'src/modules/AssetImport/ObjModel.vala',
+  'src/modules/Domain/Node.vala',
+  'src/modules/Domain/WallSegment.vala',
+  'src/modules/Domain/Room.vala',
+  'src/modules/Domain/WallGraph.vala',
+  'src/modules/Domain/FloorPlan.vala',
 )
 
 planly_dependencies = [
@@ -132,6 +137,11 @@ planly_test_sources = files(
   'src/modules/Geometry/BoxBuilder.vala',
   'src/modules/Rendering3D/OrbitCamera.vala',
   'src/modules/AssetImport/ObjModel.vala',
+  'src/modules/Domain/Node.vala',
+  'src/modules/Domain/WallSegment.vala',
+  'src/modules/Domain/Room.vala',
+  'src/modules/Domain/WallGraph.vala',
+  'src/modules/Domain/FloorPlan.vala',
   'tests/Main.vala',
   'tests/DrawingMathTest.vala',
   'tests/WallTest.vala',
@@ -140,6 +150,11 @@ planly_test_sources = files(
   'tests/GeometryTest.vala',
   'tests/OrbitCameraTest.vala',
   'tests/ObjModelTest.vala',
+  'tests/NodeTest.vala',
+  'tests/WallSegmentTest.vala',
+  'tests/WallGraphTest.vala',
+  'tests/RoomTest.vala',
+  'tests/FloorPlanTest.vala',
 )
 
 planly_test_executable = executable(

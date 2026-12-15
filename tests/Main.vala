@@ -9,6 +9,11 @@ int main(string[] arguments)
     PlanlyTests.add_geometry_tests();
     PlanlyTests.add_orbit_camera_tests();
     PlanlyTests.add_obj_model_tests();
+    PlanlyTests.add_node_tests();
+    PlanlyTests.add_wall_segment_tests();
+    PlanlyTests.add_wall_graph_tests();
+    PlanlyTests.add_room_tests();
+    PlanlyTests.add_floor_plan_tests();
 
     return GLib.Test.run();
 }

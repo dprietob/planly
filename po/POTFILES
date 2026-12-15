@@ -1,6 +1,7 @@
 src/Window.vala
 src/modules/Canvas/models/Wall.vala
 src/modules/Canvas/validators/WallStoreValidator.vala
+src/modules/Domain/WallGraph.vala
 src/modules/Canvas/ui/tool-bar.ui
 data/ui/window.ui
 data/ui/shortcuts-dialog.ui

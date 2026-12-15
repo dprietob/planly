@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 02:15+0100\n"
+"POT-Creation-Date: 2026-12-15 02:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,6 +67,30 @@ msgstr ""
 
 #: src/modules/Canvas/validators/WallStoreValidator.vala:26
 msgid "A closed wall needs at least three vertices."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:154
+msgid "Both ends of the wall must belong to the plan."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:158
+msgid "A wall needs two different ends."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:162
+msgid "The wall thickness is too small."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:166
+msgid "The wall height is too small."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:170
+msgid "The wall is too short."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:174
+msgid "There is already a wall between these points."
 msgstr ""
 
 #: src/modules/Canvas/ui/tool-bar.ui:16 data/ui/shortcuts-dialog.ui:34
