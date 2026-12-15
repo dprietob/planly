@@ -1,0 +1,49 @@
+name: Flatpak
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Meson tests
+    runs-on: ubuntu-24.04
+
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      options: --privileged
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Configure, build and test
+        run: |
+          meson setup build
+          ninja -C build
+          meson test -C build --print-errorlogs
+
+  flatpak:
+    name: Build Flatpak
+    runs-on: ubuntu-24.04
+    needs: tests
+
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      options: --privileged
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build Flatpak
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: io.github.dprietob.planly.flatpak
+          manifest-path: io.github.dprietob.planly.yaml
+          verbose: true

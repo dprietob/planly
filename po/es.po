@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-12 00:00+0000\n"
+"POT-Creation-Date: 2026-05-13 19:53+0200\n"
 "PO-Revision-Date: 2026-04-12 00:00+0000\n"
 "Last-Translator: Daniel Prieto\n"
 "Language-Team: Spanish <es@li.org>\n"
@@ -16,62 +16,233 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/gui/scene.vala
-msgid "Pixels: "
-msgstr "Píxeles: "
+#: src/Window.vala:59
+#, fuzzy
+msgid "Follow System"
+msgstr "Sistema"
 
-#: src/gui/scene.vala
-msgid "Meters: "
-msgstr "Metros: "
-
-#: src/gui/scene.vala
-msgid "Degrees: "
-msgstr "Grados: "
-
-#: src/gui/window.vala
-msgid "Dark"
-msgstr "Oscuro"
-
-#: src/gui/window.vala
+#: src/Window.vala:60
 msgid "Light"
 msgstr "Claro"
 
-#: src/gui/window.vala
-msgid "System"
-msgstr "Sistema"
+#: src/Window.vala:61
+msgid "Dark"
+msgstr "Oscuro"
 
-#: src/gui/window.vala
+#: src/Window.vala:64
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: src/gui/window.vala
+#: src/Window.vala:65
+msgid "Settings"
+msgstr ""
+
+#: src/Window.vala:66 data/ui/shortcuts-dialog.ui:11
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/Window.vala:67
+msgid "About Planly"
+msgstr ""
+
+#: src/Window.vala:71 data/ui/window.ui:89
+msgid "Export"
+msgstr ""
+
+#: src/Window.vala:72
+msgid "Render"
+msgstr ""
+
+#: src/modules/Canvas/models/Wall.vala:747
+msgid "Total length"
+msgstr ""
+
+#: src/modules/Canvas/models/Wall.vala:749
+msgid "Area"
+msgstr ""
+
+#: src/modules/Canvas/validators/WallStoreValidator.vala:24
+msgid "The wall segment is too short."
+msgstr ""
+
+#: src/modules/Canvas/validators/WallStoreValidator.vala:26
+msgid "A closed wall needs at least three vertices."
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:16 data/ui/shortcuts-dialog.ui:34
+msgid "Select"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:30 data/ui/shortcuts-dialog.ui:40
+msgid "Wall"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:44 data/ui/shortcuts-dialog.ui:46
+msgid "Column"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:58 data/ui/shortcuts-dialog.ui:52
+msgid "Bulb"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:72 data/ui/shortcuts-dialog.ui:58
+msgid "Outlet"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:86 data/ui/shortcuts-dialog.ui:64
+msgid "Door"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:100 data/ui/shortcuts-dialog.ui:70
+msgid "Window"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:114 data/ui/shortcuts-dialog.ui:76
+msgid "Faucet"
+msgstr ""
+
+#: src/modules/Canvas/ui/tool-bar.ui:128 data/ui/shortcuts-dialog.ui:82
+msgid "Furniture"
+msgstr ""
+
+#: data/ui/window.ui:43
+msgid "Project: Untitled"
+msgstr ""
+
+#: data/ui/window.ui:51
+msgid "New plan"
+msgstr ""
+
+#: data/ui/window.ui:64
+msgid "Open plan"
+msgstr ""
+
+#: data/ui/window.ui:77
+msgid "Save plan"
+msgstr ""
+
+#: data/ui/window.ui:110
 msgid "Main menu"
 msgstr "Menú principal"
 
-#: data/com.dprietob.planly.desktop.in
+#: data/ui/window.ui:136
+msgid "Scale: 1:200"
+msgstr ""
+
+#: data/ui/window.ui:190
+msgid "Units: metric"
+msgstr ""
+
+#: data/ui/window.ui:203
+msgid "Grid: on"
+msgstr ""
+
+#: data/ui/window.ui:218 data/ui/shortcuts-dialog.ui:99
+msgid "Zoom out"
+msgstr ""
+
+#: data/ui/window.ui:231 data/ui/shortcuts-dialog.ui:105
+msgid "Reset zoom"
+msgstr ""
+
+#: data/ui/window.ui:244 data/ui/shortcuts-dialog.ui:93
+msgid "Zoom in"
+msgstr ""
+
+#: data/ui/window.ui:267
+msgid "Not saved yet"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:8
+msgid "General"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:17
+msgid "Quit"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:23
+msgid "About"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:31
+msgid "Tools"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:90
+msgid "Canvas"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:111
+msgid "Snap to 45° increments"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:117
+msgid "Delete"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:123
+msgid "Cancel / Back to transform mode"
+msgstr ""
+
+#: data/io.github.dprietob.planly.desktop.in:2
+#: data/io.github.dprietob.planly.metainfo.xml.in:5
+msgid "Planly"
+msgstr ""
+
+#: data/io.github.dprietob.planly.desktop.in:3
 msgid "Floor Plan Editor"
 msgstr "Editor de planos"
 
-#: data/com.dprietob.planly.desktop.in
+#: data/io.github.dprietob.planly.desktop.in:4
 msgid "Draw and measure floor plans with real-world scale"
 msgstr "Dibuja y mide planos a escala real"
 
-#: data/com.dprietob.planly.appdata.xml.in
+#: data/io.github.dprietob.planly.desktop.in:10
+msgid "plan;floor;draw;measure;architecture;"
+msgstr ""
+
+#: data/io.github.dprietob.planly.metainfo.xml.in:6
 msgid "Floor plan editor"
 msgstr "Editor de planos"
 
-#: data/com.dprietob.planly.appdata.xml.in
-msgid "Planly is a simple, fast floor plan editor. Draw lines on a canvas and instantly see their length in pixels and real-world meters, as well as their angle in degrees."
-msgstr "Planly es un editor de planos sencillo y rápido. Dibuja líneas en el canvas y ve al instante su longitud en píxeles y metros reales, así como su ángulo en grados."
+#: data/io.github.dprietob.planly.metainfo.xml.in:12
+msgid "Daniel Prieto"
+msgstr ""
 
-#: data/com.dprietob.planly.appdata.xml.in
-msgid "Hold Shift while drawing to snap lines to the 8 cardinal directions (0°, 45°, 90° …). Click on any existing line to select it."
-msgstr "Mantén Mayús mientras dibujas para fijar las líneas a las 8 direcciones cardinales (0°, 45°, 90°…). Haz clic sobre cualquier línea existente para seleccionarla."
+#: data/io.github.dprietob.planly.metainfo.xml.in:16
+#, fuzzy
+msgid ""
+"Planly is a simple, fast floor plan editor. Draw walls on a canvas and "
+"instantly see their length in pixels and real-world meters, as well as their "
+"angle in degrees."
+msgstr ""
+"Planly es un editor de planos sencillo y rápido. Dibuja líneas en el canvas "
+"y ve al instante su longitud en píxeles y metros reales, así como su ángulo "
+"en grados."
 
-#: data/com.dprietob.planly.appdata.xml.in
-msgid "Drawing lines on the canvas"
-msgstr "Dibujando líneas en el canvas"
+#: data/io.github.dprietob.planly.metainfo.xml.in:21
+#, fuzzy
+msgid ""
+"Hold Shift while drawing to snap walls to the 8 cardinal directions (0°, "
+"45°, 90° …). Click on any existing wall to select and edit it."
+msgstr ""
+"Mantén Mayús mientras dibujas para fijar las líneas a las 8 direcciones "
+"cardinales (0°, 45°, 90°…). Haz clic sobre cualquier línea existente para "
+"seleccionarla."
 
-#: data/com.dprietob.planly.appdata.xml.in
+#: data/io.github.dprietob.planly.metainfo.xml.in:35
 msgid "Initial release."
 msgstr "Versión inicial."
+
+#~ msgid "Pixels: "
+#~ msgstr "Píxeles: "
+
+#~ msgid "Meters: "
+#~ msgstr "Metros: "
+
+#~ msgid "Degrees: "
+#~ msgstr "Grados: "
+
+#~ msgid "Drawing lines on the canvas"
+#~ msgstr "Dibujando líneas en el canvas"

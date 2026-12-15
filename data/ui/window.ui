@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="libadwaita" version="1.5"/>
+  <template class="PlanlyWindow" parent="AdwApplicationWindow">
+    <property name="title">Planly</property>
+    <property name="default-width">1280</property>
+    <property name="default-height">800</property>
+    <property name="content">
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwToolbarView">
+            <child type="top">
+              <object class="AdwHeaderBar">
+                <child type="start">
+                  <object class="GtkBox">
+                    <property name="orientation">horizontal</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label">&lt;span size='18pt' weight='bold'&gt;Planly&lt;/span&gt;</property>
+                        <property name="use-markup">true</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="lbl_version">
+                        <property name="label">1.0.0</property>
+                        <property name="css-classes">caption</property>
+                        <property name="valign">end</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSeparator">
+                        <property name="orientation">vertical</property>
+                        <property name="margin-start">9</property>
+                        <property name="margin-end">9</property>
+                        <property name="margin-top">4</property>
+                        <property name="margin-bottom">4</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Project: Untitled</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkButton">
+                    <property name="action-name">win.new-doc</property>
+                    <property name="tooltip-text" translatable="yes">New plan</property>
+                    <property name="css-classes">flat</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="resource">/io/github/dprietob/planly/icons/symbolic/new-symbolic.svg</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkButton">
+                    <property name="action-name">win.open-doc</property>
+                    <property name="tooltip-text" translatable="yes">Open plan</property>
+                    <property name="css-classes">flat</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="resource">/io/github/dprietob/planly/icons/symbolic/open-symbolic.svg</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkButton">
+                    <property name="action-name">win.save-doc</property>
+                    <property name="tooltip-text" translatable="yes">Save plan</property>
+                    <property name="css-classes">flat</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="resource">/io/github/dprietob/planly/icons/symbolic/save-symbolic.svg</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkMenuButton" id="export_menu_button">
+                    <property name="tooltip-text" translatable="yes">Export</property>
+                    <property name="css-classes">flat</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="resource">/io/github/dprietob/planly/icons/symbolic/export-symbolic.svg</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkSeparator">
+                    <property name="orientation">vertical</property>
+                    <property name="margin-start">6</property>
+                    <property name="margin-end">6</property>
+                    <property name="margin-top">8</property>
+                    <property name="margin-bottom">8</property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkMenuButton" id="settings_menu_button">
+                    <property name="tooltip-text" translatable="yes">Main menu</property>
+                    <property name="css-classes">flat</property>
+                    <child>
+                      <object class="GtkImage">
+                        <property name="resource">/io/github/dprietob/planly/icons/symbolic/settings-symbolic.svg</property>
+                        <property name="pixel-size">20</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="bottom">
+              <object class="GtkBox">
+                <property name="orientation">horizontal</property>
+                <property name="spacing">5</property>
+                <property name="css-classes">toolbar</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">horizontal</property>
+                    <property name="spacing">5</property>
+                    <property name="valign">center</property>
+                    <property name="margin-start">12</property>
+                    <property name="width-request">400</property>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Scale: 1:200</property>
+                        <property name="css-classes">caption</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSeparator">
+                        <property name="orientation">vertical</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">6</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="lbl_size_px">
+                        <property name="label">—</property>
+                        <property name="css-classes">caption</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSeparator">
+                        <property name="orientation">vertical</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">6</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="lbl_size_m">
+                        <property name="label">—</property>
+                        <property name="css-classes">caption</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSeparator">
+                        <property name="orientation">vertical</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">6</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="lbl_area">
+                        <property name="label">—</property>
+                        <property name="css-classes">caption</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">horizontal</property>
+                    <property name="spacing">5</property>
+                    <property name="hexpand">true</property>
+                    <property name="valign">center</property>
+                    <property name="margin-start">10</property>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Units: metric</property>
+                        <property name="css-classes">caption</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSeparator">
+                        <property name="orientation">vertical</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">6</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Grid: on</property>
+                        <property name="css-classes">caption</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">horizontal</property>
+                    <property name="spacing">5</property>
+                    <property name="valign">center</property>
+                    <property name="margin-start">10</property>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="action-name">win.zoom-out</property>
+                        <property name="tooltip-text" translatable="yes">Zoom out</property>
+                        <property name="css-classes">caption</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="resource">/io/github/dprietob/planly/icons/symbolic/zoom-out-symbolic.svg</property>
+                            <property name="pixel-size">16</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="action-name">win.zoom-reset</property>
+                        <property name="tooltip-text" translatable="yes">Reset zoom</property>
+                        <property name="css-classes">caption</property>
+                        <child>
+                          <object class="GtkLabel" id="lbl_zoom">
+                            <property name="label">100%</property>
+                            <property name="css-classes">caption</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="action-name">win.zoom-in</property>
+                        <property name="tooltip-text" translatable="yes">Zoom in</property>
+                        <property name="css-classes">caption</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="resource">/io/github/dprietob/planly/icons/symbolic/zoom-in-symbolic.svg</property>
+                            <property name="pixel-size">16</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkSeparator">
+                    <property name="orientation">vertical</property>
+                    <property name="margin-start">6</property>
+                    <property name="margin-end">6</property>
+                    <property name="margin-top">6</property>
+                    <property name="margin-bottom">6</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Not saved yet</property>
+                    <property name="css-classes">caption dim-label</property>
+                    <property name="valign">center</property>
+                    <property name="margin-start">10</property>
+                    <property name="margin-end">10</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <property name="content">
+              <object class="GtkBox">
+                <property name="orientation">horizontal</property>
+                <property name="spacing">0</property>
+                <child>
+                  <object class="PlanlyCanvasToolBar" id="tool_bar"/>
+                </child>
+                <child>
+                  <object class="GtkScrolledWindow">
+                    <property name="hexpand">true</property>
+                    <property name="vexpand">true</property>
+                    <child>
+                      <object class="PlanlyCanvasScene" id="scene">
+                        <property name="hexpand">true</property>
+                        <property name="vexpand">true</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </template>
+</interface>

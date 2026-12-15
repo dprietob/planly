@@ -1,0 +1,24 @@
+app-id: io.github.dprietob.planly
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+command: planly
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - '*.a'
+  - '*.la'
+
+modules:
+  - name: planly
+    buildsystem: meson
+    sources:
+      - type: dir
+        path: .
