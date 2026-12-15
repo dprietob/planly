@@ -56,11 +56,25 @@ planly_sources = files(
   'src/modules/Canvas/ui/Scene.vala',
   'src/modules/Canvas/ui/ToolBar.vala',
   'src/modules/Canvas/ui/WallRenderer.vala',
+  'src/modules/Geometry/Vec3.vala',
+  'src/modules/Geometry/Vec2.vala',
+  'src/modules/Geometry/Mat4.vala',
+  'src/modules/Geometry/Ray.vala',
+  'src/modules/Geometry/MeshData.vala',
+  'src/modules/Geometry/BoxBuilder.vala',
+  'src/modules/Rendering3D/OrbitCamera.vala',
+  'src/modules/Rendering3D/ShaderProgram.vala',
+  'src/modules/Rendering3D/Shaders.vala',
+  'src/modules/Rendering3D/GpuMesh.vala',
+  'src/modules/Rendering3D/SceneRenderer.vala',
+  'src/modules/Rendering3D/Viewport3D.vala',
+  'src/modules/AssetImport/ObjModel.vala',
 )
 
 planly_dependencies = [
   dependency('gtk4', version: '>= 4.21.1'),
   dependency('libadwaita-1', version: '>= 1.9'),
+  dependency('epoxy'),
   meson.get_compiler('c').find_library('m'),
 ]
 
@@ -75,7 +89,10 @@ executable(
   planly_sources + planly_resources,
   files('src/Config.vapi'),
   dependencies: planly_dependencies,
-  vala_args: ['--target-glib=2.76'],
+  vala_args: [
+    '--target-glib=2.76',
+    '--vapidir=' + meson.current_source_dir() / 'src/lib',
+  ],
   install: true,
 )
 
@@ -107,18 +124,32 @@ planly_test_sources = files(
   'src/modules/Canvas/controllers/CanvasController.vala',
   'src/modules/Canvas/services/ColorTheme.vala',
   'src/modules/Canvas/services/DrawingMath.vala',
+  'src/modules/Geometry/Vec3.vala',
+  'src/modules/Geometry/Vec2.vala',
+  'src/modules/Geometry/Mat4.vala',
+  'src/modules/Geometry/Ray.vala',
+  'src/modules/Geometry/MeshData.vala',
+  'src/modules/Geometry/BoxBuilder.vala',
+  'src/modules/Rendering3D/OrbitCamera.vala',
+  'src/modules/AssetImport/ObjModel.vala',
   'tests/Main.vala',
   'tests/DrawingMathTest.vala',
   'tests/WallTest.vala',
   'tests/CanvasControllerTest.vala',
   'tests/ColorThemeTest.vala',
+  'tests/GeometryTest.vala',
+  'tests/OrbitCameraTest.vala',
+  'tests/ObjModelTest.vala',
 )
 
 planly_test_executable = executable(
   'planly-tests',
   planly_test_sources,
   dependencies: planly_dependencies,
-  vala_args: ['--target-glib=2.76'],
+  vala_args: [
+    '--target-glib=2.76',
+    '--vapidir=' + meson.current_source_dir() / 'src/lib',
+  ],
   install: false,
 )
 

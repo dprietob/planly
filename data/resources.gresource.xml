@@ -6,6 +6,8 @@
   </gresource>
   <gresource prefix="/io/github/dprietob/planly">
     <file alias="shortcuts-dialog.ui" preprocess="xml-stripblanks">data/ui/shortcuts-dialog.ui</file>
+    <file alias="models/stool.obj">data/models/stool.obj</file>
+    <file alias="models/stool.mtl">data/models/stool.mtl</file>
   </gresource>
   <gresource prefix="/io/github/dprietob/planly/icons/symbolic">
     <file alias="new-symbolic.svg" preprocess="xml-stripblanks">data/icons/symbolic/new-symbolic.svg</file>

@@ -16,6 +16,12 @@ namespace Planly {
         [GtkChild]
         private unowned Gtk.ScrolledWindow scrolled_window;
         [GtkChild]
+        private unowned Gtk.Stack view_stack;
+        [GtkChild]
+        private unowned Gtk.Box viewport_slot;
+        [GtkChild]
+        private unowned Gtk.Box view_switcher_slot;
+        [GtkChild]
         private unowned Gtk.Label lbl_version;
         [GtkChild]
         private unowned Gtk.Label lbl_size_px;
@@ -34,6 +40,7 @@ namespace Planly {
         private Canvas.ColorTheme color_theme;
         private Settings settings;
         private Canvas.Scene scene;
+        private Rendering3D.Viewport3D? viewport = null;
 
         public Window(Gtk.Application application, Canvas.CanvasController controller,
             Canvas.ColorTheme color_theme)
@@ -59,6 +66,11 @@ namespace Planly {
             scene.vexpand = true;
             scrolled_window.set_child(scene);
             scene.bind_controller(controller, color_theme);
+
+            var view_switcher = new Gtk.StackSwitcher();
+            view_switcher.stack = view_stack;
+            view_switcher_slot.append(view_switcher);
+            view_stack.notify["visible-child"].connect(on_view_changed);
 
             lbl_version.label = Config.VERSION;
 
@@ -193,10 +205,39 @@ namespace Planly {
             lbl_area.label = area_m2.length > 0 ? area_m2 : "—";
         }
 
+        // Creates the 3D viewport the first time the 3D page is shown, so a
+        // session that stays in 2D never pays for a GL context. If the driver
+        // cannot provide OpenGL 3.3, the view falls back to 2D with a toast.
+        private void on_view_changed()
+        {
+            if (view_stack.visible_child_name != "view3d") {
+                return;
+            }
+
+            if (viewport == null) {
+                var created = new Rendering3D.Viewport3D();
+                created.set_dark(color_theme.is_dark);
+                created.context_failed.connect((message) => {
+                    GLib.Idle.add(() => {
+                        report(message);
+                        view_stack.visible_child_name = "plan";
+                        return GLib.Source.REMOVE;
+                    });
+                });
+                viewport_slot.append(created);
+                viewport = created;
+            } else {
+                viewport.queue_render();
+            }
+        }
+
         // Redraws the canvas with the new palette after a theme change.
         public void theme_changed()
         {
             scene.theme_changed();
+            if (viewport != null) {
+                viewport.set_dark(color_theme.is_dark);
+            }
         }
     }
 }

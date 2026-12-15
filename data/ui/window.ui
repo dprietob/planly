@@ -12,6 +12,11 @@
           <object class="AdwToolbarView">
             <child type="top">
               <object class="AdwHeaderBar">
+                <property name="title-widget">
+                  <object class="GtkBox" id="view_switcher_slot">
+                    <property name="halign">center</property>
+                  </object>
+                </property>
                 <child type="start">
                   <object class="GtkBox">
                     <property name="orientation">horizontal</property>
@@ -274,16 +279,38 @@
               </object>
             </child>
             <property name="content">
-              <object class="GtkBox">
-                <property name="orientation">horizontal</property>
-                <property name="spacing">0</property>
+              <object class="GtkStack" id="view_stack">
+                <property name="transition-type">crossfade</property>
+                <property name="hexpand">true</property>
+                <property name="vexpand">true</property>
                 <child>
-                  <object class="GtkBox" id="tool_bar_slot"/>
+                  <object class="GtkStackPage">
+                    <property name="name">plan</property>
+                    <property name="title" translatable="yes">2D</property>
+                    <property name="child">
+                      <object class="GtkBox">
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">0</property>
+                        <child>
+                          <object class="GtkBox" id="tool_bar_slot"/>
+                        </child>
+                        <child>
+                          <object class="GtkScrolledWindow" id="scrolled_window">
+                            <property name="hexpand">true</property>
+                            <property name="vexpand">true</property>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                  </object>
                 </child>
                 <child>
-                  <object class="GtkScrolledWindow" id="scrolled_window">
-                    <property name="hexpand">true</property>
-                    <property name="vexpand">true</property>
+                  <object class="GtkStackPage">
+                    <property name="name">view3d</property>
+                    <property name="title" translatable="yes">3D</property>
+                    <property name="child">
+                      <object class="GtkBox" id="viewport_slot"/>
+                    </property>
                   </object>
                 </child>
               </object>
