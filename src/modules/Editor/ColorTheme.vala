@@ -69,6 +69,17 @@ namespace Planly.Editor {
         // North arrow
         public AppColor north_arrow;
         public AppColor north_text;
+
+        // Doors and windows
+        public AppColor opening_fill;
+        public AppColor opening_stroke;
+        public AppColor opening_selected;
+
+        // Columns
+        public AppColor column_fill;
+        public AppColor column_stroke;
+        public AppColor column_hover;
+        public AppColor column_selected;
     }
 
     // Owns the drawing palettes (light and dark) and the optional
@@ -164,6 +175,14 @@ namespace Planly.Editor {
             light.north_arrow = { 0.55, 0.20, 0.20, 0.85 };
             light.north_text = { 0.35, 0.15, 0.15, 0.95 };
 
+            light.opening_fill = { 1.00, 1.00, 1.00, 1.00 };
+            light.opening_stroke = { 0.20, 0.22, 0.26, 1.00 };
+            light.opening_selected = { 0.16, 0.45, 0.85, 1.00 };
+            light.column_fill = { 0.55, 0.57, 0.62, 1.00 };
+            light.column_stroke = { 0.12, 0.13, 0.16, 1.00 };
+            light.column_hover = { 0.20, 0.45, 0.85, 1.00 };
+            light.column_selected = { 0.16, 0.45, 0.85, 1.00 };
+
             // Dark mode
             dark.canvas_background = { 0.10, 0.10, 0.11, 1.00 };
             dark.grid_minor = { 0.72, 0.72, 0.70, 0.12 };
@@ -191,6 +210,14 @@ namespace Planly.Editor {
             dark.snap_line = { 0.20, 0.85, 0.45, 0.55 };
             dark.north_arrow = { 0.95, 0.45, 0.40, 0.90 };
             dark.north_text = { 0.95, 0.70, 0.65, 0.95 };
+
+            dark.opening_fill = { 0.10, 0.10, 0.11, 1.00 };
+            dark.opening_stroke = { 0.90, 0.91, 0.94, 1.00 };
+            dark.opening_selected = { 0.30, 0.62, 1.00, 1.00 };
+            dark.column_fill = { 0.68, 0.70, 0.75, 1.00 };
+            dark.column_stroke = { 0.95, 0.95, 0.97, 1.00 };
+            dark.column_hover = { 0.35, 0.65, 1.00, 1.00 };
+            dark.column_selected = { 0.30, 0.62, 1.00, 1.00 };
 
             active = light;
         }
@@ -348,6 +375,34 @@ namespace Planly.Editor {
                 light.north_text = light_color;
                 dark.north_text = dark_color;
                 break;
+            case "opening_fill":
+                light.opening_fill = light_color;
+                dark.opening_fill = dark_color;
+                break;
+            case "opening_stroke":
+                light.opening_stroke = light_color;
+                dark.opening_stroke = dark_color;
+                break;
+            case "opening_selected":
+                light.opening_selected = light_color;
+                dark.opening_selected = dark_color;
+                break;
+            case "column_fill":
+                light.column_fill = light_color;
+                dark.column_fill = dark_color;
+                break;
+            case "column_stroke":
+                light.column_stroke = light_color;
+                dark.column_stroke = dark_color;
+                break;
+            case "column_hover":
+                light.column_hover = light_color;
+                dark.column_hover = dark_color;
+                break;
+            case "column_selected":
+                light.column_selected = light_color;
+                dark.column_selected = dark_color;
+                break;
             default:
                 // Obsolete keys from older versions are ignored so an
                 // existing colors.conf keeps loading cleanly.
@@ -404,7 +459,18 @@ namespace Planly.Editor {
                 + "\n"
                 + "# ── North arrow ───────────────────────────────────────────────────────\n"
                 + "north_arrow          0.55 0.20 0.20 0.85   0.95 0.45 0.40 0.90\n"
-                + "north_text           0.35 0.15 0.15 0.95   0.95 0.70 0.65 0.95\n";
+                + "north_text           0.35 0.15 0.15 0.95   0.95 0.70 0.65 0.95\n"
+                + "\n"
+                + "# ── Doors and windows ─────────────────────────────────────────────────\n"
+                + "opening_fill         1.00 1.00 1.00 1.00   0.10 0.10 0.11 1.00\n"
+                + "opening_stroke       0.20 0.22 0.26 1.00   0.90 0.91 0.94 1.00\n"
+                + "opening_selected     0.16 0.45 0.85 1.00   0.30 0.62 1.00 1.00\n"
+                + "\n"
+                + "# ── Columns ───────────────────────────────────────────────────────────\n"
+                + "column_fill          0.55 0.57 0.62 1.00   0.68 0.70 0.75 1.00\n"
+                + "column_stroke        0.12 0.13 0.16 1.00   0.95 0.95 0.97 1.00\n"
+                + "column_hover         0.20 0.45 0.85 1.00   0.35 0.65 1.00 1.00\n"
+                + "column_selected      0.16 0.45 0.85 1.00   0.30 0.62 1.00 1.00\n";
 
             try {
                 FileUtils.set_contents (path, content);

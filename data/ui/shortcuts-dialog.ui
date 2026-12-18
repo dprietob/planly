@@ -43,6 +43,27 @@
             <property name="accelerator">&lt;Alt&gt;2</property>
           </object>
         </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Door</property>
+            <property name="action-name">win.active-tool::door</property>
+            <property name="accelerator">&lt;Alt&gt;3</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Window</property>
+            <property name="action-name">win.active-tool::window</property>
+            <property name="accelerator">&lt;Alt&gt;4</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Column</property>
+            <property name="action-name">win.active-tool::column</property>
+            <property name="accelerator">&lt;Alt&gt;5</property>
+          </object>
+        </child>
       </object>
     </child>
     <child>

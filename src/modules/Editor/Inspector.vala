@@ -2,9 +2,10 @@ using Planly.Domain;
 
 namespace Planly.Editor {
 
-    // Right-hand properties panel. It edits the selected wall or vertex and
-    // the project-level defaults, and never owns state: it reads the
-    // controller and writes through its operations, which record undo.
+    // Right-hand properties panel. It edits the selected wall, vertex,
+    // opening or column plus the project-level defaults, and never owns
+    // state: it reads the controller and writes through its operations,
+    // which record undo.
     public class Inspector : Gtk.Box
     {
 
@@ -21,6 +22,19 @@ namespace Planly.Editor {
         private Adw.PreferencesGroup node_group;
         private Adw.SpinRow node_x_row;
         private Adw.SpinRow node_y_row;
+
+        private Adw.PreferencesGroup opening_group;
+        private Adw.SpinRow opening_offset_row;
+        private Adw.SpinRow opening_width_row;
+        private Adw.SpinRow opening_height_row;
+        private Adw.SpinRow opening_sill_row;
+
+        private Adw.PreferencesGroup column_group;
+        private Adw.SpinRow column_x_row;
+        private Adw.SpinRow column_y_row;
+        private Adw.SpinRow column_width_row;
+        private Adw.SpinRow column_depth_row;
+        private Adw.SpinRow column_height_row;
 
         private Adw.PreferencesGroup project_group;
         private Adw.SpinRow default_thickness_row;
@@ -52,10 +66,14 @@ namespace Planly.Editor {
 
             wall_group = build_wall_group ();
             node_group = build_node_group ();
+            opening_group = build_opening_group ();
+            column_group = build_column_group ();
             project_group = build_project_group ();
 
             content.append (wall_group);
             content.append (node_group);
+            content.append (opening_group);
+            content.append (column_group);
             content.append (project_group);
             content.append (build_actions ());
 
@@ -119,6 +137,131 @@ namespace Planly.Editor {
             node_y_row.digits = 2;
             node_y_row.notify["value"].connect (on_node_position_changed);
             group.add (node_y_row);
+
+            return group;
+        }
+
+        private Adw.PreferencesGroup build_opening_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Opening");
+
+            opening_offset_row = new Adw.SpinRow.with_range (0.0, 100.0, 0.05);
+            opening_offset_row.title = _("Offset");
+            opening_offset_row.subtitle = _("From wall start");
+            opening_offset_row.digits = 2;
+            opening_offset_row.notify["value"].connect (() => {
+                if (updating || controller.selected_opening == null) {
+                    return;
+                }
+                controller.set_opening_offset (controller.selected_opening,
+                    controller.units.length_from_display (opening_offset_row.value));
+            });
+            group.add (opening_offset_row);
+
+            opening_width_row = new Adw.SpinRow.with_range (0.1, 20.0, 0.05);
+            opening_width_row.title = _("Width");
+            opening_width_row.digits = 2;
+            opening_width_row.notify["value"].connect (() => {
+                if (updating || controller.selected_opening == null) {
+                    return;
+                }
+                controller.set_opening_width (controller.selected_opening,
+                    controller.units.length_from_display (opening_width_row.value));
+            });
+            group.add (opening_width_row);
+
+            opening_height_row = new Adw.SpinRow.with_range (0.1, 20.0, 0.05);
+            opening_height_row.title = _("Height");
+            opening_height_row.digits = 2;
+            opening_height_row.notify["value"].connect (() => {
+                if (updating || controller.selected_opening == null) {
+                    return;
+                }
+                controller.set_opening_height (controller.selected_opening,
+                    controller.units.length_from_display (opening_height_row.value));
+            });
+            group.add (opening_height_row);
+
+            opening_sill_row = new Adw.SpinRow.with_range (0.0, 20.0, 0.05);
+            opening_sill_row.title = _("Sill");
+            opening_sill_row.digits = 2;
+            opening_sill_row.notify["value"].connect (() => {
+                if (updating || controller.selected_opening == null) {
+                    return;
+                }
+                controller.set_opening_sill (controller.selected_opening,
+                    controller.units.length_from_display (opening_sill_row.value));
+            });
+            group.add (opening_sill_row);
+
+            return group;
+        }
+
+        private Adw.PreferencesGroup build_column_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Column");
+
+            column_x_row = new Adw.SpinRow.with_range (-1000.0, 1000.0, 0.01);
+            column_x_row.title = _("X");
+            column_x_row.digits = 2;
+            column_x_row.notify["value"].connect (() => {
+                if (updating || controller.selected_column == null) {
+                    return;
+                }
+                controller.set_column_x (controller.selected_column,
+                    controller.units.length_from_display (column_x_row.value));
+            });
+            group.add (column_x_row);
+
+            column_y_row = new Adw.SpinRow.with_range (-1000.0, 1000.0, 0.01);
+            column_y_row.title = _("Y");
+            column_y_row.digits = 2;
+            column_y_row.notify["value"].connect (() => {
+                if (updating || controller.selected_column == null) {
+                    return;
+                }
+                controller.set_column_y (controller.selected_column,
+                    controller.units.length_from_display (column_y_row.value));
+            });
+            group.add (column_y_row);
+
+            column_width_row = new Adw.SpinRow.with_range (0.05, 10.0, 0.05);
+            column_width_row.title = _("Width");
+            column_width_row.digits = 2;
+            column_width_row.notify["value"].connect (() => {
+                if (updating || controller.selected_column == null) {
+                    return;
+                }
+                controller.set_column_width (controller.selected_column,
+                    controller.units.length_from_display (column_width_row.value));
+            });
+            group.add (column_width_row);
+
+            column_depth_row = new Adw.SpinRow.with_range (0.05, 10.0, 0.05);
+            column_depth_row.title = _("Depth");
+            column_depth_row.digits = 2;
+            column_depth_row.notify["value"].connect (() => {
+                if (updating || controller.selected_column == null) {
+                    return;
+                }
+                controller.set_column_depth (controller.selected_column,
+                    controller.units.length_from_display (column_depth_row.value));
+            });
+            group.add (column_depth_row);
+
+            column_height_row = new Adw.SpinRow.with_range (0.1, 20.0, 0.05);
+            column_height_row.title = _("Height");
+            column_height_row.digits = 2;
+            column_height_row.notify["value"].connect (() => {
+                if (updating || controller.selected_column == null) {
+                    return;
+                }
+                controller.set_column_height (controller.selected_column,
+                    controller.units.length_from_display (column_height_row.value));
+            });
+            group.add (column_height_row);
 
             return group;
         }
@@ -239,10 +382,15 @@ namespace Planly.Editor {
             var units = controller.units;
             var wall = controller.selected_wall;
             var node = controller.selected_node;
+            var opening = controller.selected_opening;
+            var column = controller.selected_column;
 
             wall_group.visible = wall != null;
             node_group.visible = node != null;
-            delete_button.sensitive = wall != null || node != null;
+            opening_group.visible = opening != null;
+            column_group.visible = column != null;
+            delete_button.sensitive = wall != null || node != null || opening != null
+                || column != null;
 
             if (wall != null) {
                 length_row.subtitle = units.length_suffix ();
@@ -263,6 +411,32 @@ namespace Planly.Editor {
                 node_x_row.value = units.display_length (node.x);
                 node_y_row.subtitle = units.length_suffix ();
                 node_y_row.value = units.display_length (node.y);
+            }
+
+            if (opening != null) {
+                opening_group.title = opening.is_door ? _("Door") : _("Window");
+                opening_offset_row.subtitle = units.length_suffix ();
+                opening_offset_row.value = units.display_length (opening.offset);
+                opening_width_row.subtitle = units.length_suffix ();
+                opening_width_row.value = units.display_length (opening.width);
+                opening_height_row.subtitle = units.length_suffix ();
+                opening_height_row.value = units.display_length (opening.height);
+                opening_sill_row.subtitle = units.length_suffix ();
+                opening_sill_row.value = units.display_length (opening.sill);
+                opening_sill_row.sensitive = !opening.is_door;
+            }
+
+            if (column != null) {
+                column_x_row.subtitle = units.length_suffix ();
+                column_x_row.value = units.display_length (column.x);
+                column_y_row.subtitle = units.length_suffix ();
+                column_y_row.value = units.display_length (column.y);
+                column_width_row.subtitle = units.length_suffix ();
+                column_width_row.value = units.display_length (column.width);
+                column_depth_row.subtitle = units.length_suffix ();
+                column_depth_row.value = units.display_length (column.depth);
+                column_height_row.subtitle = units.length_suffix ();
+                column_height_row.value = units.display_length (column.height);
             }
 
             default_thickness_row.subtitle = units.thickness_suffix ();

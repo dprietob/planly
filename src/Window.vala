@@ -173,6 +173,9 @@ namespace Planly {
             application.set_accels_for_action ("win.render-doc", { "<Control>r" });
             application.set_accels_for_action ("win.active-tool('select')", { "<Alt>1" });
             application.set_accels_for_action ("win.active-tool('wall')", { "<Alt>2" });
+            application.set_accels_for_action ("win.active-tool('door')", { "<Alt>3" });
+            application.set_accels_for_action ("win.active-tool('window')", { "<Alt>4" });
+            application.set_accels_for_action ("win.active-tool('column')", { "<Alt>5" });
             application.set_accels_for_action ("win.zoom-in", { "<Control>plus" });
             application.set_accels_for_action ("win.zoom-out", { "<Control>minus" });
             application.set_accels_for_action ("win.zoom-reset", { "<Control>0" });
@@ -192,12 +195,34 @@ namespace Planly {
 
         private static Editor.EditorTool tool_from_key (string key)
         {
-            return key == "wall" ? Editor.EditorTool.WALL : Editor.EditorTool.SELECT;
+            switch (key) {
+            case "wall":
+                return Editor.EditorTool.WALL;
+            case "door":
+                return Editor.EditorTool.DOOR;
+            case "window":
+                return Editor.EditorTool.WINDOW;
+            case "column":
+                return Editor.EditorTool.COLUMN;
+            default:
+                return Editor.EditorTool.SELECT;
+            }
         }
 
         private static string tool_key (Editor.EditorTool tool)
         {
-            return tool == Editor.EditorTool.WALL ? "wall" : "select";
+            switch (tool) {
+            case Editor.EditorTool.WALL:
+                return "wall";
+            case Editor.EditorTool.DOOR:
+                return "door";
+            case Editor.EditorTool.WINDOW:
+                return "window";
+            case Editor.EditorTool.COLUMN:
+                return "column";
+            default:
+                return "select";
+            }
         }
 
         // Connects controller and view signals to the shell widgets.

@@ -38,6 +38,48 @@
       </object>
     </child>
     <child>
+      <object class="GtkToggleButton" id="tool_door_button">
+        <property name="width-request">40</property>
+        <property name="height-request">40</property>
+        <property name="tooltip-text" translatable="yes">Place a door (D)</property>
+        <property name="css-classes">flat</property>
+        <child>
+          <object class="GtkImage">
+            <property name="resource">/io/github/dprietob/planly/icons/symbolic/door-symbolic.svg</property>
+            <property name="pixel-size">20</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkToggleButton" id="tool_window_button">
+        <property name="width-request">40</property>
+        <property name="height-request">40</property>
+        <property name="tooltip-text" translatable="yes">Place a window (N)</property>
+        <property name="css-classes">flat</property>
+        <child>
+          <object class="GtkImage">
+            <property name="resource">/io/github/dprietob/planly/icons/symbolic/window-symbolic.svg</property>
+            <property name="pixel-size">20</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkToggleButton" id="tool_column_button">
+        <property name="width-request">40</property>
+        <property name="height-request">40</property>
+        <property name="tooltip-text" translatable="yes">Place a column (C)</property>
+        <property name="css-classes">flat</property>
+        <child>
+          <object class="GtkImage">
+            <property name="resource">/io/github/dprietob/planly/icons/symbolic/column-symbolic.svg</property>
+            <property name="pixel-size">20</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
       <object class="GtkSeparator">
         <property name="margin-top">4</property>
         <property name="margin-bottom">4</property>

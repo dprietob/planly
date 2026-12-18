@@ -28,9 +28,11 @@ namespace Planly.Domain {
 
         private GLib.GenericArray<Node> node_list = new GLib.GenericArray<Node> ();
         private GLib.GenericArray<WallSegment> wall_list = new GLib.GenericArray<WallSegment> ();
+        private GLib.GenericArray<Opening> opening_list = new GLib.GenericArray<Opening> ();
 
         private uint next_node_id = 1;
         private uint next_wall_id = 1;
+        private uint next_opening_id = 1;
 
         public int node_count {
             get {
@@ -41,6 +43,12 @@ namespace Planly.Domain {
         public int wall_count {
             get {
                 return wall_list.length;
+            }
+        }
+
+        public int opening_count {
+            get {
+                return opening_list.length;
             }
         }
 
@@ -72,12 +80,47 @@ namespace Planly.Domain {
             return copy;
         }
 
+        public Opening[] openings ()
+        {
+            Opening[] copy = {};
+            foreach (var opening in opening_list) {
+                copy += opening;
+            }
+            return copy;
+        }
+
+        // Openings hosted by one wall, ordered from start to end.
+        public Opening[] openings_on (WallSegment wall)
+        {
+            Opening[] matches = {};
+            foreach (var opening in opening_list) {
+                if (opening.wall == wall) {
+                    matches += opening;
+                }
+            }
+            // Insertion sort by offset: a wall holds only a handful of
+            // openings and keeping the result ordered makes geometry and
+            // hit testing deterministic.
+            for (uint index = 1; index < matches.length; index++) {
+                var opening = matches[index];
+                int position = (int) index - 1;
+                while (position >= 0 && matches[position].offset > opening.offset) {
+                    matches[position + 1] = matches[position];
+                    position--;
+                }
+                matches[position + 1] = opening;
+            }
+            return matches;
+        }
+
         public void clear ()
         {
             node_list = new GLib.GenericArray<Node> ();
             wall_list = new GLib.GenericArray<WallSegment> ();
+            opening_list = new GLib.GenericArray<Opening> ();
             next_node_id = 1;
             next_wall_id = 1;
+            next_opening_id = 1;
         }
 
         // Copies the graph into plain values. The ids travel with the copy,
@@ -100,9 +143,26 @@ namespace Planly.Domain {
                 wall_cursor++;
             }
 
-            var state = new PlanState (nodes, walls);
+            OpeningState[] openings = new OpeningState[opening_list.length];
+            int opening_cursor = 0;
+            foreach (var opening in opening_list) {
+                openings[opening_cursor] = {
+                    opening.id,
+                    opening.wall.id,
+                    (int) opening.kind,
+                    opening.offset,
+                    opening.width,
+                    opening.height,
+                    opening.sill
+                };
+                opening_cursor++;
+            }
+
+            ColumnState[] columns = {};
+            var state = new PlanState (nodes, walls, openings, columns);
             state.next_node_id = next_node_id;
             state.next_wall_id = next_wall_id;
+            state.next_opening_id = next_opening_id;
             return state;
         }
 
@@ -121,6 +181,8 @@ namespace Planly.Domain {
                 nodes_by_id.insert (node_state.id, node);
             }
 
+            var walls_by_id = new GLib.HashTable<uint, WallSegment> (
+                GLib.direct_hash, GLib.direct_equal);
             foreach (var wall_state in state.walls) {
                 var start = nodes_by_id.lookup (wall_state.start_id);
                 var end = nodes_by_id.lookup (wall_state.end_id);
@@ -131,10 +193,26 @@ namespace Planly.Domain {
                     wall_state.thickness, wall_state.height);
                 wall.id = wall_state.id;
                 wall_list.add (wall);
+                walls_by_id.insert (wall_state.id, wall);
+            }
+
+            foreach (var opening_state in state.openings) {
+                var wall = walls_by_id.lookup (opening_state.wall_id);
+                if (wall == null) {
+                    continue;
+                }
+                var opening = new Opening ((OpeningKind) opening_state.kind, wall);
+                opening.id = opening_state.id;
+                opening.offset = opening_state.offset;
+                opening.width = opening_state.width;
+                opening.height = opening_state.height;
+                opening.sill = opening_state.sill;
+                opening_list.add (opening);
             }
 
             next_node_id = state.next_node_id;
             next_wall_id = state.next_wall_id;
+            next_opening_id = state.next_opening_id;
             remove_orphan_nodes ();
         }
 
@@ -355,10 +433,59 @@ namespace Planly.Domain {
                 return;
             }
 
+            var original_openings = openings_on (wall);
+            double split_distance = wall.start.distance_to (node);
             var tail = new WallSegment.with_dimensions (node, wall.end, wall.thickness, wall.height);
             tail.id = next_wall_id++;
             wall.set_endpoints (wall.start, node);
             wall_list.insert ((int) index + 1, tail);
+            migrate_openings (original_openings, wall, tail, split_distance);
+        }
+
+        // Keeps openings when a wall is split: each opening follows the half
+        // that contains its centre and its offset is rebased on the new start.
+        private void migrate_openings (Opening[] openings, WallSegment first,
+            WallSegment second, double split_distance)
+        {
+            foreach (var opening in openings) {
+                if (opening.offset >= split_distance) {
+                    opening.wall = second;
+                    opening.offset -= split_distance;
+                }
+            }
+            fit_openings_on_wall (first);
+            fit_openings_on_wall (second);
+        }
+
+        // Re-fits the openings of a wall after the wall shrank or was split.
+        // Openings keep their order and never overlap: one that no longer
+        // fits between its neighbours and the wall ends is dropped rather
+        // than left in an invalid position.
+        private void fit_openings_on_wall (WallSegment wall)
+        {
+            double wall_length = wall.length;
+            double previous_end = 0.0;
+            foreach (var opening in openings_on (wall)) {
+                if (wall_length + POSITION_EPSILON < Opening.MINIMUM_WIDTH
+                    || opening.width > wall_length + POSITION_EPSILON) {
+                    remove_opening_internal (opening);
+                    continue;
+                }
+                double minimum_offset = opening.width / 2.0;
+                double maximum_offset = wall_length - opening.width / 2.0;
+                double offset = opening.offset.clamp (minimum_offset, maximum_offset);
+                double start = offset - opening.width / 2.0;
+                if (start < previous_end - POSITION_EPSILON) {
+                    offset = previous_end + opening.width / 2.0;
+                    if (offset > maximum_offset + POSITION_EPSILON) {
+                        remove_opening_internal (opening);
+                        continue;
+                    }
+                    offset = offset.clamp (minimum_offset, maximum_offset);
+                }
+                opening.offset = offset;
+                previous_end = offset + opening.width / 2.0;
+            }
         }
 
         public bool remove_wall (WallSegment wall)
@@ -368,6 +495,7 @@ namespace Planly.Domain {
                 return false;
             }
             wall_list.remove_index (index);
+            remove_openings_for_wall (wall);
             remove_orphan_nodes ();
             return true;
         }
@@ -381,13 +509,181 @@ namespace Planly.Domain {
             uint index = 0;
             while (index < wall_list.length) {
                 if (wall_list[index].touches (node)) {
+                    var wall = wall_list[index];
                     wall_list.remove_index (index);
+                    remove_openings_for_wall (wall);
                 } else {
                     index++;
                 }
             }
             node_list.remove (node);
             remove_orphan_nodes ();
+            return true;
+        }
+
+        // ---- Openings --------------------------------------------------
+
+        // Adds a door or window to a wall. The offset is the centre of the
+        // opening from the wall start; invalid sizes or overlaps are
+        // rejected with a localized message.
+        public Opening? add_opening (WallSegment wall, OpeningKind kind, double offset,
+            double width, double height, double sill, out string? error)
+        {
+            error = null;
+            if (!validate_opening (wall, null, offset, width, height, sill, out error)) {
+                return null;
+            }
+
+            var opening = new Opening (kind, wall);
+            opening.id = next_opening_id++;
+            opening.offset = offset;
+            opening.width = width;
+            opening.height = height;
+            opening.sill = kind == OpeningKind.DOOR ? 0.0 : sill;
+            opening_list.add (opening);
+            return opening;
+        }
+
+        // Slides an opening along its wall, keeping every other property.
+        public bool move_opening (Opening opening, double offset, out string? error)
+        {
+            error = null;
+            if (opening == null || !contains_opening (opening)) {
+                error = _("The opening does not belong to the plan.");
+                return false;
+            }
+            if (!validate_opening (opening.wall, opening, offset, opening.width,
+                opening.height, opening.sill, out error)) {
+                return false;
+            }
+            opening.offset = offset;
+            return true;
+        }
+
+        // Changes the cut of an opening; its centre stays where it was.
+        public bool resize_opening (Opening opening, double width, double height,
+            double sill, out string? error)
+        {
+            error = null;
+            if (opening == null || !contains_opening (opening)) {
+                error = _("The opening does not belong to the plan.");
+                return false;
+            }
+            if (!validate_opening (opening.wall, opening, opening.offset, width,
+                height, sill, out error)) {
+                return false;
+            }
+            opening.width = width;
+            opening.height = height;
+            opening.sill = opening.kind == OpeningKind.DOOR ? 0.0 : sill;
+            return true;
+        }
+
+        public bool remove_opening (Opening opening)
+        {
+            if (opening == null || !contains_opening (opening)) {
+                return false;
+            }
+            return remove_opening_internal (opening);
+        }
+
+        private bool remove_opening_internal (Opening opening)
+        {
+            for (uint index = 0; index < opening_list.length; index++) {
+                if (opening_list[index] == opening) {
+                    opening_list.remove_index (index);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void remove_openings_for_wall (WallSegment wall)
+        {
+            uint index = 0;
+            while (index < opening_list.length) {
+                if (opening_list[index].wall == wall) {
+                    opening_list.remove_index (index);
+                } else {
+                    index++;
+                }
+            }
+        }
+
+        // Opening under the point, or null. Ties go to the opening whose
+        // centre is closest.
+        public Opening? opening_at (double x, double y, double tolerance)
+        {
+            Opening? best = null;
+            double best_score = double.MAX;
+            foreach (var opening in opening_list) {
+                if (!opening.contains (x, y, tolerance)) {
+                    continue;
+                }
+                double score = Math.fabs (opening.wall.offset_at (x, y) - opening.offset);
+                if (score < best_score) {
+                    best_score = score;
+                    best = opening;
+                }
+            }
+            return best;
+        }
+
+        private bool contains_opening (Opening opening)
+        {
+            for (uint index = 0; index < opening_list.length; index++) {
+                if (opening_list[index] == opening) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool validate_opening (WallSegment wall, Opening? ignored,
+            double offset, double width, double height, double sill, out string? error)
+        {
+            error = null;
+            if (wall == null || !contains_wall (wall)) {
+                error = _("The opening must be hosted by a wall of the plan.");
+                return false;
+            }
+            if (!(offset == offset) || !(width == width) || !(height == height)
+                || !(sill == sill)) {
+                error = _("The opening has an invalid size.");
+                return false;
+            }
+            if (!(width >= Opening.MINIMUM_WIDTH)) {
+                error = _("The opening is too narrow.");
+                return false;
+            }
+            if (!(height >= Opening.MINIMUM_HEIGHT)) {
+                error = _("The opening is too low.");
+                return false;
+            }
+            if (!(sill >= Opening.MINIMUM_SILL)) {
+                error = _("The opening sill cannot be negative.");
+                return false;
+            }
+            double start = offset - width / 2.0;
+            double end = offset + width / 2.0;
+            if (start < -POSITION_EPSILON || end > wall.length + POSITION_EPSILON) {
+                error = _("The opening does not fit along the wall.");
+                return false;
+            }
+            if (sill + height > wall.height + POSITION_EPSILON) {
+                error = _("The opening is taller than the wall.");
+                return false;
+            }
+            foreach (var other in opening_list) {
+                if (other == ignored || other.wall != wall) {
+                    continue;
+                }
+                if (start < other.end_offset - POSITION_EPSILON
+                    && end > other.start_offset + POSITION_EPSILON) {
+                    error = _("The opening overlaps another opening on this wall.");
+                    return false;
+                }
+            }
             return true;
         }
 
@@ -410,6 +706,9 @@ namespace Planly.Domain {
             }
             prune_walls ();
             remove_orphan_nodes ();
+            foreach (var wall in walls ()) {
+                fit_openings_on_wall (wall);
+            }
         }
 
         private void merge_node_into (Node absorbed, Node keeper)
@@ -436,6 +735,7 @@ namespace Planly.Domain {
                     || find_wall_between (wall.start, wall.end, wall) != null;
                 if (degenerate) {
                     wall_list.remove_index (index);
+                    remove_openings_for_wall (wall);
                 } else {
                     index++;
                 }
@@ -498,6 +798,9 @@ namespace Planly.Domain {
             split_all_crossings ();
             prune_walls ();
             remove_orphan_nodes ();
+            foreach (var wall in walls ()) {
+                fit_openings_on_wall (wall);
+            }
         }
 
         // Splits every pair of walls that properly cross. Each split makes

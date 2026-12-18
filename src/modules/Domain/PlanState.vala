@@ -20,29 +20,62 @@ namespace Planly.Domain {
         public double height;
     }
 
-    // Immutable copy of the wall graph. The editor keeps one of these per
-    // undo step: plans are small and copying plain values is far simpler to
-    // get right than inverse operations for every edit.
+    // Value snapshot of one opening. The wall is referenced by its stable
+    // id; kind is stored as an int so the struct stays plain data.
+    public struct OpeningState
+    {
+        public uint id;
+        public uint wall_id;
+        public int kind;
+        public double offset;
+        public double width;
+        public double height;
+        public double sill;
+    }
+
+    // Value snapshot of one column.
+    public struct ColumnState
+    {
+        public uint id;
+        public double x;
+        public double y;
+        public double width;
+        public double depth;
+        public double height;
+    }
+
+    // Immutable copy of the editable plan contents. The editor keeps one of
+    // these per undo step: plans are small and copying plain values is far
+    // simpler to get right than inverse operations for every edit.
     public class PlanState : Object
     {
 
         public NodeState[] nodes;
         public WallState[] walls;
+        public OpeningState[] openings;
+        public ColumnState[] columns;
 
         public uint next_node_id = 1;
         public uint next_wall_id = 1;
+        public uint next_opening_id = 1;
+        public uint next_column_id = 1;
 
-        public PlanState (NodeState[] nodes, WallState[] walls)
+        public PlanState (NodeState[] nodes, WallState[] walls,
+            OpeningState[] openings, ColumnState[] columns)
         {
             this.nodes = nodes;
             this.walls = walls;
+            this.openings = openings;
+            this.columns = columns;
         }
 
         // Structural comparison, used by the tests and by the editor to drop
         // no-op undo entries.
         public bool equals (PlanState other)
         {
-            if (nodes.length != other.nodes.length || walls.length != other.walls.length) {
+            if (nodes.length != other.nodes.length || walls.length != other.walls.length
+                || openings.length != other.openings.length
+                || columns.length != other.columns.length) {
                 return false;
             }
             for (int index = 0; index < nodes.length; index++) {
@@ -58,6 +91,27 @@ namespace Planly.Domain {
                     || walls[index].end_id != other.walls[index].end_id
                     || !doubles_close (walls[index].thickness, other.walls[index].thickness)
                     || !doubles_close (walls[index].height, other.walls[index].height)) {
+                    return false;
+                }
+            }
+            for (int index = 0; index < openings.length; index++) {
+                if (openings[index].id != other.openings[index].id
+                    || openings[index].wall_id != other.openings[index].wall_id
+                    || openings[index].kind != other.openings[index].kind
+                    || !doubles_close (openings[index].offset, other.openings[index].offset)
+                    || !doubles_close (openings[index].width, other.openings[index].width)
+                    || !doubles_close (openings[index].height, other.openings[index].height)
+                    || !doubles_close (openings[index].sill, other.openings[index].sill)) {
+                    return false;
+                }
+            }
+            for (int index = 0; index < columns.length; index++) {
+                if (columns[index].id != other.columns[index].id
+                    || !doubles_close (columns[index].x, other.columns[index].x)
+                    || !doubles_close (columns[index].y, other.columns[index].y)
+                    || !doubles_close (columns[index].width, other.columns[index].width)
+                    || !doubles_close (columns[index].depth, other.columns[index].depth)
+                    || !doubles_close (columns[index].height, other.columns[index].height)) {
                     return false;
                 }
             }

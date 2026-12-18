@@ -107,6 +107,52 @@ namespace Planly.Domain {
             return corners;
         }
 
+        // Point at a distance along the wall from start and a lateral offset
+        // from the centreline. Positive lateral goes to the left of the
+        // start-to-end direction, matching outline()'s left corners.
+        public PlanPoint point_at (double offset, double lateral)
+        {
+            double delta_x = end.x - start.x;
+            double delta_y = end.y - start.y;
+            double length = Math.sqrt (delta_x * delta_x + delta_y * delta_y);
+            if (length <= 0.0) {
+                return { start.x, start.y };
+            }
+            double unit_x = delta_x / length;
+            double unit_y = delta_y / length;
+            return {
+                start.x + unit_x * offset - unit_y * lateral,
+                start.y + unit_y * offset + unit_x * lateral
+            };
+        }
+
+        // Distance of the projection of (x, y) along the infinite wall line
+        // measured from start, in meters. Can be negative or longer than the
+        // wall.
+        public double offset_at (double x, double y)
+        {
+            double delta_x = end.x - start.x;
+            double delta_y = end.y - start.y;
+            double length = Math.sqrt (delta_x * delta_x + delta_y * delta_y);
+            if (length <= 0.0) {
+                return 0.0;
+            }
+            return ((x - start.x) * delta_x + (y - start.y) * delta_y) / length;
+        }
+
+        // Signed distance of (x, y) from the wall centreline, positive on
+        // the left of the start-to-end direction.
+        public double lateral_at (double x, double y)
+        {
+            double delta_x = end.x - start.x;
+            double delta_y = end.y - start.y;
+            double length = Math.sqrt (delta_x * delta_x + delta_y * delta_y);
+            if (length <= 0.0) {
+                return 0.0;
+            }
+            return ((x - start.x) * (-delta_y) + (y - start.y) * delta_x) / length;
+        }
+
         // The other end of the wall, or null when the node does not belong to it.
         public Node? other_end (Node node)
         {

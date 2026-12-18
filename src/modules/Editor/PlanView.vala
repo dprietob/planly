@@ -29,10 +29,14 @@ namespace Planly.Editor {
 
         private Planly.Domain.Node? dragged_node = null;
         private WallSegment? dragged_wall = null;
+        private Opening? dragged_opening = null;
+        private Column? dragged_column = null;
         private double drag_origin_x = 0.0;
         private double drag_origin_y = 0.0;
         private double drag_applied_x = 0.0;
         private double drag_applied_y = 0.0;
+        private double drag_column_offset_x = 0.0;
+        private double drag_column_offset_y = 0.0;
 
         private double cursor_world_x = 0.0;
         private double cursor_world_y = 0.0;
@@ -164,10 +168,27 @@ namespace Planly.Editor {
 
         private void update_paint_state (double world_x, double world_y)
         {
+            paint_state.hover_node = null;
+            paint_state.hover_opening = null;
+            paint_state.hover_column = null;
+            paint_state.hover_wall = null;
+
             var node = controller.node_at (world_x, world_y);
-            paint_state.hover_node = node;
-            paint_state.hover_wall = node == null
-                ? controller.wall_at (world_x, world_y) : null;
+            if (node != null) {
+                paint_state.hover_node = node;
+            } else {
+                var opening = controller.opening_at (world_x, world_y);
+                if (opening != null) {
+                    paint_state.hover_opening = opening;
+                } else {
+                    var column = controller.column_at (world_x, world_y);
+                    if (column != null) {
+                        paint_state.hover_column = column;
+                    } else {
+                        paint_state.hover_wall = controller.wall_at (world_x, world_y);
+                    }
+                }
+            }
             update_cursor ();
         }
 
@@ -177,11 +198,13 @@ namespace Planly.Editor {
                 set_cursor_from_name ("grabbing");
                 return;
             }
-            if (controller.tool == EditorTool.WALL) {
+            if (controller.tool != EditorTool.SELECT) {
                 set_cursor_from_name ("crosshair");
                 return;
             }
-            if (paint_state.hover_node != null || paint_state.hover_wall != null) {
+            if (paint_state.hover_node != null || paint_state.hover_wall != null
+                || paint_state.hover_opening != null
+                || paint_state.hover_column != null) {
                 set_cursor_from_name ("pointer");
             } else {
                 set_cursor_from_name ("default");
@@ -236,6 +259,11 @@ namespace Planly.Editor {
                 return;
             }
 
+            if (controller.tool != EditorTool.SELECT) {
+                controller.place_at (world_x, world_y);
+                return;
+            }
+
             // Select tool: pick, then start dragging what was picked.
             controller.select_at (world_x, world_y);
             if (controller.selected_node != null) {
@@ -248,6 +276,14 @@ namespace Planly.Editor {
                 drag_applied_x = 0.0;
                 drag_applied_y = 0.0;
                 controller.begin_edit ();
+            } else if (controller.selected_opening != null) {
+                dragged_opening = controller.selected_opening;
+                controller.begin_edit ();
+            } else if (controller.selected_column != null) {
+                dragged_column = controller.selected_column;
+                drag_column_offset_x = dragged_column.x - world_x;
+                drag_column_offset_y = dragged_column.y - world_y;
+                controller.begin_edit ();
             }
         }
 
@@ -258,11 +294,14 @@ namespace Planly.Editor {
 
         private void end_drag ()
         {
-            if (dragged_node == null && dragged_wall == null) {
+            if (dragged_node == null && dragged_wall == null
+                && dragged_opening == null && dragged_column == null) {
                 return;
             }
             dragged_node = null;
             dragged_wall = null;
+            dragged_opening = null;
+            dragged_column = null;
             controller.finish_edit ();
             update_paint_state (cursor_world_x, cursor_world_y);
         }
@@ -311,20 +350,33 @@ namespace Planly.Editor {
                 paint_state.show_cursor = true;
                 paint_state.hover_node = null;
                 paint_state.hover_wall = null;
+                paint_state.hover_opening = null;
+                paint_state.hover_column = null;
             } else if (dragged_wall != null) {
                 double raw_delta_x = world_x - drag_origin_x;
                 double raw_delta_y = world_y - drag_origin_y;
-                double snapped_delta_x = Math.round (raw_delta_x
-                    / EditorController.GRID_SNAP_METERS)
-                    * EditorController.GRID_SNAP_METERS;
-                double snapped_delta_y = Math.round (raw_delta_y
-                    / EditorController.GRID_SNAP_METERS)
-                    * EditorController.GRID_SNAP_METERS;
+                double snapped_delta_x = EditorController.snap_to_grid (raw_delta_x);
+                double snapped_delta_y = EditorController.snap_to_grid (raw_delta_y);
                 controller.translate_wall (dragged_wall,
                     snapped_delta_x - drag_applied_x,
                     snapped_delta_y - drag_applied_y);
                 drag_applied_x = snapped_delta_x;
                 drag_applied_y = snapped_delta_y;
+                paint_state.show_snap = false;
+            } else if (dragged_opening != null) {
+                var wall = dragged_opening.wall;
+                double offset = EditorController.snap_to_grid (
+                    wall.offset_at (world_x, world_y));
+                offset = offset.clamp (dragged_opening.width / 2.0,
+                    wall.length - dragged_opening.width / 2.0);
+                controller.move_opening (dragged_opening, offset);
+                paint_state.show_snap = false;
+            } else if (dragged_column != null) {
+                double target_x = EditorController.snap_to_grid (
+                    world_x + drag_column_offset_x);
+                double target_y = EditorController.snap_to_grid (
+                    world_y + drag_column_offset_y);
+                controller.move_column (dragged_column, target_x, target_y);
                 paint_state.show_snap = false;
             } else if (controller.tool == EditorTool.WALL && controller.draft != null) {
                 controller.update_draft (world_x, world_y,
@@ -360,6 +412,8 @@ namespace Planly.Editor {
             paint_state.show_cursor = true;
             paint_state.hover_node = null;
             paint_state.hover_wall = null;
+            paint_state.hover_opening = null;
+            paint_state.hover_column = null;
         }
 
         private void on_leave ()
@@ -367,6 +421,8 @@ namespace Planly.Editor {
             cursor_valid = false;
             paint_state.hover_node = null;
             paint_state.hover_wall = null;
+            paint_state.hover_opening = null;
+            paint_state.hover_column = null;
             paint_state.show_snap = false;
             paint_state.snap = null;
             queue_draw ();
@@ -452,6 +508,27 @@ namespace Planly.Editor {
             case Gdk.Key.V:
                 if (!control) {
                     controller.tool = EditorTool.SELECT;
+                    return true;
+                }
+                break;
+            case Gdk.Key.d:
+            case Gdk.Key.D:
+                if (!control) {
+                    controller.tool = EditorTool.DOOR;
+                    return true;
+                }
+                break;
+            case Gdk.Key.n:
+            case Gdk.Key.N:
+                if (!control) {
+                    controller.tool = EditorTool.WINDOW;
+                    return true;
+                }
+                break;
+            case Gdk.Key.c:
+            case Gdk.Key.C:
+                if (!control) {
+                    controller.tool = EditorTool.COLUMN;
                     return true;
                 }
                 break;

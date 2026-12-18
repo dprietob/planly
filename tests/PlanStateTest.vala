@@ -74,7 +74,8 @@ namespace PlanlyTests {
                 walls[index] = state.walls[index];
             }
             walls[state.walls.length] = { 999, state.nodes[0].id, 12345, 0.12, 2.5 };
-            var mutated = new PlanState (state.nodes, walls);
+            NodeState[] nodes = state.nodes;
+            var mutated = new PlanState (nodes, walls, state.openings, state.columns);
 
             graph.restore_state (mutated);
             GLib.assert_cmpint (4, GLib.CompareOperator.EQ, graph.wall_count);
@@ -89,6 +90,32 @@ namespace PlanlyTests {
 
             graph.walls ()[0].thickness = 0.4;
             GLib.assert_false (first.equals (graph.capture_state ()));
+        });
+
+        GLib.Test.add_func ("/domain/state_equality_detects_opening_and_column_changes", () => {
+            var plan = new FloorPlan ();
+            var start = plan.walls.add_node (0.0, 0.0);
+            var end = plan.walls.add_node (4.0, 0.0);
+            string? error = null;
+            var wall = plan.walls.add_wall (start, end, 0.2, 2.5, out error)[0];
+            var opening = plan.walls.add_opening (wall, OpeningKind.DOOR, 2.0, 0.9,
+                2.1, 0.0, out error);
+            var column = plan.add_column (1.0, 1.0, 0.3, 0.3, 2.5);
+            var first = plan.capture_state ();
+            GLib.assert_true (first.equals (plan.capture_state ()));
+
+            GLib.assert_true (plan.walls.move_opening (opening, 2.5, out error));
+            GLib.assert_false (first.equals (plan.capture_state ()));
+            GLib.assert_true (plan.walls.move_opening (opening, 2.0, out error));
+            GLib.assert_true (first.equals (plan.capture_state ()));
+
+            GLib.assert_true (plan.resize_column (column, 0.4, 0.4, 2.5));
+            GLib.assert_false (first.equals (plan.capture_state ()));
+            GLib.assert_true (plan.resize_column (column, 0.3, 0.3, 2.5));
+            GLib.assert_true (first.equals (plan.capture_state ()));
+
+            GLib.assert_true (plan.move_column (column, 2.0, 2.0));
+            GLib.assert_false (first.equals (plan.capture_state ()));
         });
     }
 }

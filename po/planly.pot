@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 03:01+0100\n"
+"POT-Creation-Date: 2026-12-18 19:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -66,136 +66,240 @@ msgstr ""
 msgid "Render"
 msgstr ""
 
-#: src/Window.vala:241
+#: src/Window.vala:266
 msgid "Units: Imperial"
 msgstr ""
 
-#: src/Window.vala:241 data/ui/window.ui:184
+#: src/Window.vala:266 data/ui/window.ui:184
 msgid "Units: Metric"
 msgstr ""
 
-#: src/modules/Domain/WallGraph.vala:212
+#: src/modules/Domain/WallGraph.vala:290
 msgid "Both ends of the wall must belong to the plan."
 msgstr ""
 
-#: src/modules/Domain/WallGraph.vala:216
+#: src/modules/Domain/WallGraph.vala:294
 msgid "A wall needs two different ends."
 msgstr ""
 
-#: src/modules/Domain/WallGraph.vala:220
+#: src/modules/Domain/WallGraph.vala:298
 msgid "The wall thickness is too small."
 msgstr ""
 
-#: src/modules/Domain/WallGraph.vala:224
+#: src/modules/Domain/WallGraph.vala:302
 msgid "The wall height is too small."
 msgstr ""
 
-#: src/modules/Domain/WallGraph.vala:228
+#: src/modules/Domain/WallGraph.vala:306
 msgid "The wall is too short."
 msgstr ""
 
-#: src/modules/Domain/WallGraph.vala:232
+#: src/modules/Domain/WallGraph.vala:310
 msgid "There is already a wall between these points."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:798
+#: src/modules/Domain/WallGraph.vala:552 src/modules/Domain/WallGraph.vala:569
+msgid "The opening does not belong to the plan."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:647
+msgid "The opening must be hosted by a wall of the plan."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:652
+msgid "The opening has an invalid size."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:656
+msgid "The opening is too narrow."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:660
+msgid "The opening is too low."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:664
+msgid "The opening sill cannot be negative."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:670
+msgid "The opening does not fit along the wall."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:674
+msgid "The opening is taller than the wall."
+msgstr ""
+
+#: src/modules/Domain/WallGraph.vala:683
+msgid "The opening overlaps another opening on this wall."
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:635
+msgid "The wall is too short for its openings."
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:685
+msgid "The wall is too low for its openings."
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:724
+msgid "Place doors and windows on a wall."
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:731
+msgid "The wall is too short for this opening."
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:1205
+#, c-format
+msgid "Door · %s × %s"
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:1209
+#, c-format
+msgid "Window · %s × %s"
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:1214
+#, c-format
+msgid "Column · %s × %s"
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:1219
 #, c-format
 msgid "Wall · %s · %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:803
+#: src/modules/Editor/EditorController.vala:1224
 #, c-format
 msgid "Vertex · %s, %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:809
+#: src/modules/Editor/EditorController.vala:1230
 msgid "No walls yet"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:811
+#: src/modules/Editor/EditorController.vala:1232
 #, c-format
 msgid "%d wall"
 msgid_plural "%d walls"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/EditorController.vala:818
+#: src/modules/Editor/EditorController.vala:1239
 msgid "No closed rooms"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:820
+#: src/modules/Editor/EditorController.vala:1241
 #, c-format
 msgid "%d room · %s"
 msgid_plural "%d rooms · %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/PlanPainter.vala:452
+#: src/modules/Editor/PlanPainter.vala:593
 msgid "Draw walls with the Wall tool"
 msgstr ""
 
-#: src/modules/Editor/PlanPainter.vala:454
+#: src/modules/Editor/PlanPainter.vala:595
 msgid "Click to place a vertex, double-click to finish"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:38
+#: src/modules/Editor/Inspector.vala:52
 msgid "Properties"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:76 data/ui/shortcuts-dialog.ui:41
+#: src/modules/Editor/Inspector.vala:94 data/ui/shortcuts-dialog.ui:41
 msgid "Wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:79
+#: src/modules/Editor/Inspector.vala:97
 msgid "Length"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:85
+#: src/modules/Editor/Inspector.vala:103
 msgid "Angle"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:92
+#: src/modules/Editor/Inspector.vala:110
 msgid "Thickness"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:98
+#: src/modules/Editor/Inspector.vala:116 src/modules/Editor/Inspector.vala:175
+#: src/modules/Editor/Inspector.vala:255
 msgid "Height"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:109
+#: src/modules/Editor/Inspector.vala:127
 msgid "Vertex"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:112
+#: src/modules/Editor/Inspector.vala:130 src/modules/Editor/Inspector.vala:207
 msgid "X"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:118
+#: src/modules/Editor/Inspector.vala:136 src/modules/Editor/Inspector.vala:219
 msgid "Y"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:129
+#: src/modules/Editor/Inspector.vala:147
+msgid "Opening"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:150
+msgid "Offset"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:151
+msgid "From wall start"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:163 src/modules/Editor/Inspector.vala:231
+msgid "Width"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:187
+msgid "Sill"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:204 data/ui/shortcuts-dialog.ui:62
+msgid "Column"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:243
+msgid "Depth"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:272
 msgid "Project"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:132
+#: src/modules/Editor/Inspector.vala:275
 msgid "Default thickness"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:144
+#: src/modules/Editor/Inspector.vala:287
 msgid "Default height"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:156
+#: src/modules/Editor/Inspector.vala:299
 msgid "Orientation"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:157
+#: src/modules/Editor/Inspector.vala:300
 msgid "Bearing of the top of the plan"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:174 data/ui/shortcuts-dialog.ui:89
+#: src/modules/Editor/Inspector.vala:317 data/ui/shortcuts-dialog.ui:110
 msgid "Delete selection"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:417 data/ui/shortcuts-dialog.ui:48
+msgid "Door"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:417 data/ui/shortcuts-dialog.ui:55
+msgid "Window"
 msgstr ""
 
 #: src/modules/Editor/ui/tool-bar.ui:16
@@ -206,7 +310,19 @@ msgstr ""
 msgid "Draw walls (W)"
 msgstr ""
 
-#: src/modules/Editor/ui/tool-bar.ui:50
+#: src/modules/Editor/ui/tool-bar.ui:44
+msgid "Place a door (D)"
+msgstr ""
+
+#: src/modules/Editor/ui/tool-bar.ui:58
+msgid "Place a window (N)"
+msgstr ""
+
+#: src/modules/Editor/ui/tool-bar.ui:72
+msgid "Place a column (C)"
+msgstr ""
+
+#: src/modules/Editor/ui/tool-bar.ui:92
 msgid "Fit plan to window (F)"
 msgstr ""
 
@@ -230,15 +346,15 @@ msgstr ""
 msgid "Main menu"
 msgstr ""
 
-#: data/ui/window.ui:198 data/ui/shortcuts-dialog.ui:59
+#: data/ui/window.ui:198 data/ui/shortcuts-dialog.ui:80
 msgid "Zoom out"
 msgstr ""
 
-#: data/ui/window.ui:211 data/ui/shortcuts-dialog.ui:65
+#: data/ui/window.ui:211 data/ui/shortcuts-dialog.ui:86
 msgid "Reset zoom"
 msgstr ""
 
-#: data/ui/window.ui:224 data/ui/shortcuts-dialog.ui:53
+#: data/ui/window.ui:224 data/ui/shortcuts-dialog.ui:74
 msgid "Zoom in"
 msgstr ""
 
@@ -274,27 +390,27 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:50
+#: data/ui/shortcuts-dialog.ui:71
 msgid "Plan"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:71
+#: data/ui/shortcuts-dialog.ui:92
 msgid "Fit plan to window"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:77
+#: data/ui/shortcuts-dialog.ui:98
 msgid "Undo"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:83
+#: data/ui/shortcuts-dialog.ui:104
 msgid "Redo"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:95
+#: data/ui/shortcuts-dialog.ui:116
 msgid "Finish wall chain"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:101
+#: data/ui/shortcuts-dialog.ui:122
 msgid "Cancel wall / clear selection"
 msgstr ""
 

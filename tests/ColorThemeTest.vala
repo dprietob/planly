@@ -52,6 +52,39 @@ namespace PlanlyTests {
             DirUtils.remove(directory);
         });
 
+        GLib.Test.add_func("/color_theme/load_feature_colors_and_ignore_obsolete", () => {
+            string? directory = null;
+            try {
+                directory = DirUtils.make_tmp("planly-color-test-XXXXXX");
+            } catch (Error error) {
+                GLib.assert_not_reached();
+            }
+            GLib.assert_true(directory != null);
+            string path = Path.build_filename(directory, "colors.conf");
+            string content =
+            "# new keys mixed with obsolete ones\n"
+            + "opening_fill 0.11 0.22 0.33 1.00   0.44 0.55 0.66 1.00\n"
+            + "column_hover 0.77 0.66 0.55 1.00   0.33 0.44 0.55 1.00\n"
+            + "obsolete_palette_key 0.1 0.2 0.3 1.0   0.4 0.5 0.6 1.0\n";
+            try {
+                GLib.assert_true(FileUtils.set_contents(path, content));
+            } catch (Error error) {
+                GLib.assert_not_reached();
+            }
+
+            var theme = new ColorTheme();
+            theme.load(path);
+            GLib.assert_true(floats_close(theme.light.opening_fill.red, 0.11));
+            GLib.assert_true(floats_close(theme.dark.opening_fill.blue, 0.66));
+            GLib.assert_true(floats_close(theme.light.column_hover.green, 0.66));
+            GLib.assert_true(floats_close(theme.dark.column_hover.red, 0.33));
+            // Unspecified keys keep their defaults.
+            GLib.assert_true(floats_close(theme.light.column_fill.red, 0.55));
+
+            FileUtils.unlink(path);
+            DirUtils.remove(directory);
+        });
+
         GLib.Test.add_func("/color_theme/load_creates_default_file", () => {
             string? directory = null;
             try {

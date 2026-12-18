@@ -2,13 +2,15 @@ using Planly.Domain;
 
 namespace Planly.Editor {
 
-    // Tools available in the 2D editor. Later phases add the opening and
-    // installation tools; keeping the enum small avoids showing buttons that
-    // do nothing.
+    // Tools available in the 2D editor: selection, walls and the point
+    // elements (doors, windows and columns). Later phases add installations.
     public enum EditorTool
     {
         SELECT = 0,
-        WALL = 1
+        WALL = 1,
+        DOOR = 2,
+        WINDOW = 3,
+        COLUMN = 4
     }
 
     // What the pointer latched onto while snapping.
@@ -94,18 +96,25 @@ namespace Planly.Editor {
             public PlanState state;
             public uint wall_id;
             public uint node_id;
+            public uint opening_id;
+            public uint column_id;
 
-            public HistoryEntry (PlanState state, uint wall_id, uint node_id)
+            public HistoryEntry (PlanState state, uint wall_id, uint node_id,
+                uint opening_id = 0, uint column_id = 0)
             {
                 this.state = state;
                 this.wall_id = wall_id;
                 this.node_id = node_id;
+                this.opening_id = opening_id;
+                this.column_id = column_id;
             }
         }
 
         private EditorTool tool_value = EditorTool.SELECT;
         private WallSegment? selected_wall_value = null;
         private Planly.Domain.Node? selected_node_value = null;
+        private Opening? selected_opening_value = null;
+        private Column? selected_column_value = null;
         private WallDraft? draft_value = null;
         private PlanState? draft_baseline = null;
 
@@ -117,6 +126,8 @@ namespace Planly.Editor {
         private PlanState? pending_edit_state = null;
         private uint pending_wall_id = 0;
         private uint pending_node_id = 0;
+        private uint pending_opening_id = 0;
+        private uint pending_column_id = 0;
 
         private int viewport_width = 800;
         private int viewport_height = 600;
@@ -167,6 +178,18 @@ namespace Planly.Editor {
             }
         }
 
+        public Opening? selected_opening {
+            get {
+                return selected_opening_value;
+            }
+        }
+
+        public Column? selected_column {
+            get {
+                return selected_column_value;
+            }
+        }
+
         public WallDraft? draft {
             get {
                 return draft_value;
@@ -203,45 +226,93 @@ namespace Planly.Editor {
 
         public void select_wall (WallSegment? wall)
         {
-            if (selected_wall_value == wall && selected_node_value == null) {
+            if (selected_wall_value == wall && selected_node_value == null
+                && selected_opening_value == null && selected_column_value == null) {
                 return;
             }
             selected_wall_value = wall;
             selected_node_value = null;
+            selected_opening_value = null;
+            selected_column_value = null;
             selection_changed ();
             changed ();
         }
 
         public void select_node (Planly.Domain.Node? node)
         {
-            if (selected_node_value == node && selected_wall_value == null) {
+            if (selected_node_value == node && selected_wall_value == null
+                && selected_opening_value == null && selected_column_value == null) {
                 return;
             }
             selected_node_value = node;
             selected_wall_value = null;
+            selected_opening_value = null;
+            selected_column_value = null;
+            selection_changed ();
+            changed ();
+        }
+
+        public void select_opening (Opening? opening)
+        {
+            if (selected_opening_value == opening && selected_wall_value == null
+                && selected_node_value == null && selected_column_value == null) {
+                return;
+            }
+            selected_opening_value = opening;
+            selected_wall_value = null;
+            selected_node_value = null;
+            selected_column_value = null;
+            selection_changed ();
+            changed ();
+        }
+
+        public void select_column (Column? column)
+        {
+            if (selected_column_value == column && selected_wall_value == null
+                && selected_node_value == null && selected_opening_value == null) {
+                return;
+            }
+            selected_column_value = column;
+            selected_wall_value = null;
+            selected_node_value = null;
+            selected_opening_value = null;
             selection_changed ();
             changed ();
         }
 
         public void clear_selection ()
         {
-            if (selected_wall_value == null && selected_node_value == null) {
+            if (selected_wall_value == null && selected_node_value == null
+                && selected_opening_value == null && selected_column_value == null) {
                 return;
             }
             selected_wall_value = null;
             selected_node_value = null;
+            selected_opening_value = null;
+            selected_column_value = null;
             selection_changed ();
             changed ();
         }
 
-        // Selects the nearest node, then the nearest wall, or clears the
-        // selection when nothing is under the point.
+        // Selects the nearest node, then an opening, then a column, then
+        // the nearest wall, or clears the selection when nothing is under
+        // the point.
         public bool select_at (double x, double y)
         {
             double tolerance = hit_tolerance;
             var node = plan.walls.node_at (x, y, tolerance);
             if (node != null) {
                 select_node (node);
+                return true;
+            }
+            var opening = plan.walls.opening_at (x, y, tolerance);
+            if (opening != null) {
+                select_opening (opening);
+                return true;
+            }
+            var column = plan.column_at (x, y, tolerance);
+            if (column != null) {
+                select_column (column);
                 return true;
             }
             var wall = plan.walls.wall_at (x, y, tolerance);
@@ -261,6 +332,16 @@ namespace Planly.Editor {
         public WallSegment? wall_at (double x, double y)
         {
             return plan.walls.wall_at (x, y, hit_tolerance);
+        }
+
+        public Opening? opening_at (double x, double y)
+        {
+            return plan.walls.opening_at (x, y, hit_tolerance);
+        }
+
+        public Column? column_at (double x, double y)
+        {
+            return plan.column_at (x, y, hit_tolerance);
         }
 
         // ---- Snapping --------------------------------------------------
@@ -313,15 +394,15 @@ namespace Planly.Editor {
                 }
             }
 
-            result.x = round_to_grid (result.x);
-            result.y = round_to_grid (result.y);
+            result.x = snap_to_grid (result.x);
+            result.y = snap_to_grid (result.y);
             if (result.kind == SnapKind.NONE) {
                 result.kind = SnapKind.GRID;
             }
             return result;
         }
 
-        private static double round_to_grid (double value)
+        public static double snap_to_grid (double value)
         {
             return Math.round (value / GRID_SNAP_METERS) * GRID_SNAP_METERS;
         }
@@ -335,7 +416,7 @@ namespace Planly.Editor {
             }
 
             var result = snap (x, y);
-            var before = plan.walls.capture_state ();
+            var before = plan.capture_state ();
             var node = plan.walls.acquire_node (result.x, result.y, hit_tolerance);
 
             // The split produced by starting on an existing wall belongs to
@@ -375,10 +456,12 @@ namespace Planly.Editor {
                 return null;
             }
 
-            var before = draft_baseline ?? plan.walls.capture_state ();
+            var before = draft_baseline ?? plan.capture_state ();
             draft_baseline = null;
             uint wall_id = selected_wall_id ();
             uint node_id = selected_node_id ();
+            uint opening_id = selected_opening_id ();
+            uint column_id = selected_column_id ();
 
             var end = plan.walls.acquire_node (draft_value.end_x, draft_value.end_y,
                 hit_tolerance);
@@ -390,7 +473,7 @@ namespace Planly.Editor {
             }
 
             if (error != null || created.length == 0) {
-                plan.walls.restore_state (before);
+                plan.restore_state (before);
                 if (error != null) {
                     error_reported (error);
                 }
@@ -399,9 +482,9 @@ namespace Planly.Editor {
                 return null;
             }
 
-            push_history (before, wall_id, node_id);
+            push_history (before, wall_id, node_id, opening_id, column_id);
+            clear_selection_values ();
             selected_wall_value = created[0];
-            selected_node_value = null;
             draft_value = new WallDraft (end);
             selection_changed ();
             changed ();
@@ -423,8 +506,8 @@ namespace Planly.Editor {
         private void discard_draft ()
         {
             if (draft_baseline != null) {
-                if (!draft_baseline.equals (plan.walls.capture_state ())) {
-                    plan.walls.restore_state (draft_baseline);
+                if (!draft_baseline.equals (plan.capture_state ())) {
+                    plan.restore_state (draft_baseline);
                 }
                 draft_baseline = null;
             }
@@ -446,9 +529,11 @@ namespace Planly.Editor {
             if (pending_edit_state != null) {
                 return;
             }
-            pending_edit_state = plan.walls.capture_state ();
+            pending_edit_state = plan.capture_state ();
             pending_wall_id = selected_wall_id ();
             pending_node_id = selected_node_id ();
+            pending_opening_id = selected_opening_id ();
+            pending_column_id = selected_column_id ();
         }
 
         public void finish_edit ()
@@ -460,9 +545,11 @@ namespace Planly.Editor {
             pending_edit_state = null;
 
             plan.walls.normalize (WELD_TOLERANCE);
-            resolve_selection (pending_wall_id, pending_node_id);
-            if (!before.equals (plan.walls.capture_state ())) {
-                push_history (before, pending_wall_id, pending_node_id);
+            resolve_selection (pending_wall_id, pending_node_id, pending_opening_id,
+                pending_column_id);
+            if (!before.equals (plan.capture_state ())) {
+                push_history (before, pending_wall_id, pending_node_id,
+                    pending_opening_id, pending_column_id);
             }
             changed ();
         }
@@ -472,9 +559,10 @@ namespace Planly.Editor {
             if (pending_edit_state == null) {
                 return;
             }
-            plan.walls.restore_state (pending_edit_state);
+            plan.restore_state (pending_edit_state);
             pending_edit_state = null;
-            resolve_selection (pending_wall_id, pending_node_id);
+            resolve_selection (pending_wall_id, pending_node_id, pending_opening_id,
+                pending_column_id);
             changed ();
         }
 
@@ -517,16 +605,18 @@ namespace Planly.Editor {
                 return false;
             }
 
-            var before = plan.walls.capture_state ();
+            var before = plan.capture_state ();
             uint wall_id = selected_wall_id ();
             uint node_id = selected_node_id ();
+            uint opening_id = selected_opening_id ();
+            uint column_id = selected_column_id ();
 
             double radians = target * Math.PI / 180.0;
             double length = wall.length;
             wall.end.move_to (wall.start.x + Math.cos (radians) * length,
                 wall.start.y + Math.sin (radians) * length);
 
-            record_change (before, wall_id, node_id);
+            record_change (before, wall_id, node_id, opening_id, column_id);
             return true;
         }
 
@@ -540,16 +630,24 @@ namespace Planly.Editor {
             if (Math.fabs (meters - wall.length) < 1e-6) {
                 return false;
             }
+            foreach (var opening in plan.walls.openings_on (wall)) {
+                if (opening.end_offset > meters + 1e-6) {
+                    error_reported (_("The wall is too short for its openings."));
+                    return false;
+                }
+            }
 
-            var before = plan.walls.capture_state ();
+            var before = plan.capture_state ();
             uint wall_id = selected_wall_id ();
             uint node_id = selected_node_id ();
+            uint opening_id = selected_opening_id ();
+            uint column_id = selected_column_id ();
 
             double radians = wall.angle_degrees * Math.PI / 180.0;
             wall.end.move_to (wall.start.x + Math.cos (radians) * meters,
                 wall.start.y + Math.sin (radians) * meters);
 
-            record_change (before, wall_id, node_id);
+            record_change (before, wall_id, node_id, opening_id, column_id);
             return true;
         }
 
@@ -563,10 +661,13 @@ namespace Planly.Editor {
                 return false;
             }
 
-            var before = plan.walls.capture_state ();
+            var before = plan.capture_state ();
+            uint wall_id = selected_wall_id ();
+            uint node_id = selected_node_id ();
+            uint opening_id = selected_opening_id ();
+            uint column_id = selected_column_id ();
             wall.thickness = thickness;
-            record_change (before, selected_wall_id (), selected_node_id ());
-            changed ();
+            record_change (before, wall_id, node_id, opening_id, column_id);
             return true;
         }
 
@@ -579,12 +680,256 @@ namespace Planly.Editor {
             if (Math.fabs (height - wall.height) < 1e-9) {
                 return false;
             }
+            foreach (var opening in plan.walls.openings_on (wall)) {
+                if (opening.top > height + 1e-6) {
+                    error_reported (_("The wall is too low for its openings."));
+                    return false;
+                }
+            }
 
-            var before = plan.walls.capture_state ();
+            var before = plan.capture_state ();
+            uint wall_id = selected_wall_id ();
+            uint node_id = selected_node_id ();
+            uint opening_id = selected_opening_id ();
+            uint column_id = selected_column_id ();
             wall.height = height;
-            record_change (before, selected_wall_id (), selected_node_id ());
+            record_change (before, wall_id, node_id, opening_id, column_id);
+            return true;
+        }
+
+        // ---- Openings and columns --------------------------------------
+
+        // Adds a point-like element with the active placement tool, if any.
+        // Returns true when the tool placed something or reported an error.
+        public bool place_at (double x, double y)
+        {
+            if (tool_value == EditorTool.DOOR) {
+                return add_opening_at (OpeningKind.DOOR, x, y) != null;
+            }
+            if (tool_value == EditorTool.WINDOW) {
+                return add_opening_at (OpeningKind.WINDOW, x, y) != null;
+            }
+            if (tool_value == EditorTool.COLUMN) {
+                return add_column_at (x, y) != null;
+            }
+            return false;
+        }
+
+        // Places a door or window centred at the clicked point on the wall
+        // under it. The opening is clamped so it stays inside the wall.
+        public Opening? add_opening_at (OpeningKind kind, double x, double y)
+        {
+            var wall = wall_at (x, y);
+            if (wall == null) {
+                error_reported (_("Place doors and windows on a wall."));
+                return null;
+            }
+            double width = Opening.default_width (kind);
+            double height = Opening.default_height (kind);
+            double sill = Opening.default_sill (kind);
+            if (wall.length + 1e-9 < width) {
+                error_reported (_("The wall is too short for this opening."));
+                return null;
+            }
+            double offset = wall.offset_at (x, y).clamp (width / 2.0,
+                wall.length - width / 2.0);
+
+            var before = plan.capture_state ();
+            string? error = null;
+            var opening = plan.walls.add_opening (wall, kind, offset, width, height,
+                sill, out error);
+            if (opening == null) {
+                if (error != null) {
+                    error_reported (error);
+                }
+                return null;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ());
+            clear_selection_values ();
+            selected_opening_value = opening;
+            selection_changed ();
+            changed ();
+            return opening;
+        }
+
+        // Adds a column at the snapped pointer position.
+        public Column? add_column_at (double x, double y)
+        {
+            var point = snap (x, y);
+            var before = plan.capture_state ();
+            var column = plan.add_column (point.x, point.y, Column.DEFAULT_WIDTH,
+                Column.DEFAULT_DEPTH, plan.default_height);
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ());
+            clear_selection_values ();
+            selected_column_value = column;
+            selection_changed ();
+            changed ();
+            return column;
+        }
+
+        // Raw opening move used while dragging, without recording history.
+        public bool move_opening (Opening opening, double offset)
+        {
+            if (opening == null) {
+                return false;
+            }
+            string? error = null;
+            if (!plan.walls.move_opening (opening, offset, out error)) {
+                return false;
+            }
             changed ();
             return true;
+        }
+
+        public bool set_opening_offset (Opening opening, double offset)
+        {
+            if (opening == null || Math.fabs (opening.offset - offset) < 1e-9) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            string? error = null;
+            if (!plan.walls.move_opening (opening, offset, out error)) {
+                if (error != null) {
+                    error_reported (error);
+                }
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_opening_size (Opening opening, double width, double height,
+            double sill)
+        {
+            if (opening == null) {
+                return false;
+            }
+            double target_sill = opening.is_door ? 0.0 : sill;
+            if (Math.fabs (opening.width - width) < 1e-9
+                && Math.fabs (opening.height - height) < 1e-9
+                && Math.fabs (opening.sill - target_sill) < 1e-9) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            string? error = null;
+            if (!plan.walls.resize_opening (opening, width, height, sill, out error)) {
+                if (error != null) {
+                    error_reported (error);
+                }
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_opening_width (Opening opening, double width)
+        {
+            return opening != null && set_opening_size (opening, width, opening.height,
+                opening.sill);
+        }
+
+        public bool set_opening_height (Opening opening, double height)
+        {
+            return opening != null && set_opening_size (opening, opening.width, height,
+                opening.sill);
+        }
+
+        public bool set_opening_sill (Opening opening, double sill)
+        {
+            return opening != null && set_opening_size (opening, opening.width,
+                opening.height, sill);
+        }
+
+        // Raw column move used while dragging, without recording history.
+        public bool move_column (Column column, double x, double y)
+        {
+            if (column == null) {
+                return false;
+            }
+            bool moved = plan.move_column (column, x, y);
+            if (moved) {
+                changed ();
+            }
+            return moved;
+        }
+
+        public bool set_column_position (Column column, double x, double y)
+        {
+            if (column == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.move_column (column, x, y)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ());
+            changed ();
+            return true;
+        }
+
+        // Raw column resize used while editing, without recording history.
+        public bool resize_column (Column column, double width, double depth,
+            double height)
+        {
+            if (column == null) {
+                return false;
+            }
+            bool resized = plan.resize_column (column, width, depth, height);
+            if (resized) {
+                changed ();
+            }
+            return resized;
+        }
+
+        public bool set_column_size (Column column, double width, double depth,
+            double height)
+        {
+            if (column == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.resize_column (column, width, depth, height)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_column_x (Column column, double x)
+        {
+            return column != null && set_column_position (column, x, column.y);
+        }
+
+        public bool set_column_y (Column column, double y)
+        {
+            return column != null && set_column_position (column, column.x, y);
+        }
+
+        public bool set_column_width (Column column, double width)
+        {
+            return column != null && set_column_size (column, width, column.depth,
+                column.height);
+        }
+
+        public bool set_column_depth (Column column, double depth)
+        {
+            return column != null && set_column_size (column, column.width, depth,
+                column.height);
+        }
+
+        public bool set_column_height (Column column, double height)
+        {
+            return column != null && set_column_size (column, column.width,
+                column.depth, height);
         }
 
         // Project-level defaults for new walls. They live in the document
@@ -604,13 +949,34 @@ namespace Planly.Editor {
 
         public bool delete_selection ()
         {
+            if (selected_opening_value != null) {
+                var opening = selected_opening_value;
+                var before = plan.capture_state ();
+                uint opening_id = opening.id;
+                plan.walls.remove_opening (opening);
+                clear_selection_values ();
+                record_change (before, 0, 0, opening_id, 0);
+                selection_changed ();
+                return true;
+            }
+
+            if (selected_column_value != null) {
+                var column = selected_column_value;
+                var before = plan.capture_state ();
+                uint column_id = column.id;
+                plan.remove_column (column);
+                clear_selection_values ();
+                record_change (before, 0, 0, 0, column_id);
+                selection_changed ();
+                return true;
+            }
+
             if (selected_node_value != null) {
                 var node = selected_node_value;
-                var before = plan.walls.capture_state ();
+                var before = plan.capture_state ();
                 uint node_id = node.id;
                 plan.walls.remove_node (node);
-                selected_node_value = null;
-                selected_wall_value = null;
+                clear_selection_values ();
                 record_change (before, 0, node_id);
                 selection_changed ();
                 return true;
@@ -618,16 +984,23 @@ namespace Planly.Editor {
 
             if (selected_wall_value != null) {
                 var wall = selected_wall_value;
-                var before = plan.walls.capture_state ();
+                var before = plan.capture_state ();
                 uint wall_id = wall.id;
                 plan.walls.remove_wall (wall);
-                selected_wall_value = null;
-                selected_node_value = null;
+                clear_selection_values ();
                 record_change (before, wall_id, 0);
                 selection_changed ();
                 return true;
             }
             return false;
+        }
+
+        private void clear_selection_values ()
+        {
+            selected_wall_value = null;
+            selected_node_value = null;
+            selected_opening_value = null;
+            selected_column_value = null;
         }
 
         // ---- History ---------------------------------------------------
@@ -639,14 +1012,16 @@ namespace Planly.Editor {
             }
             var entry = undo_entries[undo_entries.length - 1];
             undo_entries.remove_index (undo_entries.length - 1);
-            redo_entries.add (new HistoryEntry (plan.walls.capture_state (),
-                selected_wall_id (), selected_node_id ()));
+            redo_entries.add (new HistoryEntry (plan.capture_state (),
+                selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ()));
 
             draft_value = null;
             draft_baseline = null;
             pending_edit_state = null;
-            plan.walls.restore_state (entry.state);
-            resolve_selection (entry.wall_id, entry.node_id);
+            plan.restore_state (entry.state);
+            resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
+                entry.column_id);
             changed ();
             history_changed ();
         }
@@ -658,27 +1033,32 @@ namespace Planly.Editor {
             }
             var entry = redo_entries[redo_entries.length - 1];
             redo_entries.remove_index (redo_entries.length - 1);
-            undo_entries.add (new HistoryEntry (plan.walls.capture_state (),
-                selected_wall_id (), selected_node_id ()));
+            undo_entries.add (new HistoryEntry (plan.capture_state (),
+                selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id ()));
 
             draft_value = null;
             draft_baseline = null;
             pending_edit_state = null;
-            plan.walls.restore_state (entry.state);
-            resolve_selection (entry.wall_id, entry.node_id);
+            plan.restore_state (entry.state);
+            resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
+                entry.column_id);
             changed ();
             history_changed ();
         }
 
-        private void record_change (PlanState before, uint wall_id, uint node_id)
+        private void record_change (PlanState before, uint wall_id, uint node_id,
+            uint opening_id = 0, uint column_id = 0)
         {
-            push_history (before, wall_id, node_id);
+            push_history (before, wall_id, node_id, opening_id, column_id);
             changed ();
         }
 
-        private void push_history (PlanState state, uint wall_id, uint node_id)
+        private void push_history (PlanState state, uint wall_id, uint node_id,
+            uint opening_id = 0, uint column_id = 0)
         {
-            undo_entries.add (new HistoryEntry (state, wall_id, node_id));
+            undo_entries.add (new HistoryEntry (state, wall_id, node_id,
+                opening_id, column_id));
             while (undo_entries.length > HISTORY_LIMIT) {
                 undo_entries.remove_index (0);
             }
@@ -696,10 +1076,20 @@ namespace Planly.Editor {
             return selected_node_value != null ? selected_node_value.id : 0;
         }
 
-        private void resolve_selection (uint wall_id, uint node_id)
+        private uint selected_opening_id ()
         {
-            selected_wall_value = null;
-            selected_node_value = null;
+            return selected_opening_value != null ? selected_opening_value.id : 0;
+        }
+
+        private uint selected_column_id ()
+        {
+            return selected_column_value != null ? selected_column_value.id : 0;
+        }
+
+        private void resolve_selection (uint wall_id, uint node_id,
+            uint opening_id = 0, uint column_id = 0)
+        {
+            clear_selection_values ();
 
             if (wall_id != 0) {
                 foreach (var wall in plan.walls.walls ()) {
@@ -713,6 +1103,22 @@ namespace Planly.Editor {
                 foreach (var node in plan.walls.nodes ()) {
                     if (node.id == node_id) {
                         selected_node_value = node;
+                        break;
+                    }
+                }
+            }
+            if (opening_id != 0) {
+                foreach (var opening in plan.walls.openings ()) {
+                    if (opening.id == opening_id) {
+                        selected_opening_value = opening;
+                        break;
+                    }
+                }
+            }
+            if (column_id != 0) {
+                foreach (var column in plan.columns ()) {
+                    if (column.id == column_id) {
+                        selected_column_value = column;
                         break;
                     }
                 }
@@ -756,7 +1162,7 @@ namespace Planly.Editor {
             double minimum_y;
             double maximum_x;
             double maximum_y;
-            plan.walls.bounds (out minimum_x, out minimum_y, out maximum_x, out maximum_y);
+            plan.bounds (out minimum_x, out minimum_y, out maximum_x, out maximum_y);
             camera.fit (minimum_x, minimum_y, maximum_x, maximum_y,
                 viewport_width, viewport_height);
             camera_changed ();
@@ -794,6 +1200,21 @@ namespace Planly.Editor {
 
         public string selection_summary ()
         {
+            if (selected_opening_value != null) {
+                if (selected_opening_value.is_door) {
+                    return _("Door · %s × %s").printf (
+                        units.format_length (selected_opening_value.width),
+                        units.format_length (selected_opening_value.height));
+                }
+                return _("Window · %s × %s").printf (
+                    units.format_length (selected_opening_value.width),
+                    units.format_length (selected_opening_value.height));
+            }
+            if (selected_column_value != null) {
+                return _("Column · %s × %s").printf (
+                    units.format_length (selected_column_value.width),
+                    units.format_length (selected_column_value.depth));
+            }
             if (selected_wall_value != null) {
                 return _("Wall · %s · %s").printf (
                     units.format_length (selected_wall_value.length),

@@ -9,6 +9,8 @@ namespace Planly.Editor {
     {
         public WallSegment? hover_wall { get; set; default = null; }
         public Planly.Domain.Node? hover_node { get; set; default = null; }
+        public Opening? hover_opening { get; set; default = null; }
+        public Column? hover_column { get; set; default = null; }
         public SnapResult? snap { get; set; default = null; }
         public bool show_snap { get; set; default = false; }
         public double cursor_x { get; set; default = 0.0; }
@@ -50,6 +52,8 @@ namespace Planly.Editor {
             paint_grid (cr, width, height, camera, palette);
             paint_rooms (cr, controller, palette);
             paint_walls (cr, controller, state, palette);
+            paint_openings (cr, controller, state, palette);
+            paint_columns (cr, controller, state, palette);
             paint_dimensions (cr, controller, palette);
             paint_angles (cr, controller, palette);
             paint_nodes (cr, controller, state, palette);
@@ -171,6 +175,143 @@ namespace Planly.Editor {
                     cr.set_line_width (1.0);
                     cr.stroke ();
                 }
+            }
+        }
+
+        private void paint_openings (Cairo.Context cr, EditorController controller,
+            PlanPaintState state, ThemeColorSet palette)
+        {
+            var camera = controller.camera;
+            var selected_opening = controller.selected_opening;
+            double pixels_per_meter = camera.pixels_per_meter;
+
+            foreach (var opening in controller.plan.walls.openings ()) {
+                if (opening.wall == null) {
+                    continue;
+                }
+                var gap = opening.gap_outline (0.0);
+                if (gap.length < 4) {
+                    continue;
+                }
+
+                bool is_selected = opening == selected_opening;
+                bool is_hovered = opening == state.hover_opening && !is_selected;
+                AppColor stroke = is_selected ? palette.opening_selected
+                    : (is_hovered ? palette.wall_hover : palette.opening_stroke);
+
+                path_from_outline (cr, gap, camera);
+                palette.opening_fill.apply (cr);
+                cr.fill ();
+                if (is_selected) {
+                    path_from_outline (cr, gap, camera);
+                    palette.opening_selected.with_alpha (0.18).apply (cr);
+                    cr.fill ();
+                } else if (is_hovered) {
+                    path_from_outline (cr, gap, camera);
+                    palette.wall_hover.with_alpha (0.14).apply (cr);
+                    cr.fill ();
+                }
+
+                path_from_outline (cr, gap, camera);
+                stroke.apply (cr);
+                cr.set_line_width (is_selected ? 2.2 : 1.3);
+                cr.stroke ();
+
+                var wall = opening.wall;
+                double half = wall.thickness / 2.0;
+                if (opening.is_door) {
+                    // Door leaf and quarter-circle swing to the left face.
+                    if (opening.width * pixels_per_meter >= 16.0) {
+                        var hinge = wall.point_at (opening.start_offset, half);
+                        var open_end = wall.point_at (opening.start_offset,
+                            half + opening.width);
+                        var closed_end = wall.point_at (opening.start_offset + opening.width,
+                            half);
+
+                        double direction_x = wall.end.x - wall.start.x;
+                        double direction_y = wall.end.y - wall.start.y;
+                        double direction_length = Math.sqrt (direction_x * direction_x
+                            + direction_y * direction_y);
+                        double start_angle = Math.atan2 (direction_y, direction_x);
+                        // Left normal in plan coordinates is (-dy, dx).
+                        double sweep = Math.PI / 2.0;
+                        if (direction_length <= 0.0) {
+                            start_angle = 0.0;
+                            sweep = 0.0;
+                        }
+
+                        double hinge_x = camera.to_screen_x (hinge.x);
+                        double hinge_y = camera.to_screen_y (hinge.y);
+                        double radius = opening.width * pixels_per_meter;
+
+                        stroke.apply (cr);
+                        cr.set_line_width (is_selected ? 1.6 : 1.1);
+                        cr.move_to (hinge_x, hinge_y);
+                        cr.line_to (camera.to_screen_x (open_end.x),
+                            camera.to_screen_y (open_end.y));
+                        cr.stroke ();
+                        if (sweep > 0.0) {
+                            cr.arc (hinge_x, hinge_y, radius, start_angle,
+                                start_angle + sweep);
+                            cr.stroke ();
+                        }
+
+                        cr.arc (camera.to_screen_x (closed_end.x),
+                            camera.to_screen_y (closed_end.y), 1.6, 0.0,
+                            2.0 * Math.PI);
+                        stroke.apply (cr);
+                        cr.fill ();
+                    }
+                } else {
+                    // Double glass line inside the wall thickness.
+                    double inset = wall.thickness / 4.0;
+                    cr.set_line_width (is_selected ? 1.5 : 1.0);
+                    stroke.apply (cr);
+                    for (int side = -1; side <= 1; side += 2) {
+                        var first = wall.point_at (opening.start_offset, inset * side);
+                        var second = wall.point_at (opening.end_offset, inset * side);
+                        cr.move_to (camera.to_screen_x (first.x),
+                            camera.to_screen_y (first.y));
+                        cr.line_to (camera.to_screen_x (second.x),
+                            camera.to_screen_y (second.y));
+                        cr.stroke ();
+                    }
+                }
+            }
+        }
+
+        private void paint_columns (Cairo.Context cr, EditorController controller,
+            PlanPaintState state, ThemeColorSet palette)
+        {
+            var camera = controller.camera;
+            var selected_column = controller.selected_column;
+
+            foreach (var column in controller.plan.columns ()) {
+                var outline = column.outline ();
+                if (outline.length < 4) {
+                    continue;
+                }
+                bool is_selected = column == selected_column;
+                bool is_hovered = column == state.hover_column && !is_selected;
+
+                if (is_selected) {
+                    path_from_outline (cr, outline, camera);
+                    palette.column_selected.with_alpha (0.22).apply (cr);
+                    cr.set_line_width (8.0);
+                    cr.stroke_preserve ();
+                } else {
+                    path_from_outline (cr, outline, camera);
+                }
+
+                AppColor fill = is_selected ? palette.column_selected
+                    : (is_hovered ? palette.column_hover : palette.column_fill);
+                fill.apply (cr);
+                cr.fill_preserve ();
+                AppColor stroke = is_selected ? palette.opening_selected
+                    : palette.column_stroke;
+                stroke.apply (cr);
+                cr.set_line_width (is_selected ? 1.8 : 1.2);
+                cr.stroke ();
             }
         }
 

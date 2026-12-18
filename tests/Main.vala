@@ -6,7 +6,9 @@ int main(string[] arguments)
     PlanlyTests.add_plan_camera_tests();
     PlanlyTests.add_color_theme_tests();
     PlanlyTests.add_editor_controller_tests();
+    PlanlyTests.add_editor_feature_tests();
     PlanlyTests.add_geometry_tests();
+    PlanlyTests.add_wall_geometry_tests();
     PlanlyTests.add_orbit_camera_tests();
     PlanlyTests.add_obj_model_tests();
     PlanlyTests.add_node_tests();
@@ -15,6 +17,8 @@ int main(string[] arguments)
     PlanlyTests.add_room_tests();
     PlanlyTests.add_floor_plan_tests();
     PlanlyTests.add_plan_state_tests();
+    PlanlyTests.add_opening_tests();
+    PlanlyTests.add_column_tests();
 
     return GLib.Test.run();
 }

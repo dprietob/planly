@@ -14,13 +14,25 @@ namespace Planly.Editor {
         [GtkChild]
         private unowned Gtk.ToggleButton tool_wall_button;
         [GtkChild]
+        private unowned Gtk.ToggleButton tool_door_button;
+        [GtkChild]
+        private unowned Gtk.ToggleButton tool_window_button;
+        [GtkChild]
+        private unowned Gtk.ToggleButton tool_column_button;
+        [GtkChild]
         private unowned Gtk.Button zoom_fit_button;
 
         construct
         {
             tool_wall_button.group = tool_select_button;
+            tool_door_button.group = tool_select_button;
+            tool_window_button.group = tool_select_button;
+            tool_column_button.group = tool_select_button;
             wire_tool_button (tool_select_button, "select");
             wire_tool_button (tool_wall_button, "wall");
+            wire_tool_button (tool_door_button, "door");
+            wire_tool_button (tool_window_button, "window");
+            wire_tool_button (tool_column_button, "column");
             zoom_fit_button.action_name = "win.zoom-fit";
         }
 
