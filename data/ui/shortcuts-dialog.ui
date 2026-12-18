@@ -32,62 +32,22 @@
         <child>
           <object class="AdwShortcutsItem">
             <property name="title" translatable="yes">Select</property>
+            <property name="action-name">win.active-tool::select</property>
             <property name="accelerator">&lt;Alt&gt;1</property>
           </object>
         </child>
         <child>
           <object class="AdwShortcutsItem">
             <property name="title" translatable="yes">Wall</property>
+            <property name="action-name">win.active-tool::wall</property>
             <property name="accelerator">&lt;Alt&gt;2</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Column</property>
-            <property name="accelerator">&lt;Alt&gt;3</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Bulb</property>
-            <property name="accelerator">&lt;Alt&gt;4</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Outlet</property>
-            <property name="accelerator">&lt;Alt&gt;5</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Door</property>
-            <property name="accelerator">&lt;Alt&gt;6</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Window</property>
-            <property name="accelerator">&lt;Alt&gt;7</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Faucet</property>
-            <property name="accelerator">&lt;Alt&gt;8</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Furniture</property>
-            <property name="accelerator">&lt;Alt&gt;9</property>
           </object>
         </child>
       </object>
     </child>
     <child>
       <object class="AdwShortcutsSection">
-        <property name="title" translatable="yes">Canvas</property>
+        <property name="title" translatable="yes">Plan</property>
         <child>
           <object class="AdwShortcutsItem">
             <property name="title" translatable="yes">Zoom in</property>
@@ -108,19 +68,37 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Snap to 45° increments</property>
-            <property name="accelerator">Shift</property>
+            <property name="title" translatable="yes">Fit plan to window</property>
+            <property name="action-name">win.zoom-fit</property>
           </object>
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Delete</property>
-            <property name="accelerator">Delete</property>
+            <property name="title" translatable="yes">Undo</property>
+            <property name="action-name">win.undo</property>
           </object>
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Cancel / Back to transform mode</property>
+            <property name="title" translatable="yes">Redo</property>
+            <property name="action-name">win.redo</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Delete selection</property>
+            <property name="action-name">win.delete-selection</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Finish wall chain</property>
+            <property name="accelerator">Return</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Cancel wall / clear selection</property>
             <property name="accelerator">Escape</property>
           </object>
         </child>

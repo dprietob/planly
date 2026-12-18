@@ -4,8 +4,8 @@ namespace Planly {
     {
 
         private Settings settings;
-        private Canvas.ColorTheme? color_theme = null;
-        private Canvas.CanvasController? canvas_controller = null;
+        private Editor.ColorTheme? color_theme = null;
+        private Editor.EditorController? editor_controller = null;
 
         public Application()
         {
@@ -36,6 +36,13 @@ namespace Planly {
             // Applied here, not in construct: the style manager needs GTK/Adw
             // to be initialized first.
             bind_color_scheme();
+            // Following the system means reacting to the system switching
+            // between light and dark while the app is open.
+            Adw.StyleManager.get_default().notify["dark"].connect(() => {
+                if (settings.get_string("color-scheme") == "system") {
+                    apply_color_scheme("system");
+                }
+            });
         }
 
         protected override void activate()
@@ -45,12 +52,15 @@ namespace Planly {
                 return;
             }
 
-            color_theme = new Canvas.ColorTheme();
+            color_theme = new Editor.ColorTheme();
             color_theme.load();
             apply_color_scheme(settings.get_string("color-scheme"));
 
-            canvas_controller = new Canvas.CanvasController();
-            var window = new Window(this, canvas_controller, color_theme);
+            var unit_system = settings.get_string("unit-system") == "imperial"
+                ? Editor.UnitSystem.IMPERIAL : Editor.UnitSystem.METRIC;
+            editor_controller = new Editor.EditorController(unit_system);
+
+            var window = new Window(this, editor_controller, color_theme);
             window.present();
         }
 
@@ -62,8 +72,9 @@ namespace Planly {
             add_action(quit_action);
             set_accels_for_action("app.quit", { "<Control>q" });
 
-            // Stateful action backed by GSettings, so the choice is persisted.
+            // Stateful actions backed by GSettings, so the choices persist.
             add_action(settings.create_action("color-scheme"));
+            add_action(settings.create_action("unit-system"));
 
             var about_action = new SimpleAction("about", null);
             about_action.activate.connect(show_about);

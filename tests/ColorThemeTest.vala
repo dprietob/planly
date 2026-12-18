@@ -1,18 +1,23 @@
-using Planly.Canvas;
+using Planly.Editor;
 
 namespace PlanlyTests {
+
+    private bool floats_close (double first, double second, double epsilon = 0.001)
+    {
+        return Math.fabs (first - second) <= epsilon;
+    }
 
     public void add_color_theme_tests()
     {
         GLib.Test.add_func("/color_theme/defaults_and_dark_mode", () => {
             var theme = new ColorTheme();
             GLib.assert_false(theme.is_dark);
-            GLib.assert_true(floats_close(theme.active.canvas_background.red, 1.0));
+            GLib.assert_true(floats_close(theme.active.canvas_background.red, 0.98));
             GLib.assert_true(floats_close(theme.active.canvas_background.alpha, 1.0));
 
             theme.set_dark_mode(true);
             GLib.assert_true(theme.is_dark);
-            GLib.assert_true(floats_close(theme.active.wall_stroke.red, 0.87));
+            GLib.assert_true(floats_close(theme.active.wall_stroke.red, 0.95));
         });
 
         GLib.Test.add_func("/color_theme/load_parses_file", () => {

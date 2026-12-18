@@ -1,0 +1,94 @@
+using Planly.Domain;
+
+namespace PlanlyTests {
+
+    private void add_state_square (WallGraph graph)
+    {
+        var first = graph.add_node (0.0, 0.0);
+        var second = graph.add_node (4.0, 0.0);
+        var third = graph.add_node (4.0, 3.0);
+        var fourth = graph.add_node (0.0, 3.0);
+        graph.add_wall (first, second, 0.12, 2.5, null);
+        graph.add_wall (second, third, 0.20, 2.8, null);
+        graph.add_wall (third, fourth, 0.12, 2.5, null);
+        graph.add_wall (fourth, first, 0.30, 3.0, null);
+    }
+
+    public void add_plan_state_tests ()
+    {
+        GLib.Test.add_func ("/domain/state_round_trip", () => {
+            var graph = new WallGraph ();
+            add_state_square (graph);
+
+            var state = graph.capture_state ();
+            GLib.assert_cmpint (4, GLib.CompareOperator.EQ, state.nodes.length);
+            GLib.assert_cmpint (4, GLib.CompareOperator.EQ, state.walls.length);
+
+            graph.clear ();
+            GLib.assert_cmpint (0, GLib.CompareOperator.EQ, graph.node_count);
+            graph.restore_state (state);
+
+            GLib.assert_cmpint (4, GLib.CompareOperator.EQ, graph.node_count);
+            GLib.assert_cmpint (4, GLib.CompareOperator.EQ, graph.wall_count);
+            GLib.assert_true (doubles_close (12.0, graph.total_room_area ()));
+            GLib.assert_true (state.equals (graph.capture_state ()));
+        });
+
+        GLib.Test.add_func ("/domain/state_keeps_ids_and_dimensions", () => {
+            var graph = new WallGraph ();
+            add_state_square (graph);
+            var before = graph.walls ();
+            var state = graph.capture_state ();
+
+            graph.clear ();
+            graph.restore_state (state);
+            var after = graph.walls ();
+
+            GLib.assert_cmpint (4, GLib.CompareOperator.EQ, after.length);
+            for (int index = 0; index < before.length; index++) {
+                GLib.assert_cmpuint (before[index].id, GLib.CompareOperator.EQ, after[index].id);
+                GLib.assert_true (doubles_close (before[index].thickness,
+                    after[index].thickness));
+                GLib.assert_true (doubles_close (before[index].height, after[index].height));
+            }
+        });
+
+        GLib.Test.add_func ("/domain/state_restores_next_ids", () => {
+            var graph = new WallGraph ();
+            add_state_square (graph);
+            var state = graph.capture_state ();
+
+            graph.restore_state (state);
+            var added = graph.add_node (10.0, 10.0);
+            GLib.assert_cmpuint (state.next_node_id, GLib.CompareOperator.EQ, added.id);
+        });
+
+        GLib.Test.add_func ("/domain/state_ignores_dangling_walls", () => {
+            var graph = new WallGraph ();
+            add_state_square (graph);
+            var state = graph.capture_state ();
+
+            // A wall whose end node is missing must not resurrect a half wall.
+            WallState[] walls = new WallState[state.walls.length + 1];
+            for (int index = 0; index < state.walls.length; index++) {
+                walls[index] = state.walls[index];
+            }
+            walls[state.walls.length] = { 999, state.nodes[0].id, 12345, 0.12, 2.5 };
+            var mutated = new PlanState (state.nodes, walls);
+
+            graph.restore_state (mutated);
+            GLib.assert_cmpint (4, GLib.CompareOperator.EQ, graph.wall_count);
+        });
+
+        GLib.Test.add_func ("/domain/state_equality_detects_changes", () => {
+            var graph = new WallGraph ();
+            add_state_square (graph);
+            var first = graph.capture_state ();
+            var second = graph.capture_state ();
+            GLib.assert_true (first.equals (second));
+
+            graph.walls ()[0].thickness = 0.4;
+            GLib.assert_false (first.equals (graph.capture_state ()));
+        });
+    }
+}

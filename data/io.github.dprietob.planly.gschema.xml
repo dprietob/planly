@@ -11,6 +11,15 @@
       <summary>Color scheme</summary>
       <description>Preferred color scheme: follow the system, light or dark.</description>
     </key>
+    <key name="unit-system" type="s">
+      <choices>
+        <choice value="metric"/>
+        <choice value="imperial"/>
+      </choices>
+      <default>"metric"</default>
+      <summary>Unit system</summary>
+      <description>Measurement system used by labels and editors: metric or imperial.</description>
+    </key>
     <key name="window-width" type="i">
       <default>1280</default>
       <summary>Window width</summary>

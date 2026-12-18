@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="PlanlyEditorToolBar" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <property name="spacing">6</property>
+    <property name="margin-top">8</property>
+    <property name="margin-bottom">8</property>
+    <property name="margin-start">8</property>
+    <property name="margin-end">8</property>
+    <child>
+      <object class="GtkToggleButton" id="tool_select_button">
+        <property name="width-request">40</property>
+        <property name="height-request">40</property>
+        <property name="active">true</property>
+        <property name="tooltip-text" translatable="yes">Select and edit (V)</property>
+        <property name="css-classes">flat</property>
+        <child>
+          <object class="GtkImage">
+            <property name="resource">/io/github/dprietob/planly/icons/symbolic/cursor-symbolic.svg</property>
+            <property name="pixel-size">20</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkToggleButton" id="tool_wall_button">
+        <property name="width-request">40</property>
+        <property name="height-request">40</property>
+        <property name="tooltip-text" translatable="yes">Draw walls (W)</property>
+        <property name="css-classes">flat</property>
+        <child>
+          <object class="GtkImage">
+            <property name="resource">/io/github/dprietob/planly/icons/symbolic/wall-symbolic.svg</property>
+            <property name="pixel-size">20</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparator">
+        <property name="margin-top">4</property>
+        <property name="margin-bottom">4</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkButton" id="zoom_fit_button">
+        <property name="width-request">40</property>
+        <property name="height-request">40</property>
+        <property name="tooltip-text" translatable="yes">Fit plan to window (F)</property>
+        <property name="css-classes">flat</property>
+        <child>
+          <object class="GtkImage">
+            <property name="resource">/io/github/dprietob/planly/icons/symbolic/zoom-fit-symbolic.svg</property>
+            <property name="pixel-size">20</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

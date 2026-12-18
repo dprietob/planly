@@ -46,5 +46,32 @@ namespace PlanlyTests {
             GLib.assert_true (doubles_close (9.0, rooms[0].area));
             GLib.assert_true (doubles_close (9.0, plan.total_room_area ()));
         });
+
+        GLib.Test.add_func ("/domain/floor_plan_default_wall_dimensions", () => {
+            var plan = new FloorPlan ();
+            GLib.assert_true (doubles_close (WallSegment.DEFAULT_THICKNESS,
+                plan.default_thickness));
+            GLib.assert_true (doubles_close (WallSegment.DEFAULT_HEIGHT,
+                plan.default_height));
+
+            plan.default_thickness = 0.0;
+            GLib.assert_true (doubles_close (WallGraph.MINIMUM_THICKNESS,
+                plan.default_thickness));
+            plan.default_thickness = 5.0;
+            GLib.assert_true (doubles_close (2.0, plan.default_thickness));
+            plan.default_height = 0.0;
+            GLib.assert_true (doubles_close (WallGraph.MINIMUM_HEIGHT,
+                plan.default_height));
+            plan.default_height = 50.0;
+            GLib.assert_true (doubles_close (20.0, plan.default_height));
+        });
+
+        GLib.Test.add_func ("/domain/floor_plan_room_at", () => {
+            var plan = new FloorPlan ();
+            add_square (plan.walls, 1.0, 1.0, 2.0);
+
+            GLib.assert_true (plan.room_at (2.0, 2.0) != null);
+            GLib.assert_true (plan.room_at (0.0, 0.0) == null);
+        });
     }
 }

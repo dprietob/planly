@@ -79,6 +79,34 @@ namespace Planly.Domain {
             }
         }
 
+        // The four corners of the drawn wall body (centre line expanded by
+        // half the thickness), in drawing order: start-left, end-left,
+        // end-right, start-right.
+        public PlanPoint[] outline ()
+        {
+            double delta_x = end.x - start.x;
+            double delta_y = end.y - start.y;
+            double length = Math.sqrt (delta_x * delta_x + delta_y * delta_y);
+            PlanPoint[] corners = {};
+            if (length <= 0.0) {
+                return corners;
+            }
+
+            double half = thickness / 2.0;
+            double normal_x = -delta_y / length * half;
+            double normal_y = delta_x / length * half;
+
+            PlanPoint start_left = { start.x + normal_x, start.y + normal_y };
+            PlanPoint end_left = { end.x + normal_x, end.y + normal_y };
+            PlanPoint end_right = { end.x - normal_x, end.y - normal_y };
+            PlanPoint start_right = { start.x - normal_x, start.y - normal_y };
+            corners += start_left;
+            corners += end_left;
+            corners += end_right;
+            corners += start_right;
+            return corners;
+        }
+
         // The other end of the wall, or null when the node does not belong to it.
         public Node? other_end (Node node)
         {

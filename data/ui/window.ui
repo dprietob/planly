@@ -135,11 +135,12 @@
                     <property name="spacing">5</property>
                     <property name="valign">center</property>
                     <property name="margin-start">12</property>
-                    <property name="width-request">400</property>
+                    <property name="width-request">340</property>
                     <child>
-                      <object class="GtkLabel">
-                        <property name="label" translatable="yes">Scale: 1:200</property>
+                      <object class="GtkLabel" id="lbl_selection">
+                        <property name="label">&#8212;</property>
                         <property name="css-classes">caption</property>
+                        <property name="xalign">0</property>
                       </object>
                     </child>
                     <child>
@@ -150,35 +151,9 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkLabel" id="lbl_size_px">
-                        <property name="label">—</property>
-                        <property name="css-classes">caption</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSeparator">
-                        <property name="orientation">vertical</property>
-                        <property name="margin-start">6</property>
-                        <property name="margin-end">6</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkLabel" id="lbl_size_m">
-                        <property name="label">—</property>
-                        <property name="css-classes">caption</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkSeparator">
-                        <property name="orientation">vertical</property>
-                        <property name="margin-start">6</property>
-                        <property name="margin-end">6</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkLabel" id="lbl_area">
-                        <property name="label">—</property>
-                        <property name="css-classes">caption</property>
+                      <object class="GtkLabel" id="lbl_plan">
+                        <property name="label">&#8212;</property>
+                        <property name="css-classes">caption dim-label</property>
                       </object>
                     </child>
                   </object>
@@ -188,12 +163,13 @@
                     <property name="orientation">horizontal</property>
                     <property name="spacing">5</property>
                     <property name="hexpand">true</property>
+                    <property name="halign">end</property>
                     <property name="valign">center</property>
-                    <property name="margin-start">10</property>
+                    <property name="margin-end">10</property>
                     <child>
-                      <object class="GtkLabel">
-                        <property name="label" translatable="yes">Units: metric</property>
-                        <property name="css-classes">caption</property>
+                      <object class="GtkLabel" id="lbl_cursor">
+                        <property name="label">&#8212;</property>
+                        <property name="css-classes">caption dim-label</property>
                       </object>
                     </child>
                     <child>
@@ -204,19 +180,18 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkLabel">
-                        <property name="label" translatable="yes">Grid: on</property>
+                      <object class="GtkLabel" id="lbl_units">
+                        <property name="label" translatable="yes">Units: Metric</property>
                         <property name="css-classes">caption</property>
                       </object>
                     </child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkBox">
-                    <property name="orientation">horizontal</property>
-                    <property name="spacing">5</property>
-                    <property name="valign">center</property>
-                    <property name="margin-start">10</property>
+                    <child>
+                      <object class="GtkSeparator">
+                        <property name="orientation">vertical</property>
+                        <property name="margin-start">6</property>
+                        <property name="margin-end">6</property>
+                      </object>
+                    </child>
                     <child>
                       <object class="GtkButton">
                         <property name="action-name">win.zoom-out</property>
@@ -295,9 +270,18 @@
                           <object class="GtkBox" id="tool_bar_slot"/>
                         </child>
                         <child>
-                          <object class="GtkScrolledWindow" id="scrolled_window">
+                          <object class="GtkBox" id="canvas_slot">
                             <property name="hexpand">true</property>
                             <property name="vexpand">true</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkBox" id="inspector_slot">
+                            <child>
+                              <object class="GtkSeparator">
+                                <property name="orientation">vertical</property>
+                              </object>
+                            </child>
                           </object>
                         </child>
                       </object>

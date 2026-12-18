@@ -12,6 +12,8 @@ namespace Planly.Domain {
 
         private double pixels_per_meter_value = DEFAULT_PIXELS_PER_METER;
         private double orientation_value = 0.0;
+        private double default_thickness_value = WallSegment.DEFAULT_THICKNESS;
+        private double default_height_value = WallSegment.DEFAULT_HEIGHT;
 
         public WallGraph walls { get; private set; }
 
@@ -46,6 +48,26 @@ namespace Planly.Domain {
             walls = new WallGraph ();
         }
 
+        // Dimensions given to a new wall. They are part of the project so a
+        // plan opened on another device keeps drawing the same walls.
+        public double default_thickness {
+            get {
+                return default_thickness_value;
+            }
+            set {
+                default_thickness_value = value.clamp (WallGraph.MINIMUM_THICKNESS, 2.0);
+            }
+        }
+
+        public double default_height {
+            get {
+                return default_height_value;
+            }
+            set {
+                default_height_value = value.clamp (WallGraph.MINIMUM_HEIGHT, 20.0);
+            }
+        }
+
         public Room[] rooms ()
         {
             return walls.rooms ();
@@ -54,6 +76,17 @@ namespace Planly.Domain {
         public double total_room_area ()
         {
             return walls.total_room_area ();
+        }
+
+        // Room containing the point, or null.
+        public Room? room_at (double x, double y)
+        {
+            foreach (var room in rooms ()) {
+                if (room.contains (x, y)) {
+                    return room;
+                }
+            }
+            return null;
         }
     }
 }

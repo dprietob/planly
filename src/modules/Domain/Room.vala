@@ -74,6 +74,49 @@ namespace Planly.Domain {
             return inside;
         }
 
+        // Area-weighted centroid of the outline. Falls back to the average
+        // of the points for degenerate outlines, so labels always have a
+        // sensible position.
+        public PlanPoint centroid ()
+        {
+            int count = point_count;
+            PlanPoint result = { 0.0, 0.0 };
+            if (count == 0) {
+                return result;
+            }
+
+            double doubled_area = 0.0;
+            double weighted_x = 0.0;
+            double weighted_y = 0.0;
+            for (int index = 0; index < count; index++) {
+                int next = (index + 1) % count;
+                double current_x = coordinates[index * 2];
+                double current_y = coordinates[index * 2 + 1];
+                double next_x = coordinates[next * 2];
+                double next_y = coordinates[next * 2 + 1];
+
+                double cross = current_x * next_y - next_x * current_y;
+                doubled_area += cross;
+                weighted_x += (current_x + next_x) * cross;
+                weighted_y += (current_y + next_y) * cross;
+            }
+
+            if (Math.fabs (doubled_area) <= 1e-12) {
+                for (int index = 0; index < count; index++) {
+                    result.x += coordinates[index * 2];
+                    result.y += coordinates[index * 2 + 1];
+                }
+                result.x /= count;
+                result.y /= count;
+                return result;
+            }
+
+            double factor = 1.0 / (3.0 * doubled_area);
+            result.x = weighted_x * factor;
+            result.y = weighted_y * factor;
+            return result;
+        }
+
         private void compute_metrics ()
         {
             int count = point_count;

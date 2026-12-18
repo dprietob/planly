@@ -80,6 +80,64 @@ namespace Planly.Domain {
             next_wall_id = 1;
         }
 
+        // Copies the graph into plain values. The ids travel with the copy,
+        // so a selection taken before an edit can be resolved after undo.
+        public PlanState capture_state ()
+        {
+            NodeState[] nodes = new NodeState[node_list.length];
+            int node_cursor = 0;
+            foreach (var node in node_list) {
+                nodes[node_cursor] = { node.id, node.x, node.y };
+                node_cursor++;
+            }
+
+            WallState[] walls = new WallState[wall_list.length];
+            int wall_cursor = 0;
+            foreach (var wall in wall_list) {
+                walls[wall_cursor] = {
+                    wall.id, wall.start.id, wall.end.id, wall.thickness, wall.height
+                };
+                wall_cursor++;
+            }
+
+            var state = new PlanState (nodes, walls);
+            state.next_node_id = next_node_id;
+            state.next_wall_id = next_wall_id;
+            return state;
+        }
+
+        // Rebuilds the graph from a snapshot, keeping every id. Restoring is
+        // an undo operation, so it replaces the contents instead of merging.
+        public void restore_state (PlanState state)
+        {
+            clear ();
+
+            var nodes_by_id = new GLib.HashTable<uint, Node> (
+                GLib.direct_hash, GLib.direct_equal);
+            foreach (var node_state in state.nodes) {
+                var node = new Node (node_state.x, node_state.y);
+                node.id = node_state.id;
+                node_list.add (node);
+                nodes_by_id.insert (node_state.id, node);
+            }
+
+            foreach (var wall_state in state.walls) {
+                var start = nodes_by_id.lookup (wall_state.start_id);
+                var end = nodes_by_id.lookup (wall_state.end_id);
+                if (start == null || end == null || start == end) {
+                    continue;
+                }
+                var wall = new WallSegment.with_dimensions (start, end,
+                    wall_state.thickness, wall_state.height);
+                wall.id = wall_state.id;
+                wall_list.add (wall);
+            }
+
+            next_node_id = state.next_node_id;
+            next_wall_id = state.next_wall_id;
+            remove_orphan_nodes ();
+        }
+
         // Nearest node within tolerance, or null.
         public Node? node_at (double x, double y, double tolerance)
         {
@@ -410,6 +468,89 @@ namespace Planly.Domain {
         public int degree (Node node)
         {
             return walls_at (node).length;
+        }
+
+        // Closest point on a wall to (x, y), clamped to the segment. Returns
+        // false when the wall does not belong to this graph.
+        public bool project_on_wall (WallSegment wall, double x, double y,
+            out double projected_x, out double projected_y)
+        {
+            projected_x = x;
+            projected_y = y;
+            if (!contains_wall (wall)) {
+                return false;
+            }
+            double parameter = projection_parameter (wall, x, y);
+            projected_x = wall.start.x + (wall.end.x - wall.start.x) * parameter;
+            projected_y = wall.start.y + (wall.end.y - wall.start.y) * parameter;
+            return true;
+        }
+
+        // Restores the planarity invariants after an edit: merges coincident
+        // nodes, splits walls that pass through a node or cross another
+        // wall, and drops degenerate pieces. Used after dragging.
+        public void normalize (double tolerance)
+        {
+            weld (tolerance);
+            foreach (var node in nodes ()) {
+                split_walls_through_node (node);
+            }
+            split_all_crossings ();
+            prune_walls ();
+            remove_orphan_nodes ();
+        }
+
+        // Splits every pair of walls that properly cross. Each split makes
+        // the two pieces share the new node, so the loop converges.
+        private void split_all_crossings ()
+        {
+            bool changed = true;
+            int guard = wall_list.length * wall_list.length + 16;
+
+            while (changed && guard > 0) {
+                changed = false;
+                guard--;
+                var snapshot = walls ();
+                for (int first = 0; first < snapshot.length && !changed; first++) {
+                    for (int second = first + 1; second < snapshot.length; second++) {
+                        var first_wall = snapshot[first];
+                        var second_wall = snapshot[second];
+                        if (!contains_wall (first_wall) || !contains_wall (second_wall)) {
+                            continue;
+                        }
+                        if (first_wall.touches (second_wall.start)
+                            || first_wall.touches (second_wall.end)) {
+                            continue;
+                        }
+
+                        double first_parameter;
+                        double second_parameter;
+                        if (!segment_intersection (first_wall.start.x, first_wall.start.y,
+                            first_wall.end.x, first_wall.end.y,
+                            second_wall.start.x, second_wall.start.y,
+                            second_wall.end.x, second_wall.end.y,
+                            out first_parameter, out second_parameter)) {
+                            continue;
+                        }
+                        if (first_parameter <= POSITION_EPSILON
+                            || first_parameter >= 1.0 - POSITION_EPSILON
+                            || second_parameter <= POSITION_EPSILON
+                            || second_parameter >= 1.0 - POSITION_EPSILON) {
+                            continue;
+                        }
+
+                        var node = add_node (
+                            first_wall.start.x
+                            + (first_wall.end.x - first_wall.start.x) * first_parameter,
+                            first_wall.start.y
+                            + (first_wall.end.y - first_wall.start.y) * first_parameter);
+                        split_wall_with_node (first_wall, node);
+                        split_wall_with_node (second_wall, node);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
         }
 
         // Splits every wall whose interior contains the node.

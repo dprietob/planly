@@ -1,8 +1,9 @@
 src/Window.vala
-src/modules/Canvas/models/Wall.vala
-src/modules/Canvas/validators/WallStoreValidator.vala
 src/modules/Domain/WallGraph.vala
-src/modules/Canvas/ui/tool-bar.ui
+src/modules/Editor/EditorController.vala
+src/modules/Editor/PlanPainter.vala
+src/modules/Editor/Inspector.vala
+src/modules/Editor/ui/tool-bar.ui
 data/ui/window.ui
 data/ui/shortcuts-dialog.ui
 data/io.github.dprietob.planly.desktop.in
