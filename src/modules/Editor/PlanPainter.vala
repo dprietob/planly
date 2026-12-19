@@ -44,27 +44,44 @@ namespace Planly.Editor {
         public void paint (Cairo.Context cr, int width, int height,
             EditorController controller, PlanPaintState state)
         {
-            var palette = theme.active;
-            var camera = controller.camera;
+            paint_render (cr, width, height, controller, state,
+                controller.camera, theme.active, true);
+        }
 
+        // Parameterized rendering shared by the interactive view and the
+        // exporter. With interactive=false the plan is drawn clean: no
+        // grid, selection highlights, draft, snap feedback or hints, using
+        // the given camera and palette (the exporter fits its own camera to
+        // the page and forces the light palette for print).
+        public void paint_render (Cairo.Context cr, int width, int height,
+            EditorController controller, PlanPaintState? state,
+            PlanCamera camera, ThemeColorSet palette, bool interactive)
+        {
             palette.canvas_background.apply (cr);
             cr.paint ();
 
-            paint_grid (cr, width, height, camera, palette);
-            paint_rooms (cr, controller, palette);
-            paint_furniture (cr, controller, state, palette);
-            paint_walls (cr, controller, state, palette);
-            paint_openings (cr, controller, state, palette);
-            paint_columns (cr, controller, state, palette);
-            paint_dimensions (cr, controller, palette);
-            paint_angles (cr, controller, palette);
-            paint_nodes (cr, controller, state, palette);
-            paint_draft (cr, controller, palette);
-            paint_snap (cr, state, camera, palette);
-            paint_north (cr, width, controller, palette);
+            if (interactive) {
+                paint_grid (cr, width, height, camera, palette);
+            }
+            paint_rooms (cr, controller, camera, palette);
+            paint_furniture (cr, controller, state, camera, palette, interactive);
+            paint_walls (cr, controller, state, camera, palette, interactive);
+            paint_openings (cr, controller, state, camera, palette, interactive);
+            paint_columns (cr, controller, state, camera, palette, interactive);
+            paint_dimensions (cr, controller, camera, palette, interactive);
+            paint_angles (cr, controller, camera, palette);
+            paint_nodes (cr, controller, state, camera, palette, interactive);
 
-            if (controller.plan.walls.wall_count == 0 && controller.draft == null) {
-                paint_empty_hint (cr, width, height, palette);
+            if (interactive) {
+                paint_draft (cr, controller, camera, palette);
+                if (state != null) {
+                    paint_snap (cr, state, camera, palette);
+                }
+                paint_north (cr, width, controller, palette);
+
+                if (controller.plan.walls.wall_count == 0 && controller.draft == null) {
+                    paint_empty_hint (cr, width, height, palette);
+                }
             }
         }
 
@@ -107,9 +124,8 @@ namespace Planly.Editor {
         }
 
         private void paint_rooms (Cairo.Context cr, EditorController controller,
-            ThemeColorSet palette)
+            PlanCamera camera, ThemeColorSet palette)
         {
-            var camera = controller.camera;
             double pixels_per_meter = camera.pixels_per_meter;
 
             foreach (var room in controller.plan.rooms ()) {
@@ -143,9 +159,9 @@ namespace Planly.Editor {
         }
 
         private void paint_walls (Cairo.Context cr, EditorController controller,
-            PlanPaintState state, ThemeColorSet palette)
+            PlanPaintState? state, PlanCamera camera, ThemeColorSet palette,
+            bool interactive)
         {
-            var camera = controller.camera;
             var selected = controller.selected_wall;
 
             foreach (var wall in controller.plan.walls.walls ()) {
@@ -154,8 +170,9 @@ namespace Planly.Editor {
                     continue;
                 }
 
-                bool is_selected = wall == selected;
-                bool is_hovered = wall == state.hover_wall && !is_selected;
+                bool is_selected = interactive && wall == selected;
+                bool is_hovered = state != null && wall == state.hover_wall
+                    && !is_selected;
 
                 path_from_outline (cr, outline, camera);
 
@@ -181,9 +198,9 @@ namespace Planly.Editor {
         }
 
         private void paint_openings (Cairo.Context cr, EditorController controller,
-            PlanPaintState state, ThemeColorSet palette)
+            PlanPaintState? state, PlanCamera camera, ThemeColorSet palette,
+            bool interactive)
         {
-            var camera = controller.camera;
             var selected_opening = controller.selected_opening;
             double pixels_per_meter = camera.pixels_per_meter;
 
@@ -196,8 +213,9 @@ namespace Planly.Editor {
                     continue;
                 }
 
-                bool is_selected = opening == selected_opening;
-                bool is_hovered = opening == state.hover_opening && !is_selected;
+                bool is_selected = interactive && opening == selected_opening;
+                bool is_hovered = state != null && opening == state.hover_opening
+                    && !is_selected;
                 AppColor stroke = is_selected ? palette.opening_selected
                     : (is_hovered ? palette.wall_hover : palette.opening_stroke);
 
@@ -283,9 +301,9 @@ namespace Planly.Editor {
         }
 
         private void paint_columns (Cairo.Context cr, EditorController controller,
-            PlanPaintState state, ThemeColorSet palette)
+            PlanPaintState? state, PlanCamera camera, ThemeColorSet palette,
+            bool interactive)
         {
-            var camera = controller.camera;
             var selected_column = controller.selected_column;
 
             foreach (var column in controller.plan.columns ()) {
@@ -293,8 +311,9 @@ namespace Planly.Editor {
                 if (outline.length < 4) {
                     continue;
                 }
-                bool is_selected = column == selected_column;
-                bool is_hovered = column == state.hover_column && !is_selected;
+                bool is_selected = interactive && column == selected_column;
+                bool is_hovered = state != null && column == state.hover_column
+                    && !is_selected;
 
                 if (is_selected) {
                     path_from_outline (cr, outline, camera);
@@ -318,9 +337,9 @@ namespace Planly.Editor {
         }
 
         private void paint_furniture (Cairo.Context cr, EditorController controller,
-            PlanPaintState state, ThemeColorSet palette)
+            PlanPaintState? state, PlanCamera camera, ThemeColorSet palette,
+            bool interactive)
         {
-            var camera = controller.camera;
             var selected = controller.selected_furniture;
             var warnings = PlanValidator.validate (controller.plan);
 
@@ -330,8 +349,9 @@ namespace Planly.Editor {
                     continue;
                 }
 
-                bool is_selected = item == selected;
-                bool is_hovered = item == state.hover_furniture && !is_selected;
+                bool is_selected = interactive && item == selected;
+                bool is_hovered = state != null && item == state.hover_furniture
+                    && !is_selected;
                 bool has_warning = false;
                 foreach (var warning in warnings) {
                     if (warning.furniture_id == item.id) {
@@ -372,9 +392,8 @@ namespace Planly.Editor {
         }
 
         private void paint_dimensions (Cairo.Context cr, EditorController controller,
-            ThemeColorSet palette)
+            PlanCamera camera, ThemeColorSet palette, bool interactive)
         {
-            var camera = controller.camera;
             var selected = controller.selected_wall;
 
             foreach (var wall in controller.plan.walls.walls ()) {
@@ -388,7 +407,7 @@ namespace Planly.Editor {
                     continue;
                 }
 
-                bool is_selected = wall == selected;
+                bool is_selected = interactive && wall == selected;
                 double angle = Math.atan2 (end_y - start_y, end_x - start_x);
                 if (angle > Math.PI / 2.0 || angle < -Math.PI / 2.0) {
                     angle += Math.PI;
@@ -405,9 +424,8 @@ namespace Planly.Editor {
         }
 
         private void paint_angles (Cairo.Context cr, EditorController controller,
-            ThemeColorSet palette)
+            PlanCamera camera, ThemeColorSet palette)
         {
-            var camera = controller.camera;
             double pixels_per_meter = camera.pixels_per_meter;
 
             foreach (var node in controller.plan.walls.nodes ()) {
@@ -476,9 +494,9 @@ namespace Planly.Editor {
         }
 
         private void paint_nodes (Cairo.Context cr, EditorController controller,
-            PlanPaintState state, ThemeColorSet palette)
+            PlanPaintState? state, PlanCamera camera, ThemeColorSet palette,
+            bool interactive)
         {
-            var camera = controller.camera;
             var selected_node = controller.selected_node;
             var selected_wall = controller.selected_wall;
 
@@ -486,9 +504,9 @@ namespace Planly.Editor {
                 double x = camera.to_screen_x (node.x);
                 double y = camera.to_screen_y (node.y);
 
-                bool is_selected = node == selected_node
-                    || (selected_wall != null && selected_wall.touches (node));
-                bool is_hovered = node == state.hover_node;
+                bool is_selected = interactive && (node == selected_node
+                    || (selected_wall != null && selected_wall.touches (node)));
+                bool is_hovered = state != null && node == state.hover_node;
                 double radius = is_selected ? NODE_SELECTED_RADIUS : NODE_RADIUS;
 
                 AppColor fill = is_selected ? palette.node_selected : palette.node_fill;
@@ -506,13 +524,12 @@ namespace Planly.Editor {
         }
 
         private void paint_draft (Cairo.Context cr, EditorController controller,
-            ThemeColorSet palette)
+            PlanCamera camera, ThemeColorSet palette)
         {
             var draft = controller.draft;
             if (draft == null) {
                 return;
             }
-            var camera = controller.camera;
 
             var start = draft.start;
             var wall = new WallSegment.with_dimensions (start,

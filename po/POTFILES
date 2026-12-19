@@ -3,6 +3,7 @@ src/modules/Domain/WallGraph.vala
 src/modules/Domain/Furniture.vala
 src/modules/Editor/EditorController.vala
 src/modules/Editor/PlanPainter.vala
+src/modules/Editor/PlanExporter.vala
 src/modules/Editor/Inspector.vala
 src/modules/Editor/ui/tool-bar.ui
 data/ui/window.ui

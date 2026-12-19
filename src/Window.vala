@@ -121,7 +121,6 @@ namespace Planly {
             add_placeholder_action ("new-doc");
             add_placeholder_action ("open-doc");
             add_placeholder_action ("save-doc");
-            add_placeholder_action ("export-doc");
             add_placeholder_action ("render-doc");
             add_placeholder_action ("preferences");
 
@@ -165,6 +164,10 @@ namespace Planly {
             delete_action.activate.connect (() => controller.delete_selection ());
             add_action (delete_action);
 
+            var export_action = new GLib.SimpleAction ("export-doc", null);
+            export_action.activate.connect (on_export_activated);
+            add_action (export_action);
+
             var application = (Gtk.Application) this.application;
             application.set_accels_for_action ("win.new-doc", { "<Control>n" });
             application.set_accels_for_action ("win.open-doc", { "<Control>o" });
@@ -183,6 +186,47 @@ namespace Planly {
             application.set_accels_for_action ("win.zoom-fit", { "<Control>9" });
             application.set_accels_for_action ("win.undo", { "<Control>z" });
             application.set_accels_for_action ("win.redo", { "<Control><Shift>z", "<Control>y" });
+        }
+
+        // Exports the current plan to a PDF or JPG file chosen by the user.
+        private void on_export_activated ()
+        {
+            var dialog = new Gtk.FileDialog ();
+            dialog.title = _("Export plan");
+            dialog.accept_label = _("Export");
+            dialog.initial_name = Editor.PlanExporter.suggested_name (
+                controller.plan.title) + ".pdf";
+
+            var filter = new Gtk.FileFilter ();
+            filter.name = _("PDF or JPG");
+            filter.add_pattern ("*.pdf");
+            filter.add_pattern ("*.jpg");
+            filter.add_pattern ("*.jpeg");
+            dialog.default_filter = filter;
+
+            export_async.begin (dialog);
+        }
+
+        private async void export_async (Gtk.FileDialog dialog)
+        {
+            try {
+                var file = yield dialog.save (this, null);
+                string path = file.get_path ();
+                if (path == null) {
+                    return;
+                }
+                string error_message = "";
+                var exporter = new Editor.PlanExporter (controller, color_theme);
+                if (exporter.export_to_file (path, out error_message)) {
+                    report (_("Plan exported"));
+                } else {
+                    report (error_message);
+                }
+            } catch (GLib.Error error) {
+                if (error.code != GLib.IOError.CANCELLED) {
+                    report ("%s: %s".printf (_("Export failed"), error.message));
+                }
+            }
         }
 
         private void add_placeholder_action (string name)

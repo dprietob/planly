@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 19:25+0100\n"
+"POT-Creation-Date: 2026-12-19 17:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,7 +58,7 @@ msgstr ""
 msgid "About Planly"
 msgstr ""
 
-#: src/Window.vala:113 data/ui/window.ui:94
+#: src/Window.vala:113 src/Window.vala:196 data/ui/window.ui:94
 msgid "Export"
 msgstr ""
 
@@ -66,11 +66,27 @@ msgstr ""
 msgid "Render"
 msgstr ""
 
-#: src/Window.vala:271
+#: src/Window.vala:195
+msgid "Export plan"
+msgstr ""
+
+#: src/Window.vala:201
+msgid "PDF or JPG"
+msgstr ""
+
+#: src/Window.vala:221
+msgid "Plan exported"
+msgstr ""
+
+#: src/Window.vala:227
+msgid "Export failed"
+msgstr ""
+
+#: src/Window.vala:315
 msgid "Units: Imperial"
 msgstr ""
 
-#: src/Window.vala:271 data/ui/window.ui:184
+#: src/Window.vala:315 data/ui/window.ui:184
 msgid "Units: Metric"
 msgstr ""
 
@@ -250,12 +266,37 @@ msgid_plural "%d rooms · %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/PlanPainter.vala:649
+#: src/modules/Editor/PlanPainter.vala:666
 msgid "Draw walls with the Wall tool"
 msgstr ""
 
-#: src/modules/Editor/PlanPainter.vala:651
+#: src/modules/Editor/PlanPainter.vala:668
 msgid "Click to place a vertex, double-click to finish"
+msgstr ""
+
+#: src/modules/Editor/PlanExporter.vala:124
+msgid "Could not write the PDF file."
+msgstr ""
+
+#: src/modules/Editor/PlanExporter.vala:142
+msgid "Could not render the plan image."
+msgstr ""
+
+#: src/modules/Editor/PlanExporter.vala:151
+#, c-format
+msgid "Could not write the JPG file: %s"
+msgstr ""
+
+#: src/modules/Editor/PlanExporter.vala:157
+msgid "Could not write the JPG file."
+msgstr ""
+
+#: src/modules/Editor/PlanExporter.vala:253
+msgid "Scale"
+msgstr ""
+
+#: src/modules/Editor/PlanExporter.vala:363
+msgid "Untitled plan"
 msgstr ""
 
 #: src/modules/Editor/Inspector.vala:83
