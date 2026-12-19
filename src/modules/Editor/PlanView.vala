@@ -31,12 +31,15 @@ namespace Planly.Editor {
         private WallSegment? dragged_wall = null;
         private Opening? dragged_opening = null;
         private Column? dragged_column = null;
+        private Furniture? dragged_furniture = null;
         private double drag_origin_x = 0.0;
         private double drag_origin_y = 0.0;
         private double drag_applied_x = 0.0;
         private double drag_applied_y = 0.0;
         private double drag_column_offset_x = 0.0;
         private double drag_column_offset_y = 0.0;
+        private double drag_furniture_offset_x = 0.0;
+        private double drag_furniture_offset_y = 0.0;
 
         private double cursor_world_x = 0.0;
         private double cursor_world_y = 0.0;
@@ -171,6 +174,7 @@ namespace Planly.Editor {
             paint_state.hover_node = null;
             paint_state.hover_opening = null;
             paint_state.hover_column = null;
+            paint_state.hover_furniture = null;
             paint_state.hover_wall = null;
 
             var node = controller.node_at (world_x, world_y);
@@ -185,7 +189,12 @@ namespace Planly.Editor {
                     if (column != null) {
                         paint_state.hover_column = column;
                     } else {
-                        paint_state.hover_wall = controller.wall_at (world_x, world_y);
+                        var furniture = controller.furniture_at (world_x, world_y);
+                        if (furniture != null) {
+                            paint_state.hover_furniture = furniture;
+                        } else {
+                            paint_state.hover_wall = controller.wall_at (world_x, world_y);
+                        }
                     }
                 }
             }
@@ -204,7 +213,8 @@ namespace Planly.Editor {
             }
             if (paint_state.hover_node != null || paint_state.hover_wall != null
                 || paint_state.hover_opening != null
-                || paint_state.hover_column != null) {
+                || paint_state.hover_column != null
+                || paint_state.hover_furniture != null) {
                 set_cursor_from_name ("pointer");
             } else {
                 set_cursor_from_name ("default");
@@ -284,6 +294,11 @@ namespace Planly.Editor {
                 drag_column_offset_x = dragged_column.x - world_x;
                 drag_column_offset_y = dragged_column.y - world_y;
                 controller.begin_edit ();
+            } else if (controller.selected_furniture != null) {
+                dragged_furniture = controller.selected_furniture;
+                drag_furniture_offset_x = dragged_furniture.x - world_x;
+                drag_furniture_offset_y = dragged_furniture.y - world_y;
+                controller.begin_edit ();
             }
         }
 
@@ -295,13 +310,15 @@ namespace Planly.Editor {
         private void end_drag ()
         {
             if (dragged_node == null && dragged_wall == null
-                && dragged_opening == null && dragged_column == null) {
+                && dragged_opening == null && dragged_column == null
+                && dragged_furniture == null) {
                 return;
             }
             dragged_node = null;
             dragged_wall = null;
             dragged_opening = null;
             dragged_column = null;
+            dragged_furniture = null;
             controller.finish_edit ();
             update_paint_state (cursor_world_x, cursor_world_y);
         }
@@ -352,6 +369,7 @@ namespace Planly.Editor {
                 paint_state.hover_wall = null;
                 paint_state.hover_opening = null;
                 paint_state.hover_column = null;
+                paint_state.hover_furniture = null;
             } else if (dragged_wall != null) {
                 double raw_delta_x = world_x - drag_origin_x;
                 double raw_delta_y = world_y - drag_origin_y;
@@ -377,6 +395,16 @@ namespace Planly.Editor {
                 double target_y = EditorController.snap_to_grid (
                     world_y + drag_column_offset_y);
                 controller.move_column (dragged_column, target_x, target_y);
+                paint_state.show_snap = false;
+            } else if (dragged_furniture != null) {
+                double target_x = EditorController.snap_to_grid (
+                    world_x + drag_furniture_offset_x);
+                double target_y = EditorController.snap_to_grid (
+                    world_y + drag_furniture_offset_y);
+                if (!controller.snap_furniture_move (dragged_furniture,
+                    target_x, target_y)) {
+                    controller.move_furniture (dragged_furniture, target_x, target_y);
+                }
                 paint_state.show_snap = false;
             } else if (controller.tool == EditorTool.WALL && controller.draft != null) {
                 controller.update_draft (world_x, world_y,
@@ -414,6 +442,7 @@ namespace Planly.Editor {
             paint_state.hover_wall = null;
             paint_state.hover_opening = null;
             paint_state.hover_column = null;
+            paint_state.hover_furniture = null;
         }
 
         private void on_leave ()
@@ -423,6 +452,7 @@ namespace Planly.Editor {
             paint_state.hover_wall = null;
             paint_state.hover_opening = null;
             paint_state.hover_column = null;
+            paint_state.hover_furniture = null;
             paint_state.show_snap = false;
             paint_state.snap = null;
             queue_draw ();
@@ -566,6 +596,13 @@ namespace Planly.Editor {
             if (controller.selected_wall != null) {
                 controller.begin_edit ();
                 controller.translate_wall (controller.selected_wall, delta_x, delta_y);
+                controller.finish_edit ();
+                return true;
+            }
+            if (controller.selected_furniture != null) {
+                var item = controller.selected_furniture;
+                controller.begin_edit ();
+                controller.move_furniture (item, item.x + delta_x, item.y + delta_y);
                 controller.finish_edit ();
                 return true;
             }

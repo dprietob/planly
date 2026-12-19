@@ -11,6 +11,7 @@ namespace Planly.Editor {
         public Planly.Domain.Node? hover_node { get; set; default = null; }
         public Opening? hover_opening { get; set; default = null; }
         public Column? hover_column { get; set; default = null; }
+        public Furniture? hover_furniture { get; set; default = null; }
         public SnapResult? snap { get; set; default = null; }
         public bool show_snap { get; set; default = false; }
         public double cursor_x { get; set; default = 0.0; }
@@ -51,6 +52,7 @@ namespace Planly.Editor {
 
             paint_grid (cr, width, height, camera, palette);
             paint_rooms (cr, controller, palette);
+            paint_furniture (cr, controller, state, palette);
             paint_walls (cr, controller, state, palette);
             paint_openings (cr, controller, state, palette);
             paint_columns (cr, controller, state, palette);
@@ -312,6 +314,60 @@ namespace Planly.Editor {
                 stroke.apply (cr);
                 cr.set_line_width (is_selected ? 1.8 : 1.2);
                 cr.stroke ();
+            }
+        }
+
+        private void paint_furniture (Cairo.Context cr, EditorController controller,
+            PlanPaintState state, ThemeColorSet palette)
+        {
+            var camera = controller.camera;
+            var selected = controller.selected_furniture;
+            var warnings = PlanValidator.validate (controller.plan);
+
+            foreach (var item in controller.plan.furniture ()) {
+                var outline = item.outline ();
+                if (outline.length < 3) {
+                    continue;
+                }
+
+                bool is_selected = item == selected;
+                bool is_hovered = item == state.hover_furniture && !is_selected;
+                bool has_warning = false;
+                foreach (var warning in warnings) {
+                    if (warning.furniture_id == item.id) {
+                        has_warning = true;
+                        break;
+                    }
+                }
+
+                path_from_outline (cr, outline, camera);
+                if (is_selected) {
+                    palette.furniture_selected.with_alpha (0.22).apply (cr);
+                    cr.set_line_width (8.0);
+                    cr.stroke_preserve ();
+                }
+
+                AppColor fill = is_selected
+                    ? palette.furniture_selected.with_alpha (0.28)
+                    : (is_hovered
+                        ? palette.furniture_hover.with_alpha (0.24)
+                        : palette.furniture_fill);
+                fill.apply (cr);
+                cr.fill_preserve ();
+
+                AppColor stroke = is_selected ? palette.furniture_selected
+                    : (is_hovered ? palette.furniture_hover
+                        : palette.furniture_stroke);
+                stroke.apply (cr);
+                cr.set_line_width (is_selected ? 1.8 : 1.1);
+                cr.stroke ();
+
+                if (has_warning) {
+                    path_from_outline (cr, outline, camera);
+                    palette.furniture_warning.apply (cr);
+                    cr.set_line_width (2.0);
+                    cr.stroke ();
+                }
             }
         }
 

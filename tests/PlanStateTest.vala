@@ -75,7 +75,8 @@ namespace PlanlyTests {
             }
             walls[state.walls.length] = { 999, state.nodes[0].id, 12345, 0.12, 2.5 };
             NodeState[] nodes = state.nodes;
-            var mutated = new PlanState (nodes, walls, state.openings, state.columns);
+            var mutated = new PlanState (nodes, walls, state.openings, state.columns,
+                state.furniture);
 
             graph.restore_state (mutated);
             GLib.assert_cmpint (4, GLib.CompareOperator.EQ, graph.wall_count);
@@ -115,6 +116,50 @@ namespace PlanlyTests {
             GLib.assert_true (first.equals (plan.capture_state ()));
 
             GLib.assert_true (plan.move_column (column, 2.0, 2.0));
+            GLib.assert_false (first.equals (plan.capture_state ()));
+        });
+        GLib.Test.add_func ("/domain/state_round_trip_furniture", () => {
+            var plan = new FloorPlan ();
+            var item = plan.add_furniture_with_dimensions (
+                FurnitureKind.POLYGON, 1.25, 2.5, 1.4, 0.8);
+            plan.rotate_furniture (item, 30.0);
+            plan.set_furniture_price (item, 125.5);
+            uint item_id = item.id;
+
+            var state = plan.capture_state ();
+            GLib.assert_true (state.equals (plan.capture_state ()));
+            GLib.assert_cmpuint (2, GLib.CompareOperator.EQ,
+                state.next_furniture_id);
+
+            // Destroying the current item must not affect the snapshot.
+            plan.remove_furniture (item);
+            GLib.assert_cmpint (0, GLib.CompareOperator.EQ, plan.furniture_count);
+            GLib.assert_false (state.equals (plan.capture_state ()));
+
+            plan.restore_state (state);
+            GLib.assert_cmpint (1, GLib.CompareOperator.EQ, plan.furniture_count);
+            var restored = plan.furniture ()[0];
+            GLib.assert_cmpuint (item_id, GLib.CompareOperator.EQ, restored.id);
+            GLib.assert_true (restored.kind == FurnitureKind.POLYGON);
+            GLib.assert_true (doubles_close (1.4, restored.width));
+            GLib.assert_true (doubles_close (0.8, restored.depth));
+            GLib.assert_true (doubles_close (30.0, restored.rotation_degrees));
+            GLib.assert_true (doubles_close (125.5, restored.price));
+            GLib.assert_true (state.equals (plan.capture_state ()));
+
+            var next = plan.add_furniture (FurnitureKind.RECTANGLE, 0.0, 0.0);
+            GLib.assert_cmpuint (2, GLib.CompareOperator.EQ, next.id);
+        });
+
+        GLib.Test.add_func ("/domain/state_equality_detects_furniture_changes", () => {
+            var plan = new FloorPlan ();
+            var item = plan.add_furniture (FurnitureKind.RECTANGLE, 1.0, 1.0);
+            var first = plan.capture_state ();
+            GLib.assert_true (plan.set_furniture_price (item, 10.0));
+            GLib.assert_false (first.equals (plan.capture_state ()));
+            GLib.assert_true (plan.set_furniture_price (item, 0.0));
+            GLib.assert_true (first.equals (plan.capture_state ()));
+            GLib.assert_true (plan.rotate_furniture (item, 90.0));
             GLib.assert_false (first.equals (plan.capture_state ()));
         });
     }

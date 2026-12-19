@@ -80,6 +80,13 @@ namespace Planly.Editor {
         public AppColor column_stroke;
         public AppColor column_hover;
         public AppColor column_selected;
+
+        // Furniture and validation warnings
+        public AppColor furniture_fill;
+        public AppColor furniture_stroke;
+        public AppColor furniture_hover;
+        public AppColor furniture_selected;
+        public AppColor furniture_warning;
     }
 
     // Owns the drawing palettes (light and dark) and the optional
@@ -182,6 +189,11 @@ namespace Planly.Editor {
             light.column_stroke = { 0.12, 0.13, 0.16, 1.00 };
             light.column_hover = { 0.20, 0.45, 0.85, 1.00 };
             light.column_selected = { 0.16, 0.45, 0.85, 1.00 };
+            light.furniture_fill = { 0.72, 0.58, 0.40, 0.35 };
+            light.furniture_stroke = { 0.35, 0.25, 0.15, 0.90 };
+            light.furniture_hover = { 0.20, 0.45, 0.85, 1.00 };
+            light.furniture_selected = { 0.16, 0.45, 0.85, 1.00 };
+            light.furniture_warning = { 0.85, 0.15, 0.10, 1.00 };
 
             // Dark mode
             dark.canvas_background = { 0.10, 0.10, 0.11, 1.00 };
@@ -218,6 +230,11 @@ namespace Planly.Editor {
             dark.column_stroke = { 0.95, 0.95, 0.97, 1.00 };
             dark.column_hover = { 0.35, 0.65, 1.00, 1.00 };
             dark.column_selected = { 0.30, 0.62, 1.00, 1.00 };
+            dark.furniture_fill = { 0.80, 0.65, 0.45, 0.30 };
+            dark.furniture_stroke = { 0.95, 0.85, 0.70, 0.90 };
+            dark.furniture_hover = { 0.35, 0.65, 1.00, 1.00 };
+            dark.furniture_selected = { 0.30, 0.62, 1.00, 1.00 };
+            dark.furniture_warning = { 1.00, 0.30, 0.25, 1.00 };
 
             active = light;
         }
@@ -403,6 +420,26 @@ namespace Planly.Editor {
                 light.column_selected = light_color;
                 dark.column_selected = dark_color;
                 break;
+            case "furniture_fill":
+                light.furniture_fill = light_color;
+                dark.furniture_fill = dark_color;
+                break;
+            case "furniture_stroke":
+                light.furniture_stroke = light_color;
+                dark.furniture_stroke = dark_color;
+                break;
+            case "furniture_hover":
+                light.furniture_hover = light_color;
+                dark.furniture_hover = dark_color;
+                break;
+            case "furniture_selected":
+                light.furniture_selected = light_color;
+                dark.furniture_selected = dark_color;
+                break;
+            case "furniture_warning":
+                light.furniture_warning = light_color;
+                dark.furniture_warning = dark_color;
+                break;
             default:
                 // Obsolete keys from older versions are ignored so an
                 // existing colors.conf keeps loading cleanly.
@@ -470,7 +507,14 @@ namespace Planly.Editor {
                 + "column_fill          0.55 0.57 0.62 1.00   0.68 0.70 0.75 1.00\n"
                 + "column_stroke        0.12 0.13 0.16 1.00   0.95 0.95 0.97 1.00\n"
                 + "column_hover         0.20 0.45 0.85 1.00   0.35 0.65 1.00 1.00\n"
-                + "column_selected      0.16 0.45 0.85 1.00   0.30 0.62 1.00 1.00\n";
+                + "column_selected      0.16 0.45 0.85 1.00   0.30 0.62 1.00 1.00\n"
+                + "\n"
+                + "# ── Furniture and warnings ────────────────────────────────────────────\n"
+                + "furniture_fill       0.72 0.58 0.40 0.35   0.80 0.65 0.45 0.30\n"
+                + "furniture_stroke     0.35 0.25 0.15 0.90   0.95 0.85 0.70 0.90\n"
+                + "furniture_hover      0.20 0.45 0.85 1.00   0.35 0.65 1.00 1.00\n"
+                + "furniture_selected   0.16 0.45 0.85 1.00   0.30 0.62 1.00 1.00\n"
+                + "furniture_warning    0.85 0.15 0.10 1.00   1.00 0.30 0.25 1.00\n";
 
             try {
                 FileUtils.set_contents (path, content);

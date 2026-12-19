@@ -103,5 +103,12 @@ namespace PlanlyTests {
             FileUtils.unlink(path);
             DirUtils.remove(directory);
         });
+        GLib.Test.add_func("/color_theme/furniture_keys", () => {
+            var theme = new ColorTheme();
+            GLib.assert_true(floats_close(theme.light.furniture_fill.red, 0.72));
+            GLib.assert_true(floats_close(theme.dark.furniture_warning.red, 1.00));
+            theme.set_dark_mode(true);
+            GLib.assert_true(floats_close(theme.active.furniture_stroke.alpha, 0.90));
+        });
     }
 }

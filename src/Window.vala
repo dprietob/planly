@@ -176,6 +176,7 @@ namespace Planly {
             application.set_accels_for_action ("win.active-tool('door')", { "<Alt>3" });
             application.set_accels_for_action ("win.active-tool('window')", { "<Alt>4" });
             application.set_accels_for_action ("win.active-tool('column')", { "<Alt>5" });
+            application.set_accels_for_action ("win.active-tool('furniture')", { "<Alt>6" });
             application.set_accels_for_action ("win.zoom-in", { "<Control>plus" });
             application.set_accels_for_action ("win.zoom-out", { "<Control>minus" });
             application.set_accels_for_action ("win.zoom-reset", { "<Control>0" });
@@ -204,6 +205,8 @@ namespace Planly {
                 return Editor.EditorTool.WINDOW;
             case "column":
                 return Editor.EditorTool.COLUMN;
+            case "furniture":
+                return Editor.EditorTool.FURNITURE;
             default:
                 return Editor.EditorTool.SELECT;
             }
@@ -220,6 +223,8 @@ namespace Planly {
                 return "window";
             case Editor.EditorTool.COLUMN:
                 return "column";
+            case Editor.EditorTool.FURNITURE:
+                return "furniture";
             default:
                 return "select";
             }

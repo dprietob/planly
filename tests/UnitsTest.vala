@@ -68,6 +68,24 @@ namespace PlanlyTests {
             GLib.assert_false (ok);
         });
 
+        GLib.Test.add_func ("/units/prices_and_excess", () => {
+            var metric = new Units ();
+            GLib.assert_true (metric.format_excess (0.10) == "10 cm");
+            GLib.assert_true (metric.format_excess (-0.025) == "2.5 cm");
+            GLib.assert_true (metric.format_price (12.5) == "12.50 €");
+            GLib.assert_true (metric.format_price_per_area (20.0) == "20.00 €/m²");
+            GLib.assert_true (metric.price_suffix () == "€");
+
+            var imperial = new Units (UnitSystem.IMPERIAL);
+            GLib.assert_true (imperial.format_excess (0.10) == "3.9 in");
+            GLib.assert_true (doubles_close (0.09290304,
+                imperial.display_price_per_area (1.0), 0.000001));
+            GLib.assert_true (doubles_close (20.0,
+                imperial.price_per_area_from_display (
+                    imperial.display_price_per_area (20.0)), 0.000001));
+            GLib.assert_true (imperial.format_price_per_area (20.0).contains ("€/ft²"));
+        });
+
         GLib.Test.add_func ("/units/switching_system", () => {
             var units = new Units ();
             GLib.assert_true (units.length_suffix () == "m");

@@ -2,15 +2,17 @@ using Planly.Domain;
 
 namespace Planly.Editor {
 
-    // Tools available in the 2D editor: selection, walls and the point
-    // elements (doors, windows and columns). Later phases add installations.
+    // Tools available in the 2D editor: selection, walls, the point elements
+    // (doors, windows and columns) and furniture. Later phases add
+    // installations.
     public enum EditorTool
     {
         SELECT = 0,
         WALL = 1,
         DOOR = 2,
         WINDOW = 3,
-        COLUMN = 4
+        COLUMN = 4,
+        FURNITURE = 5
     }
 
     // What the pointer latched onto while snapping.
@@ -87,6 +89,10 @@ namespace Planly.Editor {
 
         public const int HISTORY_LIMIT = 200;
 
+        // Extra margin around the depth of a dragged piece within which it
+        // snaps flush against a nearby wall.
+        public const double FURNITURE_WALL_SNAP_MARGIN = 0.15;
+
         private const double MINIMUM_WALL_LENGTH = WallGraph.MINIMUM_SEGMENT_LENGTH;
 
         // One undo step: the graph before the edit plus the selection to
@@ -98,15 +104,17 @@ namespace Planly.Editor {
             public uint node_id;
             public uint opening_id;
             public uint column_id;
+            public uint furniture_id;
 
             public HistoryEntry (PlanState state, uint wall_id, uint node_id,
-                uint opening_id = 0, uint column_id = 0)
+                uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
             {
                 this.state = state;
                 this.wall_id = wall_id;
                 this.node_id = node_id;
                 this.opening_id = opening_id;
                 this.column_id = column_id;
+                this.furniture_id = furniture_id;
             }
         }
 
@@ -115,6 +123,9 @@ namespace Planly.Editor {
         private Planly.Domain.Node? selected_node_value = null;
         private Opening? selected_opening_value = null;
         private Column? selected_column_value = null;
+        private Furniture? selected_furniture_value = null;
+        private FurnitureKind furniture_kind_value = FurnitureKind.RECTANGLE;
+        private bool auto_fit_furniture_value = true;
         private WallDraft? draft_value = null;
         private PlanState? draft_baseline = null;
 
@@ -128,6 +139,7 @@ namespace Planly.Editor {
         private uint pending_node_id = 0;
         private uint pending_opening_id = 0;
         private uint pending_column_id = 0;
+        private uint pending_furniture_id = 0;
 
         private int viewport_width = 800;
         private int viewport_height = 600;
@@ -190,6 +202,38 @@ namespace Planly.Editor {
             }
         }
 
+        public Furniture? selected_furniture {
+            get {
+                return selected_furniture_value;
+            }
+        }
+
+        public FurnitureKind furniture_kind {
+            get {
+                return furniture_kind_value;
+            }
+            set {
+                if (furniture_kind_value == value) {
+                    return;
+                }
+                furniture_kind_value = value;
+                changed ();
+            }
+        }
+
+        public bool auto_fit_furniture {
+            get {
+                return auto_fit_furniture_value;
+            }
+            set {
+                if (auto_fit_furniture_value == value) {
+                    return;
+                }
+                auto_fit_furniture_value = value;
+                changed ();
+            }
+        }
+
         public WallDraft? draft {
             get {
                 return draft_value;
@@ -227,13 +271,15 @@ namespace Planly.Editor {
         public void select_wall (WallSegment? wall)
         {
             if (selected_wall_value == wall && selected_node_value == null
-                && selected_opening_value == null && selected_column_value == null) {
+                && selected_opening_value == null && selected_column_value == null
+                && selected_furniture_value == null) {
                 return;
             }
             selected_wall_value = wall;
             selected_node_value = null;
             selected_opening_value = null;
             selected_column_value = null;
+            selected_furniture_value = null;
             selection_changed ();
             changed ();
         }
@@ -241,13 +287,15 @@ namespace Planly.Editor {
         public void select_node (Planly.Domain.Node? node)
         {
             if (selected_node_value == node && selected_wall_value == null
-                && selected_opening_value == null && selected_column_value == null) {
+                && selected_opening_value == null && selected_column_value == null
+                && selected_furniture_value == null) {
                 return;
             }
             selected_node_value = node;
             selected_wall_value = null;
             selected_opening_value = null;
             selected_column_value = null;
+            selected_furniture_value = null;
             selection_changed ();
             changed ();
         }
@@ -255,13 +303,15 @@ namespace Planly.Editor {
         public void select_opening (Opening? opening)
         {
             if (selected_opening_value == opening && selected_wall_value == null
-                && selected_node_value == null && selected_column_value == null) {
+                && selected_node_value == null && selected_column_value == null
+                && selected_furniture_value == null) {
                 return;
             }
             selected_opening_value = opening;
             selected_wall_value = null;
             selected_node_value = null;
             selected_column_value = null;
+            selected_furniture_value = null;
             selection_changed ();
             changed ();
         }
@@ -269,13 +319,31 @@ namespace Planly.Editor {
         public void select_column (Column? column)
         {
             if (selected_column_value == column && selected_wall_value == null
-                && selected_node_value == null && selected_opening_value == null) {
+                && selected_node_value == null && selected_opening_value == null
+                && selected_furniture_value == null) {
                 return;
             }
             selected_column_value = column;
             selected_wall_value = null;
             selected_node_value = null;
             selected_opening_value = null;
+            selected_furniture_value = null;
+            selection_changed ();
+            changed ();
+        }
+
+        public void select_furniture (Furniture? item)
+        {
+            if (selected_furniture_value == item && selected_wall_value == null
+                && selected_node_value == null && selected_opening_value == null
+                && selected_column_value == null) {
+                return;
+            }
+            selected_furniture_value = item;
+            selected_wall_value = null;
+            selected_node_value = null;
+            selected_opening_value = null;
+            selected_column_value = null;
             selection_changed ();
             changed ();
         }
@@ -283,13 +351,11 @@ namespace Planly.Editor {
         public void clear_selection ()
         {
             if (selected_wall_value == null && selected_node_value == null
-                && selected_opening_value == null && selected_column_value == null) {
+                && selected_opening_value == null && selected_column_value == null
+                && selected_furniture_value == null) {
                 return;
             }
-            selected_wall_value = null;
-            selected_node_value = null;
-            selected_opening_value = null;
-            selected_column_value = null;
+            clear_selection_values ();
             selection_changed ();
             changed ();
         }
@@ -313,6 +379,11 @@ namespace Planly.Editor {
             var column = plan.column_at (x, y, tolerance);
             if (column != null) {
                 select_column (column);
+                return true;
+            }
+            var furniture = plan.furniture_at (x, y, tolerance);
+            if (furniture != null) {
+                select_furniture (furniture);
                 return true;
             }
             var wall = plan.walls.wall_at (x, y, tolerance);
@@ -342,6 +413,11 @@ namespace Planly.Editor {
         public Column? column_at (double x, double y)
         {
             return plan.column_at (x, y, hit_tolerance);
+        }
+
+        public Furniture? furniture_at (double x, double y)
+        {
+            return plan.furniture_at (x, y, hit_tolerance);
         }
 
         // ---- Snapping --------------------------------------------------
@@ -462,6 +538,7 @@ namespace Planly.Editor {
             uint node_id = selected_node_id ();
             uint opening_id = selected_opening_id ();
             uint column_id = selected_column_id ();
+            uint furniture_id = selected_furniture_id ();
 
             var end = plan.walls.acquire_node (draft_value.end_x, draft_value.end_y,
                 hit_tolerance);
@@ -482,7 +559,8 @@ namespace Planly.Editor {
                 return null;
             }
 
-            push_history (before, wall_id, node_id, opening_id, column_id);
+            push_history (before, wall_id, node_id, opening_id, column_id,
+                furniture_id);
             clear_selection_values ();
             selected_wall_value = created[0];
             draft_value = new WallDraft (end);
@@ -534,6 +612,7 @@ namespace Planly.Editor {
             pending_node_id = selected_node_id ();
             pending_opening_id = selected_opening_id ();
             pending_column_id = selected_column_id ();
+            pending_furniture_id = selected_furniture_id ();
         }
 
         public void finish_edit ()
@@ -546,10 +625,10 @@ namespace Planly.Editor {
 
             plan.walls.normalize (WELD_TOLERANCE);
             resolve_selection (pending_wall_id, pending_node_id, pending_opening_id,
-                pending_column_id);
+                pending_column_id, pending_furniture_id);
             if (!before.equals (plan.capture_state ())) {
                 push_history (before, pending_wall_id, pending_node_id,
-                    pending_opening_id, pending_column_id);
+                    pending_opening_id, pending_column_id, pending_furniture_id);
             }
             changed ();
         }
@@ -562,7 +641,7 @@ namespace Planly.Editor {
             plan.restore_state (pending_edit_state);
             pending_edit_state = null;
             resolve_selection (pending_wall_id, pending_node_id, pending_opening_id,
-                pending_column_id);
+                pending_column_id, pending_furniture_id);
             changed ();
         }
 
@@ -610,13 +689,15 @@ namespace Planly.Editor {
             uint node_id = selected_node_id ();
             uint opening_id = selected_opening_id ();
             uint column_id = selected_column_id ();
+            uint furniture_id = selected_furniture_id ();
 
             double radians = target * Math.PI / 180.0;
             double length = wall.length;
             wall.end.move_to (wall.start.x + Math.cos (radians) * length,
                 wall.start.y + Math.sin (radians) * length);
 
-            record_change (before, wall_id, node_id, opening_id, column_id);
+            record_change (before, wall_id, node_id, opening_id, column_id,
+                furniture_id);
             return true;
         }
 
@@ -642,12 +723,14 @@ namespace Planly.Editor {
             uint node_id = selected_node_id ();
             uint opening_id = selected_opening_id ();
             uint column_id = selected_column_id ();
+            uint furniture_id = selected_furniture_id ();
 
             double radians = wall.angle_degrees * Math.PI / 180.0;
             wall.end.move_to (wall.start.x + Math.cos (radians) * meters,
                 wall.start.y + Math.sin (radians) * meters);
 
-            record_change (before, wall_id, node_id, opening_id, column_id);
+            record_change (before, wall_id, node_id, opening_id, column_id,
+                furniture_id);
             return true;
         }
 
@@ -666,8 +749,10 @@ namespace Planly.Editor {
             uint node_id = selected_node_id ();
             uint opening_id = selected_opening_id ();
             uint column_id = selected_column_id ();
+            uint furniture_id = selected_furniture_id ();
             wall.thickness = thickness;
-            record_change (before, wall_id, node_id, opening_id, column_id);
+            record_change (before, wall_id, node_id, opening_id, column_id,
+                furniture_id);
             return true;
         }
 
@@ -692,8 +777,10 @@ namespace Planly.Editor {
             uint node_id = selected_node_id ();
             uint opening_id = selected_opening_id ();
             uint column_id = selected_column_id ();
+            uint furniture_id = selected_furniture_id ();
             wall.height = height;
-            record_change (before, wall_id, node_id, opening_id, column_id);
+            record_change (before, wall_id, node_id, opening_id, column_id,
+                furniture_id);
             return true;
         }
 
@@ -711,6 +798,9 @@ namespace Planly.Editor {
             }
             if (tool_value == EditorTool.COLUMN) {
                 return add_column_at (x, y) != null;
+            }
+            if (tool_value == EditorTool.FURNITURE) {
+                return add_furniture_at (furniture_kind_value, x, y) != null;
             }
             return false;
         }
@@ -745,7 +835,8 @@ namespace Planly.Editor {
                 return null;
             }
             push_history (before, selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ());
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
             clear_selection_values ();
             selected_opening_value = opening;
             selection_changed ();
@@ -761,7 +852,8 @@ namespace Planly.Editor {
             var column = plan.add_column (point.x, point.y, Column.DEFAULT_WIDTH,
                 Column.DEFAULT_DEPTH, plan.default_height);
             push_history (before, selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ());
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
             clear_selection_values ();
             selected_column_value = column;
             selection_changed ();
@@ -797,7 +889,8 @@ namespace Planly.Editor {
                 return false;
             }
             push_history (before, selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ());
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
             changed ();
             return true;
         }
@@ -823,7 +916,8 @@ namespace Planly.Editor {
                 return false;
             }
             push_history (before, selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ());
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
             changed ();
             return true;
         }
@@ -869,7 +963,8 @@ namespace Planly.Editor {
                 return false;
             }
             push_history (before, selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ());
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
             changed ();
             return true;
         }
@@ -899,7 +994,8 @@ namespace Planly.Editor {
                 return false;
             }
             push_history (before, selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ());
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
             changed ();
             return true;
         }
@@ -932,6 +1028,253 @@ namespace Planly.Editor {
                 column.depth, height);
         }
 
+        // ---- Furniture --------------------------------------------------
+
+        // Adds a furniture piece with the active options. Wall-mounted kinds
+        // always snap to a wall; free-standing kinds do so when the auto-fit
+        // option is enabled. Returns null and reports a localized error when
+        // a wall-mounted item is placed on a plan without walls.
+        public Furniture? add_furniture_at (FurnitureKind kind, double x, double y)
+        {
+            if (Furniture.kind_requires_wall (kind) && plan.walls.wall_count == 0) {
+                error_reported (_("Paintings and shelves need a wall."));
+                return null;
+            }
+
+            // Furniture snaps to the construction grid; wall-mounted pieces
+            // are then fitted to the nearest wall face by the domain.
+            double point_x = snap_to_grid (x);
+            double point_y = snap_to_grid (y);
+            var before = plan.capture_state ();
+            var item = plan.add_furniture (kind, point_x, point_y);
+            if (auto_fit_furniture_value || Furniture.kind_requires_wall (kind)) {
+                plan.fit_furniture_to_wall (item, point_x, point_y);
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
+            clear_selection_values ();
+            selected_furniture_value = item;
+            selection_changed ();
+            changed ();
+            return item;
+        }
+
+        // Raw furniture move used while dragging, without recording history.
+        public bool move_furniture (Furniture item, double x, double y)
+        {
+            if (item == null) {
+                return false;
+            }
+            bool moved = plan.move_furniture (item, x, y);
+            if (moved) {
+                changed ();
+            }
+            return moved;
+        }
+
+        // Snaps a dragged piece flush against a nearby wall. Returns false
+        // when no wall is close enough, so the caller falls back to a free
+        // grid move.
+        public bool snap_furniture_move (Furniture item, double x, double y)
+        {
+            if (item == null) {
+                return false;
+            }
+            var wall = plan.walls.nearest_wall (x, y);
+            if (wall == null) {
+                return false;
+            }
+            double distance = plan.walls.distance_to_wall_body (wall, x, y);
+            double threshold = item.depth / 2.0 + wall.thickness / 2.0
+                + FURNITURE_WALL_SNAP_MARGIN;
+            if (distance > threshold) {
+                return false;
+            }
+            bool moved = plan.fit_furniture_to_wall_on (item, wall, x, y);
+            if (moved) {
+                changed ();
+            }
+            return moved;
+        }
+
+        public bool set_furniture_position (Furniture item, double x, double y)
+        {
+            if (item == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.move_furniture (item, x, y)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
+            changed ();
+            return true;
+        }
+
+        // Raw furniture resize used while editing, without recording history.
+        public bool resize_furniture (Furniture item, double width, double depth)
+        {
+            if (item == null) {
+                return false;
+            }
+            bool resized = plan.resize_furniture (item, width, depth);
+            if (resized) {
+                changed ();
+            }
+            return resized;
+        }
+
+        public bool set_furniture_size (Furniture item, double width, double depth)
+        {
+            if (item == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.resize_furniture (item, width, depth)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_furniture_x (Furniture item, double x)
+        {
+            return item != null && set_furniture_position (item, x, item.y);
+        }
+
+        public bool set_furniture_y (Furniture item, double y)
+        {
+            return item != null && set_furniture_position (item, item.x, y);
+        }
+
+        public bool set_furniture_width (Furniture item, double width)
+        {
+            return item != null && set_furniture_size (item, width, item.depth);
+        }
+
+        public bool set_furniture_depth (Furniture item, double depth)
+        {
+            return item != null && set_furniture_size (item, item.width, depth);
+        }
+
+        public bool set_furniture_rotation (Furniture item, double degrees)
+        {
+            if (item == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.rotate_furniture (item, degrees)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_furniture_price (Furniture item, double price)
+        {
+            if (item == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_furniture_price (item, price)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
+            changed ();
+            return true;
+        }
+
+        // Explicit "fit to wall" action: places the item flush against the
+        // nearest wall, using the item centre as the side reference.
+        public bool fit_furniture_to_nearest_wall (Furniture item)
+        {
+            if (item == null) {
+                return false;
+            }
+            return fit_furniture_to_wall (item, item.x, item.y);
+        }
+
+        public bool fit_furniture_to_wall (Furniture item, double reference_x,
+            double reference_y)
+        {
+            if (item == null) {
+                return false;
+            }
+            if (plan.walls.wall_count == 0) {
+                error_reported (_("There are no walls to fit this item against."));
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (plan.fit_furniture_to_wall (item, reference_x, reference_y) == null) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
+            changed ();
+            return true;
+        }
+
+        public Furniture? furniture_by_id (uint id)
+        {
+            foreach (var item in plan.furniture ()) {
+                if (item.id == id) {
+                    return item;
+                }
+            }
+            return null;
+        }
+
+        // ---- Warnings and cost estimate --------------------------------
+
+        public PlanWarning[] warnings ()
+        {
+            return PlanValidator.validate (plan);
+        }
+
+        public CostEstimate cost_estimate ()
+        {
+            return CostEstimator.estimate (plan);
+        }
+
+        // Localized message for a warning using the active unit system.
+        public string warning_text (PlanWarning warning)
+        {
+            switch (warning.kind) {
+            case PlanWarningKind.NEEDS_WALL:
+                var kind = (FurnitureKind) warning.furniture_kind;
+                if (kind == FurnitureKind.PAINTING) {
+                    return _("Painting must be placed against a wall");
+                }
+                if (kind == FurnitureKind.SHELF) {
+                    return _("Shelf must be placed against a wall");
+                }
+                return _("Must be placed against a wall");
+            case PlanWarningKind.OUTSIDE_ROOM:
+                return _("Outside the room by %s").printf (
+                    units.format_excess (warning.overflow));
+            case PlanWarningKind.OBSTRUCTS_DOOR:
+                return _("Blocks a door");
+            case PlanWarningKind.OBSTRUCTS_WINDOW:
+                return _("Obstructs a window");
+            case PlanWarningKind.BLOCKS_DOOR_SWING:
+                return _("Blocks the door swing");
+            default:
+                return "";
+            }
+        }
+
         // Project-level defaults for new walls. They live in the document
         // but not in the graph snapshot: undo restores geometry, not
         // preferences.
@@ -949,6 +1292,17 @@ namespace Planly.Editor {
 
         public bool delete_selection ()
         {
+            if (selected_furniture_value != null) {
+                var item = selected_furniture_value;
+                var before = plan.capture_state ();
+                uint furniture_id = item.id;
+                plan.remove_furniture (item);
+                clear_selection_values ();
+                record_change (before, 0, 0, 0, 0, furniture_id);
+                selection_changed ();
+                return true;
+            }
+
             if (selected_opening_value != null) {
                 var opening = selected_opening_value;
                 var before = plan.capture_state ();
@@ -1001,6 +1355,7 @@ namespace Planly.Editor {
             selected_node_value = null;
             selected_opening_value = null;
             selected_column_value = null;
+            selected_furniture_value = null;
         }
 
         // ---- History ---------------------------------------------------
@@ -1014,14 +1369,15 @@ namespace Planly.Editor {
             undo_entries.remove_index (undo_entries.length - 1);
             redo_entries.add (new HistoryEntry (plan.capture_state (),
                 selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ()));
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ()));
 
             draft_value = null;
             draft_baseline = null;
             pending_edit_state = null;
             plan.restore_state (entry.state);
             resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
-                entry.column_id);
+                entry.column_id, entry.furniture_id);
             changed ();
             history_changed ();
         }
@@ -1035,30 +1391,32 @@ namespace Planly.Editor {
             redo_entries.remove_index (redo_entries.length - 1);
             undo_entries.add (new HistoryEntry (plan.capture_state (),
                 selected_wall_id (), selected_node_id (),
-                selected_opening_id (), selected_column_id ()));
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ()));
 
             draft_value = null;
             draft_baseline = null;
             pending_edit_state = null;
             plan.restore_state (entry.state);
             resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
-                entry.column_id);
+                entry.column_id, entry.furniture_id);
             changed ();
             history_changed ();
         }
 
         private void record_change (PlanState before, uint wall_id, uint node_id,
-            uint opening_id = 0, uint column_id = 0)
+            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
         {
-            push_history (before, wall_id, node_id, opening_id, column_id);
+            push_history (before, wall_id, node_id, opening_id, column_id,
+                furniture_id);
             changed ();
         }
 
         private void push_history (PlanState state, uint wall_id, uint node_id,
-            uint opening_id = 0, uint column_id = 0)
+            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
         {
             undo_entries.add (new HistoryEntry (state, wall_id, node_id,
-                opening_id, column_id));
+                opening_id, column_id, furniture_id));
             while (undo_entries.length > HISTORY_LIMIT) {
                 undo_entries.remove_index (0);
             }
@@ -1086,8 +1444,13 @@ namespace Planly.Editor {
             return selected_column_value != null ? selected_column_value.id : 0;
         }
 
+        private uint selected_furniture_id ()
+        {
+            return selected_furniture_value != null ? selected_furniture_value.id : 0;
+        }
+
         private void resolve_selection (uint wall_id, uint node_id,
-            uint opening_id = 0, uint column_id = 0)
+            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
         {
             clear_selection_values ();
 
@@ -1119,6 +1482,14 @@ namespace Planly.Editor {
                 foreach (var column in plan.columns ()) {
                     if (column.id == column_id) {
                         selected_column_value = column;
+                        break;
+                    }
+                }
+            }
+            if (furniture_id != 0) {
+                foreach (var item in plan.furniture ()) {
+                    if (item.id == furniture_id) {
+                        selected_furniture_value = item;
                         break;
                     }
                 }
@@ -1190,6 +1561,18 @@ namespace Planly.Editor {
             changed ();
         }
 
+        public void set_floor_price_per_square_meter (double price)
+        {
+            plan.floor_price_per_square_meter = price;
+            changed ();
+        }
+
+        public void set_wall_price_per_square_meter (double price)
+        {
+            plan.wall_price_per_square_meter = price;
+            changed ();
+        }
+
         public void set_unit_system (UnitSystem system)
         {
             units.use_system (system);
@@ -1214,6 +1597,12 @@ namespace Planly.Editor {
                 return _("Column · %s × %s").printf (
                     units.format_length (selected_column_value.width),
                     units.format_length (selected_column_value.depth));
+            }
+            if (selected_furniture_value != null) {
+                return "%s · %s × %s".printf (
+                    Furniture.kind_label (selected_furniture_value.kind),
+                    units.format_length (selected_furniture_value.width),
+                    units.format_length (selected_furniture_value.depth));
             }
             if (selected_wall_value != null) {
                 return _("Wall · %s · %s").printf (

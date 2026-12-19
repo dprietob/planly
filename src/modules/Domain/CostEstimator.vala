@@ -1,0 +1,92 @@
+namespace Planly.Domain {
+
+    // Result of the cost estimate: furniture prices plus the area-based
+    // finishes (floor and wall surfaces) priced with the project rates.
+    public class CostEstimate : Object
+    {
+
+        public int furniture_count { get; private set; default = 0; }
+        public double furniture_total { get; private set; default = 0.0; }
+        public double floor_area { get; private set; default = 0.0; }
+        public double floor_unit_price { get; private set; default = 0.0; }
+        public double floor_total { get; private set; default = 0.0; }
+        public double wall_area { get; private set; default = 0.0; }
+        public double wall_unit_price { get; private set; default = 0.0; }
+        public double wall_total { get; private set; default = 0.0; }
+        public double total { get; private set; default = 0.0; }
+
+        public CostEstimate (int furniture_count, double furniture_total,
+            double floor_area, double floor_unit_price, double floor_total,
+            double wall_area, double wall_unit_price, double wall_total,
+            double total)
+        {
+            this.furniture_count = furniture_count;
+            this.furniture_total = furniture_total;
+            this.floor_area = floor_area;
+            this.floor_unit_price = floor_unit_price;
+            this.floor_total = floor_total;
+            this.wall_area = wall_area;
+            this.wall_unit_price = wall_unit_price;
+            this.wall_total = wall_total;
+            this.total = total;
+        }
+    }
+
+    // Adds up the renovation estimate from the plan contents. The service is
+    // pure: given a plan it returns a new estimate and never mutates anything.
+    public class CostEstimator : Object
+    {
+
+        public static CostEstimate estimate (FloorPlan plan)
+        {
+            if (plan == null) {
+                return new CostEstimate (0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+            }
+
+            int furniture_count = 0;
+            double furniture_total = 0.0;
+            foreach (var item in plan.furniture ()) {
+                furniture_count++;
+                furniture_total += item.price;
+            }
+
+            double floor_area = plan.total_room_area ();
+            double floor_unit_price = plan.floor_price_per_square_meter;
+            double floor_total = floor_area * floor_unit_price;
+
+            double wall_area = wall_area (plan);
+            double wall_unit_price = plan.wall_price_per_square_meter;
+            double wall_total = wall_area * wall_unit_price;
+
+            double total = furniture_total + floor_total + wall_total;
+            return new CostEstimate (furniture_count, furniture_total, floor_area,
+                floor_unit_price, floor_total, wall_area, wall_unit_price,
+                wall_total, total);
+        }
+
+        public static double floor_area (FloorPlan plan)
+        {
+            return plan != null ? plan.total_room_area () : 0.0;
+        }
+
+        // Finishable wall surface: both faces of every wall, minus the two
+        // faces removed by each opening. Clamped at zero per wall so a wall
+        // with oversized openings never produces a negative contribution.
+        public static double wall_area (FloorPlan plan)
+        {
+            if (plan == null) {
+                return 0.0;
+            }
+            double total = 0.0;
+            foreach (var wall in plan.walls.walls ()) {
+                double gross = 2.0 * wall.length * wall.height;
+                double cut = 0.0;
+                foreach (var opening in plan.walls.openings_on (wall)) {
+                    cut += 2.0 * opening.width * opening.height;
+                }
+                total += Math.fmax (0.0, gross - cut);
+            }
+            return total;
+        }
+    }
+}

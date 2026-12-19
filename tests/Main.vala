@@ -19,6 +19,11 @@ int main(string[] arguments)
     PlanlyTests.add_plan_state_tests();
     PlanlyTests.add_opening_tests();
     PlanlyTests.add_column_tests();
+    PlanlyTests.add_polygon_math_tests();
+    PlanlyTests.add_furniture_tests();
+    PlanlyTests.add_plan_validator_tests();
+    PlanlyTests.add_cost_estimator_tests();
+    PlanlyTests.add_editor_furniture_tests();
 
     return GLib.Test.run();
 }

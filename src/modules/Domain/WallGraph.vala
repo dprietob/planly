@@ -159,7 +159,8 @@ namespace Planly.Domain {
             }
 
             ColumnState[] columns = {};
-            var state = new PlanState (nodes, walls, openings, columns);
+            FurnitureState[] furniture = {};
+            var state = new PlanState (nodes, walls, openings, columns, furniture);
             state.next_node_id = next_node_id;
             state.next_wall_id = next_wall_id;
             state.next_opening_id = next_opening_id;
@@ -245,6 +246,33 @@ namespace Planly.Domain {
                 }
             }
             return best;
+        }
+
+        // Nearest wall by distance to its body, with no distance limit. Used
+        // when fitting furniture to the closest wall.
+        public WallSegment? nearest_wall (double x, double y)
+        {
+            WallSegment? best = null;
+            double best_distance = double.MAX;
+            foreach (var wall in wall_list) {
+                double distance = distance_to_wall_body (wall, x, y);
+                if (distance < best_distance) {
+                    best_distance = distance;
+                    best = wall;
+                }
+            }
+            return best;
+        }
+
+        // Distance from a point to the drawn body of a wall (zero when the
+        // point lies inside or on the wall). Used for furniture wall snapping.
+        public double distance_to_wall_body (WallSegment wall, double x, double y)
+        {
+            if (wall == null) {
+                return double.MAX;
+            }
+            return Math.fmax (0.0,
+                distance_to_segment (x, y, wall) - wall.thickness / 2.0);
         }
 
         // Resolves the point where a click or a drag ended. Reuses a nearby

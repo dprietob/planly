@@ -3,9 +3,10 @@ using Planly.Domain;
 namespace Planly.Editor {
 
     // Right-hand properties panel. It edits the selected wall, vertex,
-    // opening or column plus the project-level defaults, and never owns
-    // state: it reads the controller and writes through its operations,
-    // which record undo.
+    // opening, column or furniture piece plus the project-level defaults,
+    // and never owns state: it reads the controller and writes through its
+    // operations, which record undo. It also shows the validation warnings
+    // and the live cost estimate.
     public class Inspector : Gtk.Box
     {
 
@@ -36,10 +37,40 @@ namespace Planly.Editor {
         private Adw.SpinRow column_depth_row;
         private Adw.SpinRow column_height_row;
 
+        private Adw.PreferencesGroup furniture_tool_group;
+        private Adw.ComboRow furniture_kind_row;
+        private Adw.SwitchRow auto_fit_row;
+
+        private Adw.PreferencesGroup furniture_group;
+        private Adw.ActionRow furniture_type_row;
+        private Adw.SpinRow furniture_x_row;
+        private Adw.SpinRow furniture_y_row;
+        private Adw.SpinRow furniture_width_row;
+        private Adw.SpinRow furniture_depth_row;
+        private Adw.SpinRow furniture_rotation_row;
+        private Adw.SpinRow furniture_price_row;
+        private Gtk.Button fit_wall_button;
+
+        private Adw.PreferencesGroup warnings_group;
+        private GLib.GenericArray<Gtk.Widget> warning_rows =
+            new GLib.GenericArray<Gtk.Widget> ();
+
         private Adw.PreferencesGroup project_group;
         private Adw.SpinRow default_thickness_row;
         private Adw.SpinRow default_height_row;
         private Adw.SpinRow orientation_row;
+        private Adw.SpinRow floor_price_row;
+        private Adw.SpinRow wall_price_row;
+
+        private Adw.PreferencesGroup cost_group;
+        private Adw.ActionRow cost_furniture_row;
+        private Gtk.Label cost_furniture_value;
+        private Adw.ActionRow cost_floor_row;
+        private Gtk.Label cost_floor_value;
+        private Adw.ActionRow cost_wall_row;
+        private Gtk.Label cost_wall_value;
+        private Adw.ActionRow cost_total_row;
+        private Gtk.Label cost_total_value;
 
         private Gtk.Button delete_button;
 
@@ -68,13 +99,22 @@ namespace Planly.Editor {
             node_group = build_node_group ();
             opening_group = build_opening_group ();
             column_group = build_column_group ();
+            furniture_group = build_furniture_group ();
+            furniture_tool_group = build_furniture_tool_group ();
+            warnings_group = new Adw.PreferencesGroup ();
+            warnings_group.title = _("Warnings");
             project_group = build_project_group ();
+            cost_group = build_cost_group ();
 
+            content.append (furniture_tool_group);
             content.append (wall_group);
             content.append (node_group);
             content.append (opening_group);
             content.append (column_group);
+            content.append (furniture_group);
+            content.append (warnings_group);
             content.append (project_group);
+            content.append (cost_group);
             content.append (build_actions ());
 
             var scroller = new Gtk.ScrolledWindow ();
@@ -266,6 +306,149 @@ namespace Planly.Editor {
             return group;
         }
 
+        private Adw.PreferencesGroup build_furniture_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Furniture");
+
+            furniture_type_row = new Adw.ActionRow ();
+            furniture_type_row.title = _("Type");
+            group.add (furniture_type_row);
+
+            furniture_x_row = new Adw.SpinRow.with_range (-1000.0, 1000.0, 0.01);
+            furniture_x_row.title = _("X");
+            furniture_x_row.digits = 2;
+            furniture_x_row.notify["value"].connect (() => {
+                if (updating || controller.selected_furniture == null) {
+                    return;
+                }
+                controller.set_furniture_x (controller.selected_furniture,
+                    controller.units.length_from_display (furniture_x_row.value));
+            });
+            group.add (furniture_x_row);
+
+            furniture_y_row = new Adw.SpinRow.with_range (-1000.0, 1000.0, 0.01);
+            furniture_y_row.title = _("Y");
+            furniture_y_row.digits = 2;
+            furniture_y_row.notify["value"].connect (() => {
+                if (updating || controller.selected_furniture == null) {
+                    return;
+                }
+                controller.set_furniture_y (controller.selected_furniture,
+                    controller.units.length_from_display (furniture_y_row.value));
+            });
+            group.add (furniture_y_row);
+
+            furniture_width_row = new Adw.SpinRow.with_range (0.02, 20.0, 0.05);
+            furniture_width_row.title = _("Width");
+            furniture_width_row.digits = 2;
+            furniture_width_row.notify["value"].connect (() => {
+                if (updating || controller.selected_furniture == null) {
+                    return;
+                }
+                controller.set_furniture_width (controller.selected_furniture,
+                    controller.units.length_from_display (furniture_width_row.value));
+            });
+            group.add (furniture_width_row);
+
+            furniture_depth_row = new Adw.SpinRow.with_range (0.02, 20.0, 0.05);
+            furniture_depth_row.title = _("Depth");
+            furniture_depth_row.digits = 2;
+            furniture_depth_row.notify["value"].connect (() => {
+                if (updating || controller.selected_furniture == null) {
+                    return;
+                }
+                controller.set_furniture_depth (controller.selected_furniture,
+                    controller.units.length_from_display (furniture_depth_row.value));
+            });
+            group.add (furniture_depth_row);
+
+            furniture_rotation_row = new Adw.SpinRow.with_range (0.0, 360.0, 15.0);
+            furniture_rotation_row.title = _("Rotation");
+            furniture_rotation_row.digits = 1;
+            furniture_rotation_row.wrap = true;
+            furniture_rotation_row.notify["value"].connect (() => {
+                if (updating || controller.selected_furniture == null) {
+                    return;
+                }
+                controller.set_furniture_rotation (controller.selected_furniture,
+                    furniture_rotation_row.value);
+            });
+            group.add (furniture_rotation_row);
+
+            furniture_price_row = new Adw.SpinRow.with_range (0.0, 1000000.0, 10.0);
+            furniture_price_row.title = _("Price");
+            furniture_price_row.digits = 2;
+            furniture_price_row.notify["value"].connect (() => {
+                if (updating || controller.selected_furniture == null) {
+                    return;
+                }
+                controller.set_furniture_price (controller.selected_furniture,
+                    furniture_price_row.value);
+            });
+            group.add (furniture_price_row);
+
+            fit_wall_button = new Gtk.Button.with_label (_("Fit to nearest wall"));
+            fit_wall_button.halign = Gtk.Align.CENTER;
+            fit_wall_button.clicked.connect (() => {
+                if (controller.selected_furniture != null) {
+                    controller.fit_furniture_to_nearest_wall (
+                        controller.selected_furniture);
+                }
+            });
+            group.add (fit_wall_button);
+
+            return group;
+        }
+
+        private Adw.PreferencesGroup build_furniture_tool_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("New furniture");
+
+            furniture_kind_row = new Adw.ComboRow ();
+            furniture_kind_row.title = _("Type");
+            var kinds = new Gtk.StringList (null);
+            kinds.append (Furniture.kind_label (FurnitureKind.RECTANGLE));
+            kinds.append (Furniture.kind_label (FurnitureKind.POLYGON));
+            kinds.append (Furniture.kind_label (FurnitureKind.PAINTING));
+            kinds.append (Furniture.kind_label (FurnitureKind.SHELF));
+            furniture_kind_row.model = kinds;
+            furniture_kind_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                switch (furniture_kind_row.selected) {
+                case (uint) FurnitureKind.POLYGON:
+                    controller.furniture_kind = FurnitureKind.POLYGON;
+                    break;
+                case (uint) FurnitureKind.PAINTING:
+                    controller.furniture_kind = FurnitureKind.PAINTING;
+                    break;
+                case (uint) FurnitureKind.SHELF:
+                    controller.furniture_kind = FurnitureKind.SHELF;
+                    break;
+                default:
+                    controller.furniture_kind = FurnitureKind.RECTANGLE;
+                    break;
+                }
+            });
+            group.add (furniture_kind_row);
+
+            auto_fit_row = new Adw.SwitchRow ();
+            auto_fit_row.title = _("Snap to walls");
+            auto_fit_row.subtitle = _("Place free-standing items against the nearest wall");
+            auto_fit_row.notify["active"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.auto_fit_furniture = auto_fit_row.active;
+            });
+            group.add (auto_fit_row);
+
+            return group;
+        }
+
         private Adw.PreferencesGroup build_project_group ()
         {
             var group = new Adw.PreferencesGroup ();
@@ -307,6 +490,65 @@ namespace Planly.Editor {
                 controller.set_orientation (orientation_row.value);
             });
             group.add (orientation_row);
+
+            floor_price_row = new Adw.SpinRow.with_range (0.0, 100000.0, 1.0);
+            floor_price_row.title = _("Floor finish price");
+            floor_price_row.digits = 2;
+            floor_price_row.notify["value"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_floor_price_per_square_meter (
+                    controller.units.price_per_area_from_display (
+                        floor_price_row.value));
+            });
+            group.add (floor_price_row);
+
+            wall_price_row = new Adw.SpinRow.with_range (0.0, 100000.0, 1.0);
+            wall_price_row.title = _("Wall finish price");
+            wall_price_row.digits = 2;
+            wall_price_row.notify["value"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_wall_price_per_square_meter (
+                    controller.units.price_per_area_from_display (
+                        wall_price_row.value));
+            });
+            group.add (wall_price_row);
+
+            return group;
+        }
+
+        private Adw.PreferencesGroup build_cost_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Cost estimate");
+
+            cost_furniture_row = new Adw.ActionRow ();
+            cost_furniture_row.title = _("Furniture");
+            cost_furniture_value = new Gtk.Label ("");
+            cost_furniture_row.add_suffix (cost_furniture_value);
+            group.add (cost_furniture_row);
+
+            cost_floor_row = new Adw.ActionRow ();
+            cost_floor_row.title = _("Floor finishes");
+            cost_floor_value = new Gtk.Label ("");
+            cost_floor_row.add_suffix (cost_floor_value);
+            group.add (cost_floor_row);
+
+            cost_wall_row = new Adw.ActionRow ();
+            cost_wall_row.title = _("Wall finishes");
+            cost_wall_value = new Gtk.Label ("");
+            cost_wall_row.add_suffix (cost_wall_value);
+            group.add (cost_wall_row);
+
+            cost_total_row = new Adw.ActionRow ();
+            cost_total_row.title = _("Estimated total");
+            cost_total_row.add_css_class ("heading");
+            cost_total_value = new Gtk.Label ("");
+            cost_total_row.add_suffix (cost_total_value);
+            group.add (cost_total_row);
 
             return group;
         }
@@ -384,13 +626,16 @@ namespace Planly.Editor {
             var node = controller.selected_node;
             var opening = controller.selected_opening;
             var column = controller.selected_column;
+            var furniture = controller.selected_furniture;
 
             wall_group.visible = wall != null;
             node_group.visible = node != null;
             opening_group.visible = opening != null;
             column_group.visible = column != null;
+            furniture_group.visible = furniture != null;
+            furniture_tool_group.visible = controller.tool == EditorTool.FURNITURE;
             delete_button.sensitive = wall != null || node != null || opening != null
-                || column != null;
+                || column != null || furniture != null;
 
             if (wall != null) {
                 length_row.subtitle = units.length_suffix ();
@@ -439,6 +684,25 @@ namespace Planly.Editor {
                 column_height_row.value = units.display_length (column.height);
             }
 
+            if (furniture != null) {
+                furniture_type_row.subtitle = Furniture.kind_label (furniture.kind);
+                furniture_x_row.subtitle = units.length_suffix ();
+                furniture_x_row.value = units.display_length (furniture.x);
+                furniture_y_row.subtitle = units.length_suffix ();
+                furniture_y_row.value = units.display_length (furniture.y);
+                furniture_width_row.subtitle = units.length_suffix ();
+                furniture_width_row.value = units.display_length (furniture.width);
+                furniture_depth_row.subtitle = units.length_suffix ();
+                furniture_depth_row.value = units.display_length (furniture.depth);
+                furniture_rotation_row.subtitle = "°";
+                furniture_rotation_row.value = furniture.rotation_degrees;
+                furniture_price_row.subtitle = units.price_suffix ();
+                furniture_price_row.value = furniture.price;
+            }
+
+            furniture_kind_row.selected = (uint) controller.furniture_kind;
+            auto_fit_row.active = controller.auto_fit_furniture;
+
             default_thickness_row.subtitle = units.thickness_suffix ();
             default_thickness_row.value = units.display_thickness (
                 controller.plan.default_thickness);
@@ -447,7 +711,58 @@ namespace Planly.Editor {
                 controller.plan.default_height);
             orientation_row.value = controller.plan.orientation_degrees;
 
+            string area_rate_suffix = "€/" + units.area_suffix ();
+            floor_price_row.subtitle = area_rate_suffix;
+            floor_price_row.value = units.display_price_per_area (
+                controller.plan.floor_price_per_square_meter);
+            wall_price_row.subtitle = area_rate_suffix;
+            wall_price_row.value = units.display_price_per_area (
+                controller.plan.wall_price_per_square_meter);
+
+            update_warnings ();
+
+            var estimate = controller.cost_estimate ();
+            cost_furniture_row.subtitle = ngettext ("%d item", "%d items",
+                estimate.furniture_count).printf (estimate.furniture_count);
+            cost_furniture_value.label = units.format_price (estimate.furniture_total);
+            cost_floor_row.subtitle = _("%s × %s").printf (
+                units.format_area (estimate.floor_area),
+                units.format_price_per_area (estimate.floor_unit_price));
+            cost_floor_value.label = units.format_price (estimate.floor_total);
+            cost_wall_row.subtitle = _("%s × %s").printf (
+                units.format_area (estimate.wall_area),
+                units.format_price_per_area (estimate.wall_unit_price));
+            cost_wall_value.label = units.format_price (estimate.wall_total);
+            cost_total_value.label = units.format_price (estimate.total);
+
             updating = false;
+        }
+
+        private void update_warnings ()
+        {
+            while (warning_rows.length > 0) {
+                warnings_group.remove (warning_rows[0]);
+                warning_rows.remove_index (0);
+            }
+
+            var warnings = controller.warnings ();
+            warnings_group.visible = warnings.length > 0;
+            foreach (var warning in warnings) {
+                var row = new Adw.ActionRow ();
+                row.title = controller.warning_text (warning);
+                row.title_lines = 2;
+                row.add_prefix (new Gtk.Image.from_icon_name ("dialog-warning-symbolic"));
+                row.activatable = true;
+                uint furniture_id = warning.furniture_id;
+                row.activated.connect (() => {
+                    var item = controller.furniture_by_id (furniture_id);
+                    if (item != null) {
+                        controller.select_furniture (item);
+                    }
+                });
+                warnings_group.add (row);
+                warning_rows.add (row);
+            }
         }
     }
 }

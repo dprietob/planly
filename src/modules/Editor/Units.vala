@@ -65,6 +65,59 @@ namespace Planly.Editor {
             return format_metric (meters, 2);
         }
 
+        // How far a piece sticks out of a room: always in centimetres for
+        // metric and inches for imperial, as requested by the warnings.
+        public string format_excess (double meters)
+        {
+            double value = system == UnitSystem.IMPERIAL
+                ? meters / METERS_PER_INCH : meters * 100.0;
+            string unit = system == UnitSystem.IMPERIAL ? "in" : "cm";
+            return "%s %s".printf (format_metric (Math.fabs (value), 1), unit);
+        }
+
+        // Area unit without a number: "m²" or "ft²".
+        public string area_suffix ()
+        {
+            return system == UnitSystem.IMPERIAL ? "ft²" : "m²";
+        }
+
+        // Monetary amounts always use two decimals; the currency is a
+        // presentation detail that can become a preference later.
+        public string format_price (double amount)
+        {
+            return "%.2f €".printf (amount);
+        }
+
+        // Prices are stored per square meter; imperial users see and edit
+        // the equivalent per square foot.
+        public double display_price_per_area (double price_per_square_meter)
+        {
+            return system == UnitSystem.IMPERIAL
+                ? price_per_square_meter * SQUARE_METERS_PER_SQUARE_FOOT
+                : price_per_square_meter;
+        }
+
+        public double price_per_area_from_display (double displayed_price)
+        {
+            return system == UnitSystem.IMPERIAL
+                ? displayed_price / SQUARE_METERS_PER_SQUARE_FOOT
+                : displayed_price;
+        }
+
+        // "20 €/m²" or "1.86 €/ft²" from a per-square-meter model value.
+        public string format_price_per_area (double price_per_square_meter)
+        {
+            return "%s/%s".printf (
+                format_price (display_price_per_area (price_per_square_meter)),
+                area_suffix ());
+        }
+
+        // Currency unit shown next to an editable price field.
+        public string price_suffix ()
+        {
+            return "€";
+        }
+
         // Length unit shown next to an editable field.
         public string length_suffix ()
         {

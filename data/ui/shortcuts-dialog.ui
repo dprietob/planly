@@ -64,6 +64,13 @@
             <property name="accelerator">&lt;Alt&gt;5</property>
           </object>
         </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Furniture</property>
+            <property name="action-name">win.active-tool::furniture</property>
+            <property name="accelerator">&lt;Alt&gt;6</property>
+          </object>
+        </child>
       </object>
     </child>
     <child>

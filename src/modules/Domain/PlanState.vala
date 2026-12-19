@@ -44,6 +44,19 @@ namespace Planly.Domain {
         public double height;
     }
 
+    // Value snapshot of one furniture piece.
+    public struct FurnitureState
+    {
+        public uint id;
+        public int kind;
+        public double x;
+        public double y;
+        public double width;
+        public double depth;
+        public double rotation_degrees;
+        public double price;
+    }
+
     // Immutable copy of the editable plan contents. The editor keeps one of
     // these per undo step: plans are small and copying plain values is far
     // simpler to get right than inverse operations for every edit.
@@ -54,19 +67,23 @@ namespace Planly.Domain {
         public WallState[] walls;
         public OpeningState[] openings;
         public ColumnState[] columns;
+        public FurnitureState[] furniture;
 
         public uint next_node_id = 1;
         public uint next_wall_id = 1;
         public uint next_opening_id = 1;
         public uint next_column_id = 1;
+        public uint next_furniture_id = 1;
 
         public PlanState (NodeState[] nodes, WallState[] walls,
-            OpeningState[] openings, ColumnState[] columns)
+            OpeningState[] openings, ColumnState[] columns,
+            FurnitureState[] furniture)
         {
             this.nodes = nodes;
             this.walls = walls;
             this.openings = openings;
             this.columns = columns;
+            this.furniture = furniture;
         }
 
         // Structural comparison, used by the tests and by the editor to drop
@@ -75,7 +92,8 @@ namespace Planly.Domain {
         {
             if (nodes.length != other.nodes.length || walls.length != other.walls.length
                 || openings.length != other.openings.length
-                || columns.length != other.columns.length) {
+                || columns.length != other.columns.length
+                || furniture.length != other.furniture.length) {
                 return false;
             }
             for (int index = 0; index < nodes.length; index++) {
@@ -112,6 +130,20 @@ namespace Planly.Domain {
                     || !doubles_close (columns[index].width, other.columns[index].width)
                     || !doubles_close (columns[index].depth, other.columns[index].depth)
                     || !doubles_close (columns[index].height, other.columns[index].height)) {
+                    return false;
+                }
+            }
+            for (int index = 0; index < furniture.length; index++) {
+                if (furniture[index].id != other.furniture[index].id
+                    || furniture[index].kind != other.furniture[index].kind
+                    || !doubles_close (furniture[index].x, other.furniture[index].x)
+                    || !doubles_close (furniture[index].y, other.furniture[index].y)
+                    || !doubles_close (furniture[index].width, other.furniture[index].width)
+                    || !doubles_close (furniture[index].depth, other.furniture[index].depth)
+                    || !doubles_close (furniture[index].rotation_degrees,
+                        other.furniture[index].rotation_degrees)
+                    || !doubles_close (furniture[index].price,
+                        other.furniture[index].price)) {
                     return false;
                 }
             }

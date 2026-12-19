@@ -56,8 +56,12 @@ planly_sources = files(
   'src/modules/Domain/Opening.vala',
   'src/modules/Domain/Column.vala',
   'src/modules/Domain/WallGraph.vala',
+  'src/modules/Domain/PolygonMath.vala',
+  'src/modules/Domain/Furniture.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
+  'src/modules/Domain/PlanValidator.vala',
+  'src/modules/Domain/CostEstimator.vala',
 )
 
 planly_dependencies = [
@@ -107,8 +111,12 @@ planly_test_sources = files(
   'src/modules/Domain/Opening.vala',
   'src/modules/Domain/Column.vala',
   'src/modules/Domain/WallGraph.vala',
+  'src/modules/Domain/PolygonMath.vala',
+  'src/modules/Domain/Furniture.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
+  'src/modules/Domain/PlanValidator.vala',
+  'src/modules/Domain/CostEstimator.vala',
   'tests/Main.vala',
   'tests/UnitsTest.vala',
   'tests/PlanCameraTest.vala',
@@ -127,6 +135,11 @@ planly_test_sources = files(
   'tests/ColumnTest.vala',
   'tests/WallGeometryTest.vala',
   'tests/EditorFeaturesTest.vala',
+  'tests/PolygonMathTest.vala',
+  'tests/FurnitureTest.vala',
+  'tests/PlanValidatorTest.vala',
+  'tests/CostEstimatorTest.vala',
+  'tests/EditorFurnitureTest.vala',
 )
 
 planly_test_executable = executable(
