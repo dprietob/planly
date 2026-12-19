@@ -1,51 +1,45 @@
 namespace Planly.Rendering3D {
 
-    // One drawable solid: a GPU mesh, its linear-space color and the model
-    // matrix that places it in the world.
-    private class SolidPart : Object
+    // One uploaded drawable: a GPU mesh and the linear-space color applied
+    // to it. Meshes are already in world coordinates.
+    private class GpuPart : Object
     {
         public GpuMesh mesh;
         public Geometry.Vec3 color;
-        public Geometry.Mat4 model;
 
-        public SolidPart (GpuMesh mesh, Geometry.Vec3 color, Geometry.Mat4 model)
+        public GpuPart (GpuMesh mesh, Geometry.Vec3 color)
         {
             this.mesh = mesh;
             this.color = color;
-            this.model = model;
         }
     }
 
-    // Owns every GPU resource for the 3D viewport: programs, meshes and the
-    // demo scene used while the project model is still being built. It knows
-    // nothing about GTK; the viewport only makes the context current, calls
-    // render() and disposes it on unrealize.
-    //
-    // The scene here is deliberately a fixed demo (floor, grid, a few solids
-    // and an imported OBJ). M6 replaces it with geometry derived from the
-    // wall graph, keeping this class as the single owner of GL state.
+    // Owns every GPU resource for the 3D viewport: programs, the uploaded
+    // plan parts and the reference grid. It knows nothing about GTK; the
+    // viewport only makes the context current, passes the current SceneModel
+    // to render() and disposes everything on unrealize.
     public class SceneRenderer : Object
     {
 
+        private const float GRID_HEIGHT = -0.045f;
+        private const int MINIMUM_GRID_SPAN = 8;
+        private const int MAXIMUM_GRID_SPAN = 300;
+
         private ShaderProgram? surface_shader = null;
         private ShaderProgram? line_shader = null;
-        private GLib.GenericArray<SolidPart> solids;
-        private GpuMesh? floor_mesh = null;
+        private GLib.GenericArray<GpuPart> gpu_parts =
+            new GLib.GenericArray<GpuPart> ();
         private GpuMesh? grid_mesh = null;
+        private SceneModel? active_scene = null;
 
         public string backend_info { get; private set; default = ""; }
         public double last_frame_ms { get; private set; default = 0.0; }
         public int last_draw_calls { get; private set; default = 0; }
         public int last_triangle_count { get; private set; default = 0; }
 
-        public SceneRenderer ()
-        {
-            solids = new GLib.GenericArray<SolidPart> ();
-        }
-
-        // Compiles the programs and uploads the demo geometry. Must be called
-        // with the GL context current; returns false and fills error when the
-        // driver cannot use OpenGL 3.3 core.
+        // Compiles the programs. Must be called with the GL context current;
+        // returns false and fills error when the driver cannot use OpenGL 3.3
+        // core.
         public bool initialize (out string? error)
         {
             error = null;
@@ -65,101 +59,88 @@ namespace Planly.Rendering3D {
             backend_info = "%s / %s".printf (
                 GL.glGetString (GL.VERSION) ?? "unknown GL",
                 GL.glGetString (GL.RENDERER) ?? "unknown renderer");
-
-            build_demo_scene (out error);
-            if (error != null) {
-                return false;
-            }
-
             return true;
         }
 
-        private void build_demo_scene (out string? error)
+        // Uploads the scene on first use or when the plan changes. Requires
+        // the GL context to be current.
+        private void update_scene (SceneModel? scene)
         {
-            error = null;
+            if (scene == active_scene) {
+                return;
+            }
 
-            var floor = Geometry.BoxBuilder.create_box (
-                Geometry.Vec3 (-12.0f, -0.04f, -10.0f),
-                Geometry.Vec3 (12.0f, 0.0f, 10.0f));
-            floor_mesh = new GpuMesh (floor);
-            solids.add (new SolidPart (floor_mesh, linear_color (0.86f, 0.85f, 0.82f),
-                Geometry.Mat4.identity ()));
+            release_scene_resources ();
+            active_scene = scene;
 
-            grid_mesh = new GpuMesh (build_grid ());
+            if (scene != null) {
+                foreach (var part in scene.parts ()) {
+                    if (part.mesh.index_count == 0) {
+                        continue;
+                    }
+                    var mesh = new GpuMesh (part.mesh);
+                    gpu_parts.add (new GpuPart (mesh, part.color));
+                }
+            }
+
+            int min_x = -5;
+            int max_x = 5;
+            int min_z = -5;
+            int max_z = 5;
+            Geometry.Vec3 minimum = Geometry.Vec3.zero ();
+            Geometry.Vec3 maximum = Geometry.Vec3.zero ();
+            if (scene != null && scene.bounds (out minimum, out maximum)) {
+                min_x = (int) Math.floorf (minimum.x) - 2;
+                max_x = (int) Math.ceilf (maximum.x) + 2;
+                min_z = (int) Math.floorf (minimum.z) - 2;
+                max_z = (int) Math.ceilf (maximum.z) + 2;
+                expand_span (ref min_x, ref max_x, MINIMUM_GRID_SPAN,
+                    MAXIMUM_GRID_SPAN);
+                expand_span (ref min_z, ref max_z, MINIMUM_GRID_SPAN,
+                    MAXIMUM_GRID_SPAN);
+            }
+
+            grid_mesh = new GpuMesh (build_grid (min_x, max_x, min_z, max_z));
             grid_mesh.primitive = GL.LINES;
-
-            add_box (Geometry.Vec3 (-1.8f, 0.0f, -1.2f), Geometry.Vec3 (-1.2f, 0.6f, -0.6f),
-                linear_color (0.72f, 0.36f, 0.24f));
-            add_box (Geometry.Vec3 (0.2f, 0.0f, -2.2f), Geometry.Vec3 (2.2f, 0.45f, -1.4f),
-                linear_color (0.30f, 0.45f, 0.60f));
-            add_box (Geometry.Vec3 (0.2f, 0.45f, -2.2f), Geometry.Vec3 (2.2f, 0.85f, -2.05f),
-                linear_color (0.26f, 0.39f, 0.52f));
-
-            add_demo_model (out error);
         }
 
-        private void add_box (Geometry.Vec3 minimum, Geometry.Vec3 maximum, Geometry.Vec3 color)
+        private static void expand_span (ref int minimum, ref int maximum,
+            int minimum_span, int maximum_span)
         {
-            var mesh = new GpuMesh (Geometry.BoxBuilder.create_box (minimum, maximum));
-            solids.add (new SolidPart (mesh, color, Geometry.Mat4.identity ()));
-        }
-
-        // Loads the bundled stool, which exercises the OBJ path end to end:
-        // resource -> parser -> mesh -> GPU.
-        private void add_demo_model (out string? error)
-        {
-            error = null;
-
-            GLib.Bytes? bytes = null;
-            try {
-                bytes = GLib.resources_lookup_data (
-                    "/io/github/dprietob/planly/models/stool.obj", GLib.ResourceLookupFlags.NONE);
-            } catch (GLib.Error resource_error) {
-                error = resource_error.message;
-                return;
+            if (maximum - minimum < minimum_span) {
+                int center = (minimum + maximum) / 2;
+                int half = minimum_span / 2;
+                minimum = center - half;
+                maximum = minimum + minimum_span;
             }
-
-            string text = (string) bytes.get_data ();
-            var model = AssetImport.ObjModel.parse (text, null, out error);
-            if (model == null) {
-                return;
-            }
-
-            var placement = Geometry.Mat4.translation (Geometry.Vec3 (2.4f, 0.0f, 0.6f))
-                .multiply (Geometry.Mat4.rotation_y (0.6f))
-                .multiply (Geometry.Mat4.scaling (Geometry.Vec3 (1.0f, 1.0f, 1.0f)));
-
-            for (uint i = 0; i < model.parts.length; i++) {
-                var part = model.parts[i];
-                var mesh = new GpuMesh (part.mesh);
-                solids.add (new SolidPart (mesh,
-                    linear_color (part.diffuse_color.x, part.diffuse_color.y, part.diffuse_color.z),
-                    placement));
+            if (maximum - minimum > maximum_span) {
+                int center = (minimum + maximum) / 2;
+                int half = maximum_span / 2;
+                minimum = center - half;
+                maximum = minimum + maximum_span;
             }
         }
 
-        // A one-meter grid over the floor, with a lit line every five meters
-        // drawn as part of the same buffer.
-        private Geometry.MeshData build_grid ()
+        // A one-meter reference grid under the plan, sized to the scene.
+        private static Geometry.MeshData build_grid (int min_x, int max_x,
+            int min_z, int max_z)
         {
             var mesh = new Geometry.MeshData ();
-
-            const float minimum_x = -12.0f;
-            const float maximum_x = 12.0f;
-            const float minimum_z = -10.0f;
-            const float maximum_z = 10.0f;
-            const float height = 0.003f;
-
-            for (float x = minimum_x; x <= maximum_x + 0.001f; x += 1.0f) {
-                add_line (mesh, Geometry.Vec3 (x, height, minimum_z), Geometry.Vec3 (x, height, maximum_z));
+            for (int x = min_x; x <= max_x; x++) {
+                add_line (mesh,
+                    Geometry.Vec3 ((float) x, GRID_HEIGHT, (float) min_z),
+                    Geometry.Vec3 ((float) x, GRID_HEIGHT, (float) max_z));
             }
-            for (float z = minimum_z; z <= maximum_z + 0.001f; z += 1.0f) {
-                add_line (mesh, Geometry.Vec3 (minimum_x, height, z), Geometry.Vec3 (maximum_x, height, z));
+            for (int z = min_z; z <= max_z; z++) {
+                add_line (mesh,
+                    Geometry.Vec3 ((float) min_x, GRID_HEIGHT, (float) z),
+                    Geometry.Vec3 ((float) max_x, GRID_HEIGHT, (float) z));
             }
             return mesh;
         }
 
-        private static void add_line (Geometry.MeshData mesh, Geometry.Vec3 from, Geometry.Vec3 to)
+        private static void add_line (Geometry.MeshData mesh,
+            Geometry.Vec3 from, Geometry.Vec3 to)
         {
             uint first = mesh.add_vertex (from, Geometry.Vec3.up (), 0.0f, 0.0f);
             uint second = mesh.add_vertex (to, Geometry.Vec3.up (), 0.0f, 0.0f);
@@ -167,19 +148,15 @@ namespace Planly.Rendering3D {
             mesh.add_index (second);
         }
 
-        // sRGB to linear, so lighting math happens in the space it expects
-        // and the shader's final gamma conversion restores the color.
-        private static Geometry.Vec3 linear_color (float red, float green, float blue)
+        public void render (int width, int height, OrbitCamera camera, bool dark,
+            SceneModel? scene)
         {
-            return Geometry.Vec3 (Math.powf (red, 2.2f), Math.powf (green, 2.2f), Math.powf (blue, 2.2f));
-        }
-
-        public void render (int width, int height, OrbitCamera camera, bool dark)
-        {
-            if (surface_shader == null || line_shader == null || width <= 0 || height <= 0) {
+            if (surface_shader == null || line_shader == null
+                || width <= 0 || height <= 0) {
                 return;
             }
 
+            update_scene (scene);
             var timer = new GLib.Timer ();
             timer.start ();
 
@@ -205,21 +182,24 @@ namespace Planly.Rendering3D {
 
             surface_shader.use ();
             surface_shader.set_matrix4 ("u_view_projection", view_projection);
+            surface_shader.set_matrix4 ("u_model", Geometry.Mat4.identity ());
             surface_shader.set_vec3 ("u_light_direction",
                 Geometry.Vec3 (0.35f, 0.80f, 0.45f).normalized ());
-            surface_shader.set_vec3 ("u_light_color", Geometry.Vec3 (1.0f, 0.98f, 0.94f));
+            surface_shader.set_vec3 ("u_light_color",
+                Geometry.Vec3 (1.0f, 0.98f, 0.94f));
             surface_shader.set_vec3 ("u_ambient_color",
-                dark ? Geometry.Vec3 (0.22f, 0.23f, 0.25f) : Geometry.Vec3 (0.36f, 0.37f, 0.39f));
+                dark
+                    ? Geometry.Vec3 (0.22f, 0.23f, 0.25f)
+                    : Geometry.Vec3 (0.36f, 0.37f, 0.39f));
             surface_shader.set_int ("u_use_texture", 0);
             surface_shader.set_float ("u_alpha", 1.0f);
 
-            for (uint i = 0; i < solids.length; i++) {
-                var solid = solids[i];
-                surface_shader.set_matrix4 ("u_model", solid.model);
-                surface_shader.set_vec3 ("u_base_color", solid.color);
-                solid.mesh.draw ();
+            for (uint index = 0; index < gpu_parts.length; index++) {
+                var part = gpu_parts[index];
+                surface_shader.set_vec3 ("u_base_color", part.color);
+                part.mesh.draw ();
                 draw_calls++;
-                triangles += solid.mesh.triangle_count;
+                triangles += part.mesh.triangle_count;
             }
 
             if (grid_mesh != null) {
@@ -227,7 +207,8 @@ namespace Planly.Rendering3D {
                 line_shader.set_matrix4 ("u_view_projection", view_projection);
                 GL.glEnable (GL.BLEND);
                 GL.glBlendFunc (GL.SRC_ALPHA, GL.ONE_MINUS_SRC_ALPHA);
-                line_shader.set_vec4 ("u_color", dark ? 0.55f : 0.35f, dark ? 0.58f : 0.37f,
+                line_shader.set_vec4 ("u_color",
+                    dark ? 0.55f : 0.35f, dark ? 0.58f : 0.37f,
                     dark ? 0.62f : 0.40f, 0.45f);
                 grid_mesh.draw ();
                 draw_calls++;
@@ -239,18 +220,23 @@ namespace Planly.Rendering3D {
             last_frame_ms = timer.elapsed () * 1000.0;
         }
 
-        // Releases every GPU object. Requires the GL context to be current.
-        public void release ()
+        private void release_scene_resources ()
         {
-            for (uint i = 0; i < solids.length; i++) {
-                solids[i].mesh.release ();
+            for (uint index = 0; index < gpu_parts.length; index++) {
+                gpu_parts[index].mesh.release ();
             }
-            solids = new GLib.GenericArray<SolidPart> ();
-            floor_mesh = null;
+            gpu_parts = new GLib.GenericArray<GpuPart> ();
             if (grid_mesh != null) {
                 grid_mesh.release ();
                 grid_mesh = null;
             }
+        }
+
+        // Releases every GPU object. Requires the GL context to be current.
+        public void release ()
+        {
+            release_scene_resources ();
+            active_scene = null;
 
             if (surface_shader != null) {
                 surface_shader.release ();

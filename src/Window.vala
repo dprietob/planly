@@ -234,6 +234,9 @@ namespace Planly {
         {
             controller.new_document ();
             current_path = null;
+            if (viewport != null) {
+                viewport.set_plan (controller.plan, true);
+            }
             update_document_title ();
         }
 
@@ -347,6 +350,9 @@ namespace Planly {
             }
             controller.load_plan (loaded_plan, loaded_assets);
             current_path = path;
+            if (viewport != null) {
+                viewport.set_plan (controller.plan, true);
+            }
             if (loaded_plan.walls.node_count > 0
                 || loaded_plan.column_count > 0
                 || loaded_plan.furniture_count > 0) {
@@ -510,6 +516,11 @@ namespace Planly {
             controller.history_changed.connect (update_history_actions);
             controller.modified_changed.connect (update_document_title);
             controller.changed.connect (update_document_title);
+            controller.changed.connect (() => {
+                if (viewport != null) {
+                    viewport.set_plan (controller.plan);
+                }
+            });
             settings.changed["unit-system"].connect (apply_unit_system);
         }
 
@@ -561,6 +572,7 @@ namespace Planly {
             if (viewport == null) {
                 var created = new Rendering3D.Viewport3D ();
                 created.set_dark (color_theme.is_dark);
+                created.set_plan (controller.plan, true);
                 created.context_failed.connect ((message) => {
                     GLib.Idle.add (() => {
                         report (message);

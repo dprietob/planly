@@ -43,8 +43,10 @@ planly_sources = files(
   'src/modules/Geometry/Ray.vala',
   'src/modules/Geometry/MeshData.vala',
   'src/modules/Geometry/BoxBuilder.vala',
+  'src/modules/Geometry/PolygonMesh.vala',
   'src/modules/Geometry/WallGeometry.vala',
   'src/modules/Rendering3D/OrbitCamera.vala',
+  'src/modules/Rendering3D/SceneBuilder.vala',
   'src/modules/Rendering3D/ShaderProgram.vala',
   'src/modules/Rendering3D/Shaders.vala',
   'src/modules/Rendering3D/GpuMesh.vala',
@@ -112,8 +114,10 @@ planly_test_sources = files(
   'src/modules/Geometry/Ray.vala',
   'src/modules/Geometry/MeshData.vala',
   'src/modules/Geometry/BoxBuilder.vala',
+  'src/modules/Geometry/PolygonMesh.vala',
   'src/modules/Geometry/WallGeometry.vala',
   'src/modules/Rendering3D/OrbitCamera.vala',
+  'src/modules/Rendering3D/SceneBuilder.vala',
   'src/modules/AssetImport/ObjModel.vala',
   'src/modules/Domain/Node.vala',
   'src/modules/Domain/WallSegment.vala',
@@ -157,6 +161,7 @@ planly_test_sources = files(
   'tests/PlanExporterTest.vala',
   'tests/ZipArchiveTest.vala',
   'tests/ProjectStoreTest.vala',
+  'tests/SceneBuilderTest.vala',
 )
 
 planly_test_executable = executable(
