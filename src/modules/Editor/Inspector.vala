@@ -56,6 +56,7 @@ namespace Planly.Editor {
             new GLib.GenericArray<Gtk.Widget> ();
 
         private Adw.PreferencesGroup project_group;
+        private Adw.EntryRow title_row;
         private Adw.SpinRow default_thickness_row;
         private Adw.SpinRow default_height_row;
         private Adw.SpinRow orientation_row;
@@ -454,6 +455,17 @@ namespace Planly.Editor {
             var group = new Adw.PreferencesGroup ();
             group.title = _("Project");
 
+            title_row = new Adw.EntryRow ();
+            title_row.title = _("Project title");
+            title_row.show_apply_button = false;
+            title_row.notify["text"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_title (title_row.text);
+            });
+            group.add (title_row);
+
             default_thickness_row = new Adw.SpinRow.with_range (0.1, 200.0, 0.5);
             default_thickness_row.title = _("Default thickness");
             default_thickness_row.digits = 2;
@@ -702,6 +714,8 @@ namespace Planly.Editor {
 
             furniture_kind_row.selected = (uint) controller.furniture_kind;
             auto_fit_row.active = controller.auto_fit_furniture;
+
+            title_row.text = controller.plan.title;
 
             default_thickness_row.subtitle = units.thickness_suffix ();
             default_thickness_row.value = units.display_thickness (

@@ -1,4 +1,5 @@
 using Planly.Domain;
+using Planly.Project;
 
 namespace Planly.Editor {
 
@@ -128,6 +129,9 @@ namespace Planly.Editor {
         private bool auto_fit_furniture_value = true;
         private WallDraft? draft_value = null;
         private PlanState? draft_baseline = null;
+        private GLib.GenericArray<ProjectAsset> assets =
+            new GLib.GenericArray<ProjectAsset> ();
+        private bool modified_value = false;
 
         private GLib.GenericArray<HistoryEntry> undo_entries =
             new GLib.GenericArray<HistoryEntry> ();
@@ -153,6 +157,7 @@ namespace Planly.Editor {
         public signal void tool_changed (EditorTool tool);
         public signal void camera_changed ();
         public signal void history_changed ();
+        public signal void modified_changed ();
         public signal void error_reported (string message);
 
         public EditorController (UnitSystem unit_system = UnitSystem.METRIC)
@@ -161,6 +166,108 @@ namespace Planly.Editor {
             camera = new PlanCamera ();
             camera.set_plan_scale (plan.pixels_per_meter);
             units = new Units (unit_system);
+        }
+
+        // Replaces the whole document and resets transient editor state:
+        // history, selection, draft, camera and the modified flag. Used by
+        // Open and New.
+        public void load_plan (FloorPlan? new_plan,
+            ProjectAsset[] new_assets = {})
+        {
+            if (new_plan == null) {
+                return;
+            }
+            draft_value = null;
+            draft_baseline = null;
+            pending_edit_state = null;
+            undo_entries = new GLib.GenericArray<HistoryEntry> ();
+            redo_entries = new GLib.GenericArray<HistoryEntry> ();
+            clear_selection_values ();
+
+            plan = new_plan;
+            assets = new GLib.GenericArray<ProjectAsset> ();
+            foreach (var asset in new_assets) {
+                if (asset == null) {
+                    continue;
+                }
+                bool duplicate = false;
+                foreach (var existing in assets) {
+                    if (existing.hash == asset.hash) {
+                        duplicate = true;
+                        break;
+                    }
+                }
+                if (!duplicate) {
+                    assets.add (asset);
+                }
+            }
+            camera.set_plan_scale (plan.pixels_per_meter);
+            camera.reset ();
+
+            modified_value = false;
+            camera_changed ();
+            selection_changed ();
+            changed ();
+            history_changed ();
+            modified_changed ();
+        }
+
+        public void new_document ()
+        {
+            load_plan (new FloorPlan ());
+        }
+
+        public ProjectAsset[] project_assets ()
+        {
+            ProjectAsset[] copy = {};
+            foreach (var asset in assets) {
+                copy += asset;
+            }
+            return copy;
+        }
+
+        public void add_project_asset (ProjectAsset asset)
+        {
+            if (asset == null) {
+                return;
+            }
+            foreach (var existing in assets) {
+                if (existing.hash == asset.hash) {
+                    return;
+                }
+            }
+            assets.add (asset);
+            mark_modified ();
+            changed ();
+        }
+
+        // Clears the unsaved-changes flag after a successful save.
+        public void mark_saved ()
+        {
+            if (!modified_value) {
+                return;
+            }
+            modified_value = false;
+            modified_changed ();
+        }
+
+        private void mark_modified ()
+        {
+            if (modified_value) {
+                return;
+            }
+            modified_value = true;
+            modified_changed ();
+        }
+
+        public void set_title (string title)
+        {
+            if (plan.title == title) {
+                return;
+            }
+            plan.title = title;
+            mark_modified ();
+            changed ();
         }
 
         public EditorTool tool {
@@ -237,6 +344,15 @@ namespace Planly.Editor {
         public WallDraft? draft {
             get {
                 return draft_value;
+            }
+        }
+
+        // Whether the document has unsaved changes. Set by every committed
+        // edit or project setting change and cleared by mark_saved() and by
+        // loading a document.
+        public bool modified {
+            get {
+                return modified_value;
             }
         }
 
@@ -1280,13 +1396,21 @@ namespace Planly.Editor {
         // preferences.
         public void set_default_thickness (double meters)
         {
+            double previous = plan.default_thickness;
             plan.default_thickness = meters;
+            if (plan.default_thickness != previous) {
+                mark_modified ();
+            }
             changed ();
         }
 
         public void set_default_height (double meters)
         {
+            double previous = plan.default_height;
             plan.default_height = meters;
+            if (plan.default_height != previous) {
+                mark_modified ();
+            }
             changed ();
         }
 
@@ -1378,6 +1502,7 @@ namespace Planly.Editor {
             plan.restore_state (entry.state);
             resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
                 entry.column_id, entry.furniture_id);
+            mark_modified ();
             changed ();
             history_changed ();
         }
@@ -1400,6 +1525,7 @@ namespace Planly.Editor {
             plan.restore_state (entry.state);
             resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
                 entry.column_id, entry.furniture_id);
+            mark_modified ();
             changed ();
             history_changed ();
         }
@@ -1421,6 +1547,7 @@ namespace Planly.Editor {
                 undo_entries.remove_index (0);
             }
             redo_entries = new GLib.GenericArray<HistoryEntry> ();
+            mark_modified ();
             history_changed ();
         }
 
@@ -1549,7 +1676,11 @@ namespace Planly.Editor {
 
         public void set_pixels_per_meter (double pixels_per_meter)
         {
+            double previous = plan.pixels_per_meter;
             plan.pixels_per_meter = pixels_per_meter;
+            if (plan.pixels_per_meter != previous) {
+                mark_modified ();
+            }
             camera.set_plan_scale (plan.pixels_per_meter);
             camera_changed ();
             changed ();
@@ -1557,19 +1688,31 @@ namespace Planly.Editor {
 
         public void set_orientation (double degrees)
         {
+            double previous = plan.orientation_degrees;
             plan.orientation_degrees = degrees;
+            if (plan.orientation_degrees != previous) {
+                mark_modified ();
+            }
             changed ();
         }
 
         public void set_floor_price_per_square_meter (double price)
         {
+            double previous = plan.floor_price_per_square_meter;
             plan.floor_price_per_square_meter = price;
+            if (plan.floor_price_per_square_meter != previous) {
+                mark_modified ();
+            }
             changed ();
         }
 
         public void set_wall_price_per_square_meter (double price)
         {
+            double previous = plan.wall_price_per_square_meter;
             plan.wall_price_per_square_meter = price;
+            if (plan.wall_price_per_square_meter != previous) {
+                mark_modified ();
+            }
             changed ();
         }
 

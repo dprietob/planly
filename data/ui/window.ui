@@ -44,7 +44,7 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkLabel">
+                      <object class="GtkLabel" id="lbl_project">
                         <property name="label" translatable="yes">Project: Untitled</property>
                       </object>
                     </child>

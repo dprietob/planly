@@ -6,6 +6,9 @@ src/modules/Editor/PlanPainter.vala
 src/modules/Editor/PlanExporter.vala
 src/modules/Editor/Inspector.vala
 src/modules/Editor/ui/tool-bar.ui
+src/modules/Project/ZipArchive.vala
+src/modules/Project/ProjectSerializer.vala
+src/modules/Project/ProjectStore.vala
 data/ui/window.ui
 data/ui/shortcuts-dialog.ui
 data/io.github.dprietob.planly.desktop.in

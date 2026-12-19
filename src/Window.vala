@@ -1,5 +1,7 @@
 namespace Planly {
 
+    private delegate void PendingAction ();
+
     // Application shell. It owns the editor controller and composes the
     // header bar, tool palette, plan view, inspector and status bar declared
     // in window.ui. Following queue's Window, it only composes and connects:
@@ -25,6 +27,8 @@ namespace Planly {
         [GtkChild]
         private unowned Gtk.Label lbl_version;
         [GtkChild]
+        private unowned Gtk.Label lbl_project;
+        [GtkChild]
         private unowned Gtk.Label lbl_selection;
         [GtkChild]
         private unowned Gtk.Label lbl_plan;
@@ -45,6 +49,8 @@ namespace Planly {
         private Editor.PlanView plan_view;
         private Editor.Inspector inspector;
         private Rendering3D.Viewport3D? viewport = null;
+        private Project.ProjectStore store;
+        private string? current_path = null;
 
         private GLib.SimpleAction tool_action;
         private GLib.SimpleAction undo_action;
@@ -56,6 +62,7 @@ namespace Planly {
             Object (application: application);
             this.controller = controller;
             this.color_theme = color_theme;
+            store = new Project.ProjectStore ();
 
             settings = new Settings (Config.APP_ID);
             settings.bind ("window-width", this, "default-width", SettingsBindFlags.DEFAULT);
@@ -87,6 +94,7 @@ namespace Planly {
             apply_unit_system ();
             update_status ();
             update_zoom ();
+            update_document_title ();
         }
 
         // Menus for the header bar buttons declared in window.ui.
@@ -101,7 +109,14 @@ namespace Planly {
             units_menu.append (_("Metric (m)"), "app.unit-system::metric");
             units_menu.append (_("Imperial (ft, in)"), "app.unit-system::imperial");
 
+            var project_menu = new GLib.Menu ();
+            project_menu.append_item (new GLib.MenuItem (_("New plan"), "win.new-doc"));
+            project_menu.append_item (new GLib.MenuItem (_("Open plan…"), "win.open-doc"));
+            project_menu.append_item (new GLib.MenuItem (_("Save"), "win.save-doc"));
+            project_menu.append_item (new GLib.MenuItem (_("Save As…"), "win.save-as-doc"));
+
             var settings_menu = new GLib.Menu ();
+            settings_menu.append_submenu (_("Project"), project_menu);
             settings_menu.append_submenu (_("Appearance"), theme_menu);
             settings_menu.append_submenu (_("Units"), units_menu);
             settings_menu.append_item (new GLib.MenuItem (_("Settings"), "win.preferences"));
@@ -118,9 +133,22 @@ namespace Planly {
         // Window actions and their accelerators.
         private void register_actions ()
         {
-            add_placeholder_action ("new-doc");
-            add_placeholder_action ("open-doc");
-            add_placeholder_action ("save-doc");
+            var new_action = new GLib.SimpleAction ("new-doc", null);
+            new_action.activate.connect (on_new_doc_activated);
+            add_action (new_action);
+
+            var open_action = new GLib.SimpleAction ("open-doc", null);
+            open_action.activate.connect (on_open_doc_activated);
+            add_action (open_action);
+
+            var save_action = new GLib.SimpleAction ("save-doc", null);
+            save_action.activate.connect (on_save_doc_activated);
+            add_action (save_action);
+
+            var save_as_action = new GLib.SimpleAction ("save-as-doc", null);
+            save_as_action.activate.connect (on_save_as_activated);
+            add_action (save_as_action);
+
             add_placeholder_action ("render-doc");
             add_placeholder_action ("preferences");
 
@@ -172,6 +200,7 @@ namespace Planly {
             application.set_accels_for_action ("win.new-doc", { "<Control>n" });
             application.set_accels_for_action ("win.open-doc", { "<Control>o" });
             application.set_accels_for_action ("win.save-doc", { "<Control>s" });
+            application.set_accels_for_action ("win.save-as-doc", { "<Control><Shift>s" });
             application.set_accels_for_action ("win.export-doc", { "F12" });
             application.set_accels_for_action ("win.render-doc", { "<Control>r" });
             application.set_accels_for_action ("win.active-tool('select')", { "<Alt>1" });
@@ -186,6 +215,201 @@ namespace Planly {
             application.set_accels_for_action ("win.zoom-fit", { "<Control>9" });
             application.set_accels_for_action ("win.undo", { "<Control>z" });
             application.set_accels_for_action ("win.redo", { "<Control><Shift>z", "<Control>y" });
+        }
+
+        // ---- Project persistence ---------------------------------------
+
+        private void on_new_doc_activated ()
+        {
+            if (controller.modified) {
+                confirm_discard (_("Discard unsaved changes?"), () => {
+                    start_new_document ();
+                });
+            } else {
+                start_new_document ();
+            }
+        }
+
+        private void start_new_document ()
+        {
+            controller.new_document ();
+            current_path = null;
+            update_document_title ();
+        }
+
+        private void on_open_doc_activated ()
+        {
+            if (controller.modified) {
+                confirm_discard (_("Discard unsaved changes?"), () => {
+                    open_dialog_async.begin ();
+                });
+            } else {
+                open_dialog_async.begin ();
+            }
+        }
+
+        private async void open_dialog_async ()
+        {
+            var dialog = new Gtk.FileDialog ();
+            dialog.title = _("Open plan");
+            dialog.accept_label = _("Open");
+
+            var filter = new Gtk.FileFilter ();
+            filter.name = _("Planly project");
+            filter.add_pattern ("*" + Project.ProjectStore.EXTENSION);
+            dialog.default_filter = filter;
+
+            try {
+                var file = yield dialog.open (this, null);
+                string? path = file.get_path ();
+                if (path != null) {
+                    open_file (path);
+                }
+            } catch (GLib.Error error) {
+                if (error.code != GLib.IOError.CANCELLED) {
+                    report ("%s: %s".printf (_("Could not open the plan"),
+                        error.message));
+                }
+            }
+        }
+
+        private void on_save_doc_activated ()
+        {
+            if (current_path != null) {
+                save_to_path (current_path);
+            } else {
+                on_save_as_activated ();
+            }
+        }
+
+        private void on_save_as_activated ()
+        {
+            save_dialog_async.begin ();
+        }
+
+        private async void save_dialog_async ()
+        {
+            var dialog = new Gtk.FileDialog ();
+            dialog.title = _("Save plan");
+            dialog.accept_label = _("Save");
+            dialog.initial_name = Editor.PlanExporter.suggested_name (
+                controller.plan.title) + Project.ProjectStore.EXTENSION;
+            if (current_path != null) {
+                dialog.initial_folder = File.new_for_path (
+                    Path.get_dirname (current_path));
+            }
+
+            var filter = new Gtk.FileFilter ();
+            filter.name = _("Planly project");
+            filter.add_pattern ("*" + Project.ProjectStore.EXTENSION);
+            dialog.default_filter = filter;
+
+            try {
+                var file = yield dialog.save (this, null);
+                string? path = file.get_path ();
+                if (path != null) {
+                    save_to_path (Project.ProjectStore.ensure_extension (path));
+                }
+            } catch (GLib.Error error) {
+                if (error.code != GLib.IOError.CANCELLED) {
+                    report ("%s: %s".printf (_("Could not save the plan"),
+                        error.message));
+                }
+            }
+        }
+
+        private bool save_to_path (string path)
+        {
+            string error_message = "";
+            if (!store.save (path, controller.plan, controller.project_assets (),
+                out error_message)) {
+                report (error_message);
+                return false;
+            }
+            current_path = path;
+            controller.mark_saved ();
+            update_document_title ();
+            report (_("Plan saved"));
+            return true;
+        }
+
+        // Loads a project file directly (the caller has already dealt with
+        // unsaved changes, if any).
+        public void open_file (string path)
+        {
+            Domain.FloorPlan? loaded_plan;
+            Project.ProjectAsset[] loaded_assets;
+            string error_message = "";
+            if (!store.load (path, out loaded_plan, out loaded_assets,
+                out error_message)) {
+                report (error_message);
+                return;
+            }
+            controller.load_plan (loaded_plan, loaded_assets);
+            current_path = path;
+            if (loaded_plan.walls.node_count > 0
+                || loaded_plan.column_count > 0
+                || loaded_plan.furniture_count > 0) {
+                GLib.Idle.add (() => {
+                    controller.zoom_to_fit ();
+                    return GLib.Source.REMOVE;
+                });
+            }
+            update_document_title ();
+            report (_("Plan opened"));
+        }
+
+        // Entry point used when the application receives a file to open,
+        // asking first if the current document has unsaved changes.
+        public void request_open_file (string path)
+        {
+            if (controller.modified) {
+                confirm_discard (_("Discard unsaved changes?"), () => {
+                    open_file (path);
+                });
+            } else {
+                open_file (path);
+            }
+        }
+
+        private void confirm_discard (string heading, owned PendingAction callback)
+        {
+            var dialog = new Adw.AlertDialog (heading,
+                _("Your unsaved changes will be lost."));
+            dialog.add_response ("cancel", _("Cancel"));
+            dialog.add_response ("discard", _("Discard"));
+            dialog.set_response_appearance ("discard",
+                Adw.ResponseAppearance.DESTRUCTIVE);
+            dialog.default_response = "cancel";
+            dialog.close_response = "cancel";
+            dialog.response.connect ((response) => {
+                if (response == "discard") {
+                    callback ();
+                }
+            });
+            dialog.present (this);
+        }
+
+        private void update_document_title ()
+        {
+            string name = controller.plan.title.strip ();
+            if (name.length == 0) {
+                name = current_path != null
+                    ? Path.get_basename (current_path) : _("Untitled");
+            }
+            string project_label = _("Project: %s").printf (name);
+            if (controller.modified) {
+                project_label += " •";
+            }
+            if (lbl_project.label != project_label) {
+                lbl_project.label = project_label;
+            }
+            string window_title = controller.modified
+                ? _("%s (modified) — Planly").printf (name)
+                : _("%s — Planly").printf (name);
+            if (this.title != window_title) {
+                this.title = window_title;
+            }
         }
 
         // Exports the current plan to a PDF or JPG file chosen by the user.
@@ -284,6 +508,8 @@ namespace Planly {
                 tool_action.set_state (new GLib.Variant.string (tool_key (tool)));
             });
             controller.history_changed.connect (update_history_actions);
+            controller.modified_changed.connect (update_document_title);
+            controller.changed.connect (update_document_title);
             settings.changed["unit-system"].connect (apply_unit_system);
         }
 

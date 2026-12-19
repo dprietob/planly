@@ -25,6 +25,8 @@ int main(string[] arguments)
     PlanlyTests.add_cost_estimator_tests();
     PlanlyTests.add_editor_furniture_tests();
     PlanlyTests.add_exporter_tests();
+    PlanlyTests.add_zip_archive_tests();
+    PlanlyTests.add_project_store_tests();
 
     return GLib.Test.run();
 }

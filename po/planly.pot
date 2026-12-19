@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:21+0100\n"
+"POT-Creation-Date: 2026-12-19 17:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,75 +18,163 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/Window.vala:96
+#: src/Window.vala:104
 msgid "Follow System"
 msgstr ""
 
-#: src/Window.vala:97
+#: src/Window.vala:105
 msgid "Light"
 msgstr ""
 
-#: src/Window.vala:98
+#: src/Window.vala:106
 msgid "Dark"
 msgstr ""
 
-#: src/Window.vala:101
+#: src/Window.vala:109
 msgid "Metric (m)"
 msgstr ""
 
-#: src/Window.vala:102
+#: src/Window.vala:110
 msgid "Imperial (ft, in)"
 msgstr ""
 
-#: src/Window.vala:105
-msgid "Appearance"
-msgstr ""
-
-#: src/Window.vala:106
-msgid "Units"
-msgstr ""
-
-#: src/Window.vala:107
-msgid "Settings"
-msgstr ""
-
-#: src/Window.vala:108 data/ui/shortcuts-dialog.ui:11
-msgid "Keyboard Shortcuts"
-msgstr ""
-
-#: src/Window.vala:109
-msgid "About Planly"
-msgstr ""
-
-#: src/Window.vala:113 src/Window.vala:196 data/ui/window.ui:94
-msgid "Export"
+#: src/Window.vala:113 data/ui/window.ui:56 data/ui/shortcuts-dialog.ui:81
+msgid "New plan"
 msgstr ""
 
 #: src/Window.vala:114
+msgid "Open plan…"
+msgstr ""
+
+#: src/Window.vala:115 src/Window.vala:294
+msgid "Save"
+msgstr ""
+
+#: src/Window.vala:116
+msgid "Save As…"
+msgstr ""
+
+#: src/Window.vala:119 src/modules/Editor/Inspector.vala:456
+#: data/ui/shortcuts-dialog.ui:78
+msgid "Project"
+msgstr ""
+
+#: src/Window.vala:120
+msgid "Appearance"
+msgstr ""
+
+#: src/Window.vala:121
+msgid "Units"
+msgstr ""
+
+#: src/Window.vala:122
+msgid "Settings"
+msgstr ""
+
+#: src/Window.vala:123 data/ui/shortcuts-dialog.ui:11
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/Window.vala:124
+msgid "About Planly"
+msgstr ""
+
+#: src/Window.vala:128 src/Window.vala:420 data/ui/window.ui:94
+msgid "Export"
+msgstr ""
+
+#: src/Window.vala:129
 msgid "Render"
 msgstr ""
 
-#: src/Window.vala:195
-msgid "Export plan"
+#: src/Window.vala:225 src/Window.vala:243 src/Window.vala:367
+msgid "Discard unsaved changes?"
 msgstr ""
 
-#: src/Window.vala:201
-msgid "PDF or JPG"
+#: src/Window.vala:254 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:87
+msgid "Open plan"
 msgstr ""
 
-#: src/Window.vala:221
-msgid "Plan exported"
+#: src/Window.vala:255
+msgid "Open"
 msgstr ""
 
-#: src/Window.vala:227
-msgid "Export failed"
+#: src/Window.vala:258 src/Window.vala:303
+msgid "Planly project"
+msgstr ""
+
+#: src/Window.vala:270
+msgid "Could not open the plan"
+msgstr ""
+
+#: src/Window.vala:293 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:93
+msgid "Save plan"
 msgstr ""
 
 #: src/Window.vala:315
+msgid "Could not save the plan"
+msgstr ""
+
+#: src/Window.vala:332
+msgid "Plan saved"
+msgstr ""
+
+#: src/Window.vala:359
+msgid "Plan opened"
+msgstr ""
+
+#: src/Window.vala:378
+msgid "Your unsaved changes will be lost."
+msgstr ""
+
+#: src/Window.vala:379
+msgid "Cancel"
+msgstr ""
+
+#: src/Window.vala:380
+msgid "Discard"
+msgstr ""
+
+#: src/Window.vala:398
+msgid "Untitled"
+msgstr ""
+
+#: src/Window.vala:400
+#, c-format
+msgid "Project: %s"
+msgstr ""
+
+#: src/Window.vala:408
+#, c-format
+msgid "%s (modified) — Planly"
+msgstr ""
+
+#: src/Window.vala:409
+#, c-format
+msgid "%s — Planly"
+msgstr ""
+
+#: src/Window.vala:419 data/ui/shortcuts-dialog.ui:105
+msgid "Export plan"
+msgstr ""
+
+#: src/Window.vala:425
+msgid "PDF or JPG"
+msgstr ""
+
+#: src/Window.vala:445
+msgid "Plan exported"
+msgstr ""
+
+#: src/Window.vala:451
+msgid "Export failed"
+msgstr ""
+
+#: src/Window.vala:541
 msgid "Units: Imperial"
 msgstr ""
 
-#: src/Window.vala:315 data/ui/window.ui:184
+#: src/Window.vala:541 data/ui/window.ui:184
 msgid "Units: Metric"
 msgstr ""
 
@@ -166,100 +254,100 @@ msgstr ""
 msgid "Rectangle"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:716
+#: src/modules/Editor/EditorController.vala:832
 msgid "The wall is too short for its openings."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:770
+#: src/modules/Editor/EditorController.vala:886
 msgid "The wall is too low for its openings."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:814
+#: src/modules/Editor/EditorController.vala:930
 msgid "Place doors and windows on a wall."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:821
+#: src/modules/Editor/EditorController.vala:937
 msgid "The wall is too short for this opening."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1040
+#: src/modules/Editor/EditorController.vala:1156
 msgid "Paintings and shelves need a wall."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1215
+#: src/modules/Editor/EditorController.vala:1331
 msgid "There are no walls to fit this item against."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1258
+#: src/modules/Editor/EditorController.vala:1374
 msgid "Painting must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1261
+#: src/modules/Editor/EditorController.vala:1377
 msgid "Shelf must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1263
+#: src/modules/Editor/EditorController.vala:1379
 msgid "Must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1265
+#: src/modules/Editor/EditorController.vala:1381
 #, c-format
 msgid "Outside the room by %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1268
+#: src/modules/Editor/EditorController.vala:1384
 msgid "Blocks a door"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1270
+#: src/modules/Editor/EditorController.vala:1386
 msgid "Obstructs a window"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1272
+#: src/modules/Editor/EditorController.vala:1388
 msgid "Blocks the door swing"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1588
+#: src/modules/Editor/EditorController.vala:1731
 #, c-format
 msgid "Door · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1592
+#: src/modules/Editor/EditorController.vala:1735
 #, c-format
 msgid "Window · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1597
+#: src/modules/Editor/EditorController.vala:1740
 #, c-format
 msgid "Column · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1608
+#: src/modules/Editor/EditorController.vala:1751
 #, c-format
 msgid "Wall · %s · %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1613
+#: src/modules/Editor/EditorController.vala:1756
 #, c-format
 msgid "Vertex · %s, %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1619
+#: src/modules/Editor/EditorController.vala:1762
 msgid "No walls yet"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1621
+#: src/modules/Editor/EditorController.vala:1764
 #, c-format
 msgid "%d wall"
 msgid_plural "%d walls"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/EditorController.vala:1628
+#: src/modules/Editor/EditorController.vala:1771
 msgid "No closed rooms"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1630
+#: src/modules/Editor/EditorController.vala:1773
 #, c-format
 msgid "%d room · %s"
 msgid_plural "%d rooms · %s"
@@ -299,175 +387,175 @@ msgstr ""
 msgid "Untitled plan"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:83
+#: src/modules/Editor/Inspector.vala:84
 msgid "Properties"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:105
+#: src/modules/Editor/Inspector.vala:106
 msgid "Warnings"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:134 data/ui/shortcuts-dialog.ui:41
+#: src/modules/Editor/Inspector.vala:135 data/ui/shortcuts-dialog.ui:41
 msgid "Wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:137
+#: src/modules/Editor/Inspector.vala:138
 msgid "Length"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:143
+#: src/modules/Editor/Inspector.vala:144
 msgid "Angle"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:150
+#: src/modules/Editor/Inspector.vala:151
 msgid "Thickness"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:156 src/modules/Editor/Inspector.vala:215
-#: src/modules/Editor/Inspector.vala:295
+#: src/modules/Editor/Inspector.vala:157 src/modules/Editor/Inspector.vala:216
+#: src/modules/Editor/Inspector.vala:296
 msgid "Height"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:167
+#: src/modules/Editor/Inspector.vala:168
 msgid "Vertex"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:170 src/modules/Editor/Inspector.vala:247
-#: src/modules/Editor/Inspector.vala:319
+#: src/modules/Editor/Inspector.vala:171 src/modules/Editor/Inspector.vala:248
+#: src/modules/Editor/Inspector.vala:320
 msgid "X"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:176 src/modules/Editor/Inspector.vala:259
-#: src/modules/Editor/Inspector.vala:331
+#: src/modules/Editor/Inspector.vala:177 src/modules/Editor/Inspector.vala:260
+#: src/modules/Editor/Inspector.vala:332
 msgid "Y"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:187
+#: src/modules/Editor/Inspector.vala:188
 msgid "Opening"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:190
+#: src/modules/Editor/Inspector.vala:191
 msgid "Offset"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:191
+#: src/modules/Editor/Inspector.vala:192
 msgid "From wall start"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:203 src/modules/Editor/Inspector.vala:271
-#: src/modules/Editor/Inspector.vala:343
+#: src/modules/Editor/Inspector.vala:204 src/modules/Editor/Inspector.vala:272
+#: src/modules/Editor/Inspector.vala:344
 msgid "Width"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:227
+#: src/modules/Editor/Inspector.vala:228
 msgid "Sill"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:244 data/ui/shortcuts-dialog.ui:62
+#: src/modules/Editor/Inspector.vala:245 data/ui/shortcuts-dialog.ui:62
 msgid "Column"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:283 src/modules/Editor/Inspector.vala:355
+#: src/modules/Editor/Inspector.vala:284 src/modules/Editor/Inspector.vala:356
 msgid "Depth"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:312 src/modules/Editor/Inspector.vala:529
+#: src/modules/Editor/Inspector.vala:313 src/modules/Editor/Inspector.vala:541
 #: data/ui/shortcuts-dialog.ui:69
 msgid "Furniture"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:315 src/modules/Editor/Inspector.vala:410
+#: src/modules/Editor/Inspector.vala:316 src/modules/Editor/Inspector.vala:411
 msgid "Type"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:367
+#: src/modules/Editor/Inspector.vala:368
 msgid "Rotation"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:380
+#: src/modules/Editor/Inspector.vala:381
 msgid "Price"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:391
+#: src/modules/Editor/Inspector.vala:392
 msgid "Fit to nearest wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:407
+#: src/modules/Editor/Inspector.vala:408
 msgid "New furniture"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:439
+#: src/modules/Editor/Inspector.vala:440
 msgid "Snap to walls"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:440
+#: src/modules/Editor/Inspector.vala:441
 msgid "Place free-standing items against the nearest wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:455
-msgid "Project"
-msgstr ""
-
-#: src/modules/Editor/Inspector.vala:458
-msgid "Default thickness"
+#: src/modules/Editor/Inspector.vala:459
+msgid "Project title"
 msgstr ""
 
 #: src/modules/Editor/Inspector.vala:470
-msgid "Default height"
+msgid "Default thickness"
 msgstr ""
 
 #: src/modules/Editor/Inspector.vala:482
+msgid "Default height"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:494
 msgid "Orientation"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:483
+#: src/modules/Editor/Inspector.vala:495
 msgid "Bearing of the top of the plan"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:495
+#: src/modules/Editor/Inspector.vala:507
 msgid "Floor finish price"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:508
+#: src/modules/Editor/Inspector.vala:520
 msgid "Wall finish price"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:526
+#: src/modules/Editor/Inspector.vala:538
 msgid "Cost estimate"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:535
+#: src/modules/Editor/Inspector.vala:547
 msgid "Floor finishes"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:541
+#: src/modules/Editor/Inspector.vala:553
 msgid "Wall finishes"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:547
+#: src/modules/Editor/Inspector.vala:559
 msgid "Estimated total"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:559 data/ui/shortcuts-dialog.ui:117
+#: src/modules/Editor/Inspector.vala:571 data/ui/shortcuts-dialog.ui:152
 msgid "Delete selection"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:662 data/ui/shortcuts-dialog.ui:48
+#: src/modules/Editor/Inspector.vala:674 data/ui/shortcuts-dialog.ui:48
 msgid "Door"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:662 data/ui/shortcuts-dialog.ui:55
+#: src/modules/Editor/Inspector.vala:674 data/ui/shortcuts-dialog.ui:55
 msgid "Window"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:725
+#: src/modules/Editor/Inspector.vala:739
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/Inspector.vala:728 src/modules/Editor/Inspector.vala:732
+#: src/modules/Editor/Inspector.vala:742 src/modules/Editor/Inspector.vala:746
 #, c-format
 msgid "%s × %s"
 msgstr ""
@@ -500,35 +588,498 @@ msgstr ""
 msgid "Fit plan to window (F)"
 msgstr ""
 
+#: src/modules/Project/ZipArchive.vala:71
+msgid "The file does not exist."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:77
+msgid "Could not read the file."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:81
+#, c-format
+msgid "Could not read the file: %s"
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:91
+msgid "The file is not a valid Planly archive."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:95
+msgid "The project file is too large."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:101
+msgid "The file is not a valid ZIP archive."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:115
+msgid "Multi-volume ZIP archives are not supported."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:119
+msgid "The ZIP directory is inconsistent."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:124
+#: src/modules/Project/ZipArchive.vala:175
+msgid "ZIP64 archives are not supported."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:129
+msgid "The ZIP directory is outside the file."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:140
+#: src/modules/Project/ZipArchive.vala:162
+msgid "The ZIP directory is truncated."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:144
+msgid "The ZIP directory entry is invalid."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:166
+msgid "Encrypted ZIP entries are not supported."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:170
+#, c-format
+msgid "Unsupported ZIP compression method %u."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:179
+msgid "The ZIP entry is outside the file."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:183
+#: src/modules/Project/ZipArchive.vala:277
+msgid "The ZIP entry sizes are inconsistent."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:188
+msgid "The project expands to an unreasonable size."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:195
+msgid "The archive contains an invalid entry name."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:202
+#, c-format
+msgid "The archive contains duplicate entry \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:254
+#, c-format
+msgid "The archive does not contain \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:261
+msgid "The ZIP entry header is invalid."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:269
+#: src/modules/Project/ZipArchive.vala:426
+msgid "The ZIP entry data is truncated."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:290
+#, c-format
+msgid "The ZIP entry \"%s\" is corrupted."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:325
+msgid "The archive contains an empty entry name."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:330
+#: src/modules/Project/ZipArchive.vala:335
+msgid "The archive contains an unsafe entry name."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:411
+msgid "The ZIP entry could not be decompressed."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:417
+msgid "The ZIP entry is larger than declared."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:431
+msgid "The ZIP entry size does not match its directory entry."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:470
+#, c-format
+msgid "The archive already contains \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:474
+msgid "The file is too large for a ZIP entry."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:478
+msgid "The archive has too many entries."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:514
+#: src/modules/Project/ZipArchive.vala:540
+#: src/modules/Project/ZipArchive.vala:569
+msgid "The archive is too large."
+msgstr ""
+
+#: src/modules/Project/ZipArchive.vala:520
+msgid "The entry name is too long."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:234
+#, c-format
+msgid "The project manifest is not valid JSON: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:242
+#: src/modules/Project/ProjectSerializer.vala:247
+msgid "The project manifest is not a JSON object."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:256
+msgid "The file is not a Planly project."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:265
+#, c-format
+msgid "This project was created by a newer version of Planly (format %lld)."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:270
+#, c-format
+msgid "This project uses an unsupported format version (%lld)."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:290
+msgid "The drawing scale is outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:305
+msgid "The default wall thickness is outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:315
+msgid "The default wall height is outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:324
+msgid "The floor finish price cannot be negative."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:333
+msgid "The wall finish price cannot be negative."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:432
+#, c-format
+msgid "Node %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:436
+#, c-format
+msgid "Duplicate node id %u."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:471
+#, c-format
+msgid "Wall %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:475
+#, c-format
+msgid "Duplicate wall id %u."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:480
+#, c-format
+msgid "Wall %u references a node that does not exist."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:484
+#, c-format
+msgid "Wall %u starts and ends at the same node."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:488
+#, c-format
+msgid "Wall %u is thinner than the minimum."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:492
+#, c-format
+msgid "Wall %u is lower than the minimum."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:500
+#, c-format
+msgid "Wall %u is too short."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:547
+#, c-format
+msgid "Opening %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:551
+#, c-format
+msgid "Duplicate opening id %u."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:560
+#, c-format
+msgid "Opening %u has unknown kind \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:565
+#, c-format
+msgid "Opening %u references a wall that does not exist."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:570
+#, c-format
+msgid "Opening %u is too narrow."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:574
+#, c-format
+msgid "Opening %u is too low."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:578
+#, c-format
+msgid "Opening %u has a negative sill."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:583
+#, c-format
+msgid "Door %u must start at the floor."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:590
+#, c-format
+msgid "Opening %u does not fit along its wall."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:594
+#, c-format
+msgid "Opening %u is taller than its wall."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:603
+#, c-format
+msgid "Opening %u overlaps another opening on the same wall."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:649
+#, c-format
+msgid "Column %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:653
+#, c-format
+msgid "Duplicate column id %u."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:660
+#, c-format
+msgid "Column %u has dimensions outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:705
+#, c-format
+msgid "Furniture %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:709
+#, c-format
+msgid "Duplicate furniture id %u."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:722
+#, c-format
+msgid "Furniture %u has unknown kind \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:730
+#, c-format
+msgid "Furniture %u has dimensions outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:735
+#, c-format
+msgid "Furniture %u has a negative price."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:838
+#, c-format
+msgid "Asset %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:842
+#, c-format
+msgid "Asset %u has an invalid SHA-256 hash."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:846
+#, c-format
+msgid "Asset %u has an empty name."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:850
+#, c-format
+msgid "Asset %u has a negative size."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:854
+#, c-format
+msgid "Duplicate asset %s in the manifest."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:870
+#: src/modules/Project/ProjectSerializer.vala:889
+#: src/modules/Project/ProjectSerializer.vala:925
+#: src/modules/Project/ProjectSerializer.vala:955
+#: src/modules/Project/ProjectSerializer.vala:977
+#, c-format
+msgid "Missing field \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:876
+#, c-format
+msgid "Field \"%s\" must be a string."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:895
+#, c-format
+msgid "Field \"%s\" must be an integer."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:912
+#, c-format
+msgid "Field \"%s\" must be a positive id."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:930
+#: src/modules/Project/ProjectSerializer.vala:939
+#, c-format
+msgid "Field \"%s\" must be a number."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:943
+#, c-format
+msgid "Field \"%s\" must be a finite number."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:960
+#: src/modules/Project/ProjectSerializer.vala:965
+#, c-format
+msgid "Field \"%s\" must be an object."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:982
+#: src/modules/Project/ProjectSerializer.vala:987
+#, c-format
+msgid "Field \"%s\" must be an array."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1000
+#: src/modules/Project/ProjectSerializer.vala:1005
+#, c-format
+msgid "Each %s must be an object."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:50
+msgid "No file name was given."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:54
+msgid "There is no plan to save."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:67
+msgid "An asset has an invalid SHA-256 hash."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:72
+#, c-format
+msgid "Asset \"%s\" does not match its checksum."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:77
+#, c-format
+msgid "Asset \"%s\" is too large for a project file."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:119
+msgid "The project file does not contain a manifest."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:127
+msgid "The project manifest is not valid UTF-8."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:182
+#, c-format
+msgid "The project is missing its embedded asset \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:192
+#, c-format
+msgid "Embedded asset \"%s\" does not match its checksum."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:199
+#, c-format
+msgid "Asset \"%s\" does not match the size recorded in the manifest."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:206
+#, c-format
+msgid "Could not install asset \"%s\" into the library: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:244
+#, c-format
+msgid "Could not create the folder \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:252
+msgid "Could not create a temporary file."
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:262
+#, c-format
+msgid "Could not write the project file: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectStore.vala:268
+msgid "Could not write the project file."
+msgstr ""
+
 #: data/ui/window.ui:48
 msgid "Project: Untitled"
-msgstr ""
-
-#: data/ui/window.ui:56
-msgid "New plan"
-msgstr ""
-
-#: data/ui/window.ui:69
-msgid "Open plan"
-msgstr ""
-
-#: data/ui/window.ui:82
-msgid "Save plan"
 msgstr ""
 
 #: data/ui/window.ui:115
 msgid "Main menu"
 msgstr ""
 
-#: data/ui/window.ui:198 data/ui/shortcuts-dialog.ui:87
+#: data/ui/window.ui:198 data/ui/shortcuts-dialog.ui:122
 msgid "Zoom out"
 msgstr ""
 
-#: data/ui/window.ui:211 data/ui/shortcuts-dialog.ui:93
+#: data/ui/window.ui:211 data/ui/shortcuts-dialog.ui:128
 msgid "Reset zoom"
 msgstr ""
 
-#: data/ui/window.ui:224 data/ui/shortcuts-dialog.ui:81
+#: data/ui/window.ui:224 data/ui/shortcuts-dialog.ui:116
 msgid "Zoom in"
 msgstr ""
 
@@ -564,27 +1115,31 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:78
+#: data/ui/shortcuts-dialog.ui:99
+msgid "Save plan as"
+msgstr ""
+
+#: data/ui/shortcuts-dialog.ui:113
 msgid "Plan"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:99
+#: data/ui/shortcuts-dialog.ui:134
 msgid "Fit plan to window"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:105
+#: data/ui/shortcuts-dialog.ui:140
 msgid "Undo"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:111
+#: data/ui/shortcuts-dialog.ui:146
 msgid "Redo"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:123
+#: data/ui/shortcuts-dialog.ui:158
 msgid "Finish wall chain"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:129
+#: data/ui/shortcuts-dialog.ui:164
 msgid "Cancel wall / clear selection"
 msgstr ""
 

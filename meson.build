@@ -63,12 +63,18 @@ planly_sources = files(
   'src/modules/Domain/PlanState.vala',
   'src/modules/Domain/PlanValidator.vala',
   'src/modules/Domain/CostEstimator.vala',
+  'src/modules/Project/ZipArchive.vala',
+  'src/modules/Project/ProjectAsset.vala',
+  'src/modules/Project/ProjectSerializer.vala',
+  'src/modules/Project/ProjectStore.vala',
 )
 
 planly_dependencies = [
   dependency('gtk4', version: '>= 4.21.1'),
   dependency('libadwaita-1', version: '>= 1.9'),
   dependency('epoxy'),
+  dependency('zlib'),
+  dependency('json-glib-1.0'),
   meson.get_compiler('c').find_library('m'),
 ]
 
@@ -85,6 +91,7 @@ executable(
   dependencies: planly_dependencies,
   vala_args: [
     '--target-glib=2.76',
+    '--pkg=posix',
     '--vapidir=' + meson.current_source_dir() / 'src/lib',
   ],
   install: true,
@@ -120,6 +127,10 @@ planly_test_sources = files(
   'src/modules/Domain/PlanState.vala',
   'src/modules/Domain/PlanValidator.vala',
   'src/modules/Domain/CostEstimator.vala',
+  'src/modules/Project/ZipArchive.vala',
+  'src/modules/Project/ProjectAsset.vala',
+  'src/modules/Project/ProjectSerializer.vala',
+  'src/modules/Project/ProjectStore.vala',
   'tests/Main.vala',
   'tests/UnitsTest.vala',
   'tests/PlanCameraTest.vala',
@@ -144,14 +155,17 @@ planly_test_sources = files(
   'tests/CostEstimatorTest.vala',
   'tests/EditorFurnitureTest.vala',
   'tests/PlanExporterTest.vala',
+  'tests/ZipArchiveTest.vala',
+  'tests/ProjectStoreTest.vala',
 )
 
 planly_test_executable = executable(
   'planly-tests',
-  planly_test_sources,
+  planly_test_sources + files('src/Config.vapi'),
   dependencies: planly_dependencies,
   vala_args: [
     '--target-glib=2.76',
+    '--pkg=posix',
     '--vapidir=' + meson.current_source_dir() / 'src/lib',
   ],
   install: false,

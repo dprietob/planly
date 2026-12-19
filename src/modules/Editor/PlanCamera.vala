@@ -70,6 +70,14 @@ namespace Planly.Editor {
             zoom_value = zoom.clamp (MINIMUM_ZOOM, MAXIMUM_ZOOM);
         }
 
+        // Returns to the default 100 % view centered on the plan origin.
+        public void reset ()
+        {
+            zoom_value = 1.0;
+            pan_x_value = 0.0;
+            pan_y_value = 0.0;
+        }
+
         // Zooms by factor keeping the plan point under the screen position
         // (focus_x, focus_y) fixed, which is what wheel zoom should do.
         public void zoom_at (double focus_x, double focus_y, double factor)

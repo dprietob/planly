@@ -1,0 +1,1019 @@
+using Planly.Domain;
+
+namespace Planly.Project {
+
+    // Reference to an embedded asset as described by the project manifest.
+    // The payload itself lives in the ZIP container under assets/<hash>.
+    public class ProjectAssetRef : Object
+    {
+        public string hash;
+        public string name;
+        public uint64 size;
+
+        public ProjectAssetRef (string hash, string name, uint64 size)
+        {
+            this.hash = hash;
+            this.name = name;
+            this.size = size;
+        }
+    }
+
+    // Reads and writes manifest.json, the versioned JSON description of a
+    // .planly project. The format is deliberately explicit and strict:
+    // unknown future versions are rejected with a clear message, while
+    // malformed fields, dangling references and overlapping openings are
+    // reported as validation errors.
+    public class ProjectSerializer : Object
+    {
+
+        public const string FORMAT_NAME = "planly";
+        public const int FORMAT_VERSION = 1;
+
+        // Builds the manifest JSON for a plan and its custom assets.
+        public static string serialize (FloorPlan plan, ProjectAsset[] assets)
+        {
+            var builder = new Json.Builder ();
+            builder.begin_object ();
+
+            builder.set_member_name ("format");
+            builder.add_string_value (FORMAT_NAME);
+            builder.set_member_name ("format_version");
+            builder.add_int_value (FORMAT_VERSION);
+            builder.set_member_name ("app_version");
+            builder.add_string_value (Config.VERSION);
+
+            builder.set_member_name ("plan");
+            builder.begin_object ();
+            builder.set_member_name ("title");
+            builder.add_string_value (plan.title);
+            builder.set_member_name ("pixels_per_meter");
+            builder.add_double_value (plan.pixels_per_meter);
+            builder.set_member_name ("orientation_degrees");
+            builder.add_double_value (plan.orientation_degrees);
+            builder.set_member_name ("default_thickness");
+            builder.add_double_value (plan.default_thickness);
+            builder.set_member_name ("default_height");
+            builder.add_double_value (plan.default_height);
+            builder.set_member_name ("floor_price_per_square_meter");
+            builder.add_double_value (plan.floor_price_per_square_meter);
+            builder.set_member_name ("wall_price_per_square_meter");
+            builder.add_double_value (plan.wall_price_per_square_meter);
+            builder.end_object ();
+
+            var state = plan.capture_state ();
+            builder.set_member_name ("state");
+            builder.begin_object ();
+
+            builder.set_member_name ("nodes");
+            builder.begin_array ();
+            foreach (var node in state.nodes) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_int_value (node.id);
+                builder.set_member_name ("x");
+                builder.add_double_value (node.x);
+                builder.set_member_name ("y");
+                builder.add_double_value (node.y);
+                builder.end_object ();
+            }
+            builder.end_array ();
+
+            builder.set_member_name ("walls");
+            builder.begin_array ();
+            foreach (var wall in state.walls) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_int_value (wall.id);
+                builder.set_member_name ("start");
+                builder.add_int_value (wall.start_id);
+                builder.set_member_name ("end");
+                builder.add_int_value (wall.end_id);
+                builder.set_member_name ("thickness");
+                builder.add_double_value (wall.thickness);
+                builder.set_member_name ("height");
+                builder.add_double_value (wall.height);
+                builder.end_object ();
+            }
+            builder.end_array ();
+
+            builder.set_member_name ("openings");
+            builder.begin_array ();
+            foreach (var opening in state.openings) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_int_value (opening.id);
+                builder.set_member_name ("wall");
+                builder.add_int_value (opening.wall_id);
+                builder.set_member_name ("kind");
+                builder.add_string_value (
+                    opening.kind == OpeningKind.WINDOW ? "window" : "door");
+                builder.set_member_name ("offset");
+                builder.add_double_value (opening.offset);
+                builder.set_member_name ("width");
+                builder.add_double_value (opening.width);
+                builder.set_member_name ("height");
+                builder.add_double_value (opening.height);
+                builder.set_member_name ("sill");
+                builder.add_double_value (opening.sill);
+                builder.end_object ();
+            }
+            builder.end_array ();
+
+            builder.set_member_name ("columns");
+            builder.begin_array ();
+            foreach (var column in state.columns) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_int_value (column.id);
+                builder.set_member_name ("x");
+                builder.add_double_value (column.x);
+                builder.set_member_name ("y");
+                builder.add_double_value (column.y);
+                builder.set_member_name ("width");
+                builder.add_double_value (column.width);
+                builder.set_member_name ("depth");
+                builder.add_double_value (column.depth);
+                builder.set_member_name ("height");
+                builder.add_double_value (column.height);
+                builder.end_object ();
+            }
+            builder.end_array ();
+
+            builder.set_member_name ("furniture");
+            builder.begin_array ();
+            foreach (var item in state.furniture) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_int_value (item.id);
+                builder.set_member_name ("kind");
+                builder.add_string_value (furniture_kind_to_string (
+                    (FurnitureKind) item.kind));
+                builder.set_member_name ("x");
+                builder.add_double_value (item.x);
+                builder.set_member_name ("y");
+                builder.add_double_value (item.y);
+                builder.set_member_name ("width");
+                builder.add_double_value (item.width);
+                builder.set_member_name ("depth");
+                builder.add_double_value (item.depth);
+                builder.set_member_name ("rotation");
+                builder.add_double_value (item.rotation_degrees);
+                builder.set_member_name ("price");
+                builder.add_double_value (item.price);
+                builder.end_object ();
+            }
+            builder.end_array ();
+
+            builder.set_member_name ("next_ids");
+            builder.begin_object ();
+            builder.set_member_name ("node");
+            builder.add_int_value (state.next_node_id);
+            builder.set_member_name ("wall");
+            builder.add_int_value (state.next_wall_id);
+            builder.set_member_name ("opening");
+            builder.add_int_value (state.next_opening_id);
+            builder.set_member_name ("column");
+            builder.add_int_value (state.next_column_id);
+            builder.set_member_name ("furniture");
+            builder.add_int_value (state.next_furniture_id);
+            builder.end_object ();
+
+            builder.end_object ();
+
+            // Assets are sorted by hash and deduplicated so saving the same
+            // model twice never bloats the project or makes manifests
+            // depend on reference order.
+            var unique_assets = new GLib.GenericArray<ProjectAsset> ();
+            var seen = new GLib.HashTable<string, bool> (str_hash, str_equal);
+            foreach (var asset in assets) {
+                if (asset == null || seen.contains (asset.hash)) {
+                    continue;
+                }
+                seen.insert (asset.hash, true);
+                unique_assets.add (asset);
+            }
+            unique_assets.sort ((a, b) => strcmp (a.hash, b.hash));
+
+            builder.set_member_name ("assets");
+            builder.begin_array ();
+            foreach (var asset in unique_assets) {
+                builder.begin_object ();
+                builder.set_member_name ("hash");
+                builder.add_string_value (asset.hash);
+                builder.set_member_name ("name");
+                builder.add_string_value (asset.file_name);
+                builder.set_member_name ("size");
+                builder.add_int_value ((int64) asset.size);
+                builder.end_object ();
+            }
+            builder.end_array ();
+
+            builder.end_object ();
+
+            var generator = new Json.Generator ();
+            generator.set_root (builder.get_root ());
+            generator.set_pretty (true);
+            size_t length;
+            string text = generator.to_data (out length);
+            return text;
+        }
+
+        // Parses and validates a manifest. On failure the outputs are left
+        // empty and error explains what was wrong.
+        public static bool deserialize (string json, out FloorPlan? plan,
+            out ProjectAssetRef[] asset_refs, out string error)
+        {
+            plan = null;
+            asset_refs = {};
+            error = "";
+
+            var parser = new Json.Parser ();
+            try {
+                parser.load_from_data (json);
+            } catch (GLib.Error parse_error) {
+                error = _("The project manifest is not valid JSON: %s").printf (
+                    parse_error.message);
+                return false;
+            }
+
+            var root_node = parser.get_root ();
+            if (root_node == null
+                || root_node.get_node_type () != Json.NodeType.OBJECT) {
+                error = _("The project manifest is not a JSON object.");
+                return false;
+            }
+            var root = root_node.get_object ();
+            if (root == null) {
+                error = _("The project manifest is not a JSON object.");
+                return false;
+            }
+
+            string format;
+            if (!read_string (root, "format", out format, out error)) {
+                return false;
+            }
+            if (format != FORMAT_NAME) {
+                error = _("The file is not a Planly project.");
+                return false;
+            }
+
+            int64 version;
+            if (!read_int (root, "format_version", out version, out error)) {
+                return false;
+            }
+            if (version > FORMAT_VERSION) {
+                error = _("This project was created by a newer version of Planly (format %lld).").printf (
+                    version);
+                return false;
+            }
+            if (version < 1) {
+                error = _("This project uses an unsupported format version (%lld).").printf (
+                    version);
+                return false;
+            }
+
+            Json.Object plan_object;
+            if (!read_object (root, "plan", out plan_object, out error)) {
+                return false;
+            }
+            string title;
+            if (!read_string (plan_object, "title", out title, out error)) {
+                return false;
+            }
+            double pixels_per_meter;
+            if (!read_number (plan_object, "pixels_per_meter",
+                out pixels_per_meter, out error)) {
+                return false;
+            }
+            if (pixels_per_meter < FloorPlan.MINIMUM_PIXELS_PER_METER
+                || pixels_per_meter > FloorPlan.MAXIMUM_PIXELS_PER_METER) {
+                error = _("The drawing scale is outside the supported range.");
+                return false;
+            }
+            double orientation;
+            if (!read_number (plan_object, "orientation_degrees",
+                out orientation, out error)) {
+                return false;
+            }
+            double default_thickness;
+            if (!read_number (plan_object, "default_thickness",
+                out default_thickness, out error)) {
+                return false;
+            }
+            if (default_thickness < WallGraph.MINIMUM_THICKNESS
+                || default_thickness > 2.0) {
+                error = _("The default wall thickness is outside the supported range.");
+                return false;
+            }
+            double default_height;
+            if (!read_number (plan_object, "default_height",
+                out default_height, out error)) {
+                return false;
+            }
+            if (default_height < WallGraph.MINIMUM_HEIGHT
+                || default_height > 20.0) {
+                error = _("The default wall height is outside the supported range.");
+                return false;
+            }
+            double floor_price;
+            if (!read_number (plan_object, "floor_price_per_square_meter",
+                out floor_price, out error)) {
+                return false;
+            }
+            if (floor_price < 0.0) {
+                error = _("The floor finish price cannot be negative.");
+                return false;
+            }
+            double wall_price;
+            if (!read_number (plan_object, "wall_price_per_square_meter",
+                out wall_price, out error)) {
+                return false;
+            }
+            if (wall_price < 0.0) {
+                error = _("The wall finish price cannot be negative.");
+                return false;
+            }
+
+            Json.Object state_object;
+            if (!read_object (root, "state", out state_object, out error)) {
+                return false;
+            }
+
+            PlanState state;
+            if (!read_state (state_object, out state, out error)) {
+                return false;
+            }
+
+            if (!read_assets (root, out asset_refs, out error)) {
+                return false;
+            }
+
+            var result = new FloorPlan ();
+            result.title = title;
+            result.pixels_per_meter = pixels_per_meter;
+            result.orientation_degrees = orientation;
+            result.default_thickness = default_thickness;
+            result.default_height = default_height;
+            result.floor_price_per_square_meter = floor_price;
+            result.wall_price_per_square_meter = wall_price;
+            result.restore_state (state);
+
+            plan = result;
+            return true;
+        }
+
+        // Converts UTF-8 bytes from an archive entry to a NUL-terminated
+        // Vala string.
+        public static string bytes_to_string (uint8[] data)
+        {
+            var buffer = new uint8[data.length + 1];
+            for (int index = 0; index < data.length; index++) {
+                buffer[index] = data[index];
+            }
+            buffer[data.length] = 0;
+            return (string) buffer;
+        }
+
+        public static bool is_valid_utf8 (uint8[] data)
+        {
+            if (data.length == 0) {
+                return true;
+            }
+            var buffer = new uint8[data.length + 1];
+            for (int index = 0; index < data.length; index++) {
+                buffer[index] = data[index];
+            }
+            buffer[data.length] = 0;
+            string text = (string) buffer;
+            return text.validate ((ssize_t) data.length);
+        }
+
+        private static string furniture_kind_to_string (FurnitureKind kind)
+        {
+            switch (kind) {
+            case FurnitureKind.POLYGON:
+                return "polygon";
+            case FurnitureKind.PAINTING:
+                return "painting";
+            case FurnitureKind.SHELF:
+                return "shelf";
+            default:
+                return "rectangle";
+            }
+        }
+
+        private static bool read_state (Json.Object state_object,
+            out PlanState state, out string error)
+        {
+            state = null;
+            error = "";
+
+            Json.Array nodes_array;
+            if (!read_array (state_object, "nodes", out nodes_array, out error)) {
+                return false;
+            }
+            NodeState[] nodes = new NodeState[nodes_array.get_length ()];
+            var node_index = new GLib.HashTable<uint, uint> (
+                direct_hash, direct_equal);
+            var seen_node_ids = new GLib.HashTable<uint, bool> (
+                direct_hash, direct_equal);
+            for (uint index = 0; index < nodes_array.get_length (); index++) {
+                Json.Object item;
+                if (!array_object (nodes_array, index, "node",
+                    out item, out error)) {
+                    return false;
+                }
+                uint id = 0;
+                double x = 0.0;
+                double y = 0.0;
+                if (!read_id (item, "id", out id, out error)
+                    || !read_number (item, "x", out x, out error)
+                    || !read_number (item, "y", out y, out error)) {
+                    error = _("Node %u: %s").printf (index, error);
+                    return false;
+                }
+                if (seen_node_ids.contains (id)) {
+                    error = _("Duplicate node id %u.").printf (id);
+                    return false;
+                }
+                seen_node_ids.insert (id, true);
+                node_index.insert (id, index);
+                nodes[index] = NodeState () { id = id, x = x, y = y };
+            }
+
+            Json.Array walls_array;
+            if (!read_array (state_object, "walls", out walls_array, out error)) {
+                return false;
+            }
+            WallState[] walls = new WallState[walls_array.get_length ()];
+            var wall_index = new GLib.HashTable<uint, uint> (
+                direct_hash, direct_equal);
+            var seen_wall_ids = new GLib.HashTable<uint, bool> (
+                direct_hash, direct_equal);
+            double[] wall_lengths = new double[walls_array.get_length ()];
+            double[] wall_heights = new double[walls_array.get_length ()];
+            for (uint index = 0; index < walls_array.get_length (); index++) {
+                Json.Object item;
+                if (!array_object (walls_array, index, "wall",
+                    out item, out error)) {
+                    return false;
+                }
+                uint id = 0;
+                uint start_id = 0;
+                uint end_id = 0;
+                double thickness = 0.0;
+                double height = 0.0;
+                if (!read_id (item, "id", out id, out error)
+                    || !read_id (item, "start", out start_id, out error)
+                    || !read_id (item, "end", out end_id, out error)
+                    || !read_number (item, "thickness", out thickness, out error)
+                    || !read_number (item, "height", out height, out error)) {
+                    error = _("Wall %u: %s").printf (index, error);
+                    return false;
+                }
+                if (seen_wall_ids.contains (id)) {
+                    error = _("Duplicate wall id %u.").printf (id);
+                    return false;
+                }
+                if (!node_index.contains (start_id)
+                    || !node_index.contains (end_id)) {
+                    error = _("Wall %u references a node that does not exist.").printf (id);
+                    return false;
+                }
+                if (start_id == end_id) {
+                    error = _("Wall %u starts and ends at the same node.").printf (id);
+                    return false;
+                }
+                if (thickness < WallGraph.MINIMUM_THICKNESS) {
+                    error = _("Wall %u is thinner than the minimum.").printf (id);
+                    return false;
+                }
+                if (height < WallGraph.MINIMUM_HEIGHT) {
+                    error = _("Wall %u is lower than the minimum.").printf (id);
+                    return false;
+                }
+                uint start_pos = node_index.lookup (start_id);
+                uint end_pos = node_index.lookup (end_id);
+                double length = point_distance (nodes[start_pos].x,
+                    nodes[start_pos].y, nodes[end_pos].x, nodes[end_pos].y);
+                if (length < WallGraph.MINIMUM_SEGMENT_LENGTH) {
+                    error = _("Wall %u is too short.").printf (id);
+                    return false;
+                }
+                seen_wall_ids.insert (id, true);
+                wall_index.insert (id, index);
+                wall_lengths[index] = length;
+                wall_heights[index] = height;
+                walls[index] = WallState () {
+                    id = id,
+                    start_id = start_id,
+                    end_id = end_id,
+                    thickness = thickness,
+                    height = height
+                };
+            }
+
+            Json.Array openings_array;
+            if (!read_array (state_object, "openings", out openings_array,
+                out error)) {
+                return false;
+            }
+            OpeningState[] openings = new OpeningState[openings_array.get_length ()];
+            var seen_opening_ids = new GLib.HashTable<uint, bool> (
+                direct_hash, direct_equal);
+            uint[] opening_wall_ids = {};
+            double[] opening_starts = {};
+            double[] opening_ends = {};
+            for (uint index = 0; index < openings_array.get_length (); index++) {
+                Json.Object item;
+                if (!array_object (openings_array, index, "opening",
+                    out item, out error)) {
+                    return false;
+                }
+                uint id = 0;
+                uint wall_id = 0;
+                string kind_text = "";
+                double offset = 0.0;
+                double width = 0.0;
+                double height = 0.0;
+                double sill = 0.0;
+                if (!read_id (item, "id", out id, out error)
+                    || !read_id (item, "wall", out wall_id, out error)
+                    || !read_string (item, "kind", out kind_text, out error)
+                    || !read_number (item, "offset", out offset, out error)
+                    || !read_number (item, "width", out width, out error)
+                    || !read_number (item, "height", out height, out error)
+                    || !read_number (item, "sill", out sill, out error)) {
+                    error = _("Opening %u: %s").printf (index, error);
+                    return false;
+                }
+                if (seen_opening_ids.contains (id)) {
+                    error = _("Duplicate opening id %u.").printf (id);
+                    return false;
+                }
+                int kind;
+                if (kind_text == "door") {
+                    kind = (int) OpeningKind.DOOR;
+                } else if (kind_text == "window") {
+                    kind = (int) OpeningKind.WINDOW;
+                } else {
+                    error = _("Opening %u has unknown kind \"%s\".").printf (
+                        id, kind_text);
+                    return false;
+                }
+                if (!wall_index.contains (wall_id)) {
+                    error = _("Opening %u references a wall that does not exist.").printf (
+                        id);
+                    return false;
+                }
+                if (width < Opening.MINIMUM_WIDTH) {
+                    error = _("Opening %u is too narrow.").printf (id);
+                    return false;
+                }
+                if (height < Opening.MINIMUM_HEIGHT) {
+                    error = _("Opening %u is too low.").printf (id);
+                    return false;
+                }
+                if (sill < Opening.MINIMUM_SILL) {
+                    error = _("Opening %u has a negative sill.").printf (id);
+                    return false;
+                }
+                if (kind == (int) OpeningKind.DOOR
+                    && Math.fabs (sill) > 1e-9) {
+                    error = _("Door %u must start at the floor.").printf (id);
+                    return false;
+                }
+                uint wall_pos = wall_index.lookup (wall_id);
+                double start = offset - width / 2.0;
+                double end = offset + width / 2.0;
+                if (start < -1e-7 || end > wall_lengths[wall_pos] + 1e-7) {
+                    error = _("Opening %u does not fit along its wall.").printf (id);
+                    return false;
+                }
+                if (sill + height > wall_heights[wall_pos] + 1e-7) {
+                    error = _("Opening %u is taller than its wall.").printf (id);
+                    return false;
+                }
+                for (int previous = 0; previous < opening_wall_ids.length; previous++) {
+                    if (opening_wall_ids[previous] != wall_id) {
+                        continue;
+                    }
+                    if (start < opening_ends[previous] - 1e-7
+                        && end > opening_starts[previous] + 1e-7) {
+                        error = _("Opening %u overlaps another opening on the same wall.").printf (
+                            id);
+                        return false;
+                    }
+                }
+                seen_opening_ids.insert (id, true);
+                opening_wall_ids += wall_id;
+                opening_starts += start;
+                opening_ends += end;
+                openings[index] = OpeningState () {
+                    id = id,
+                    wall_id = wall_id,
+                    kind = kind,
+                    offset = offset,
+                    width = width,
+                    height = height,
+                    sill = sill
+                };
+            }
+
+            Json.Array columns_array;
+            if (!read_array (state_object, "columns", out columns_array,
+                out error)) {
+                return false;
+            }
+            ColumnState[] columns = new ColumnState[columns_array.get_length ()];
+            var seen_column_ids = new GLib.HashTable<uint, bool> (
+                direct_hash, direct_equal);
+            for (uint index = 0; index < columns_array.get_length (); index++) {
+                Json.Object item;
+                if (!array_object (columns_array, index, "column",
+                    out item, out error)) {
+                    return false;
+                }
+                uint id = 0;
+                double x = 0.0;
+                double y = 0.0;
+                double width = 0.0;
+                double depth = 0.0;
+                double height = 0.0;
+                if (!read_id (item, "id", out id, out error)
+                    || !read_number (item, "x", out x, out error)
+                    || !read_number (item, "y", out y, out error)
+                    || !read_number (item, "width", out width, out error)
+                    || !read_number (item, "depth", out depth, out error)
+                    || !read_number (item, "height", out height, out error)) {
+                    error = _("Column %u: %s").printf (index, error);
+                    return false;
+                }
+                if (seen_column_ids.contains (id)) {
+                    error = _("Duplicate column id %u.").printf (id);
+                    return false;
+                }
+                if (width < Column.MINIMUM_SIZE || width > Column.MAXIMUM_SIZE
+                    || depth < Column.MINIMUM_SIZE || depth > Column.MAXIMUM_SIZE
+                    || height < Column.MINIMUM_HEIGHT
+                    || height > Column.MAXIMUM_HEIGHT) {
+                    error = _("Column %u has dimensions outside the supported range.").printf (
+                        id);
+                    return false;
+                }
+                seen_column_ids.insert (id, true);
+                columns[index] = ColumnState () {
+                    id = id,
+                    x = x,
+                    y = y,
+                    width = width,
+                    depth = depth,
+                    height = height
+                };
+            }
+
+            Json.Array furniture_array;
+            if (!read_array (state_object, "furniture", out furniture_array,
+                out error)) {
+                return false;
+            }
+            FurnitureState[] furniture = new FurnitureState[furniture_array.get_length ()];
+            var seen_furniture_ids = new GLib.HashTable<uint, bool> (
+                direct_hash, direct_equal);
+            for (uint index = 0; index < furniture_array.get_length (); index++) {
+                Json.Object item;
+                if (!array_object (furniture_array, index, "furniture",
+                    out item, out error)) {
+                    return false;
+                }
+                uint id = 0;
+                string kind_text = "";
+                double x = 0.0;
+                double y = 0.0;
+                double width = 0.0;
+                double depth = 0.0;
+                double rotation = 0.0;
+                double price = 0.0;
+                if (!read_id (item, "id", out id, out error)
+                    || !read_string (item, "kind", out kind_text, out error)
+                    || !read_number (item, "x", out x, out error)
+                    || !read_number (item, "y", out y, out error)
+                    || !read_number (item, "width", out width, out error)
+                    || !read_number (item, "depth", out depth, out error)
+                    || !read_number (item, "rotation", out rotation, out error)
+                    || !read_number (item, "price", out price, out error)) {
+                    error = _("Furniture %u: %s").printf (index, error);
+                    return false;
+                }
+                if (seen_furniture_ids.contains (id)) {
+                    error = _("Duplicate furniture id %u.").printf (id);
+                    return false;
+                }
+                int kind;
+                if (kind_text == "rectangle") {
+                    kind = (int) FurnitureKind.RECTANGLE;
+                } else if (kind_text == "polygon") {
+                    kind = (int) FurnitureKind.POLYGON;
+                } else if (kind_text == "painting") {
+                    kind = (int) FurnitureKind.PAINTING;
+                } else if (kind_text == "shelf") {
+                    kind = (int) FurnitureKind.SHELF;
+                } else {
+                    error = _("Furniture %u has unknown kind \"%s\".").printf (
+                        id, kind_text);
+                    return false;
+                }
+                if (width < Furniture.MINIMUM_SIZE
+                    || width > Furniture.MAXIMUM_SIZE
+                    || depth < Furniture.MINIMUM_SIZE
+                    || depth > Furniture.MAXIMUM_SIZE) {
+                    error = _("Furniture %u has dimensions outside the supported range.").printf (
+                        id);
+                    return false;
+                }
+                if (price < 0.0) {
+                    error = _("Furniture %u has a negative price.").printf (id);
+                    return false;
+                }
+                seen_furniture_ids.insert (id, true);
+                furniture[index] = FurnitureState () {
+                    id = id,
+                    kind = kind,
+                    x = x,
+                    y = y,
+                    width = width,
+                    depth = depth,
+                    rotation_degrees = rotation,
+                    price = price
+                };
+            }
+
+            uint max_node = 0;
+            uint max_wall = 0;
+            uint max_opening = 0;
+            uint max_column = 0;
+            uint max_furniture = 0;
+            foreach (var node in nodes) {
+                max_node = uint.max (max_node, node.id);
+            }
+            foreach (var wall in walls) {
+                max_wall = uint.max (max_wall, wall.id);
+            }
+            foreach (var opening in openings) {
+                max_opening = uint.max (max_opening, opening.id);
+            }
+            foreach (var column in columns) {
+                max_column = uint.max (max_column, column.id);
+            }
+            foreach (var item in furniture) {
+                max_furniture = uint.max (max_furniture, item.id);
+            }
+
+            uint next_node = max_node + 1;
+            uint next_wall = max_wall + 1;
+            uint next_opening = max_opening + 1;
+            uint next_column = max_column + 1;
+            uint next_furniture = max_furniture + 1;
+
+            if (state_object.has_member ("next_ids")) {
+                Json.Object next_object;
+                if (!read_object (state_object, "next_ids",
+                    out next_object, out error)) {
+                    return false;
+                }
+                if (next_object.has_member ("node")
+                    && (!read_id (next_object, "node", out next_node, out error))) {
+                    return false;
+                }
+                if (next_object.has_member ("wall")
+                    && (!read_id (next_object, "wall", out next_wall, out error))) {
+                    return false;
+                }
+                if (next_object.has_member ("opening")
+                    && (!read_id (next_object, "opening", out next_opening, out error))) {
+                    return false;
+                }
+                if (next_object.has_member ("column")
+                    && (!read_id (next_object, "column", out next_column, out error))) {
+                    return false;
+                }
+                if (next_object.has_member ("furniture")
+                    && (!read_id (next_object, "furniture", out next_furniture, out error))) {
+                    return false;
+                }
+            }
+
+            state = new PlanState (nodes, walls, openings, columns, furniture);
+            state.next_node_id = uint.max (next_node, max_node + 1);
+            state.next_wall_id = uint.max (next_wall, max_wall + 1);
+            state.next_opening_id = uint.max (next_opening, max_opening + 1);
+            state.next_column_id = uint.max (next_column, max_column + 1);
+            state.next_furniture_id = uint.max (next_furniture,
+                max_furniture + 1);
+            return true;
+        }
+
+        private static bool read_assets (Json.Object root,
+            out ProjectAssetRef[] asset_refs, out string error)
+        {
+            asset_refs = {};
+            error = "";
+            Json.Array array;
+            if (!read_array (root, "assets", out array, out error)) {
+                return false;
+            }
+            ProjectAssetRef[] refs = {};
+            var seen = new GLib.HashTable<string, bool> (str_hash, str_equal);
+            for (uint index = 0; index < array.get_length (); index++) {
+                Json.Object item;
+                if (!array_object (array, index, "asset", out item, out error)) {
+                    return false;
+                }
+                string hash = "";
+                string name = "";
+                int64 size = 0;
+                if (!read_string (item, "hash", out hash, out error)
+                    || !read_string (item, "name", out name, out error)
+                    || !read_int (item, "size", out size, out error)) {
+                    error = _("Asset %u: %s").printf (index, error);
+                    return false;
+                }
+                if (!ProjectAsset.is_valid_hash (hash)) {
+                    error = _("Asset %u has an invalid SHA-256 hash.").printf (index);
+                    return false;
+                }
+                if (name.length == 0) {
+                    error = _("Asset %u has an empty name.").printf (index);
+                    return false;
+                }
+                if (size < 0) {
+                    error = _("Asset %u has a negative size.").printf (index);
+                    return false;
+                }
+                if (seen.contains (hash)) {
+                    error = _("Duplicate asset %s in the manifest.").printf (hash);
+                    return false;
+                }
+                seen.insert (hash, true);
+                refs += new ProjectAssetRef (hash, name, (uint64) size);
+            }
+            asset_refs = refs;
+            return true;
+        }
+
+        private static bool read_string (Json.Object obj, string name,
+            out string value, out string error)
+        {
+            value = "";
+            error = "";
+            if (!obj.has_member (name)) {
+                error = _("Missing field \"%s\".").printf (name);
+                return false;
+            }
+            var node = obj.get_member (name);
+            if (node == null || node.get_node_type () != Json.NodeType.VALUE
+                || node.get_value_type () != typeof (string)) {
+                error = _("Field \"%s\" must be a string.").printf (name);
+                return false;
+            }
+            value = node.get_string ();
+            return true;
+        }
+
+        private static bool read_int (Json.Object obj, string name,
+            out int64 value, out string error)
+        {
+            value = 0;
+            error = "";
+            if (!obj.has_member (name)) {
+                error = _("Missing field \"%s\".").printf (name);
+                return false;
+            }
+            var node = obj.get_member (name);
+            if (node == null || node.get_node_type () != Json.NodeType.VALUE
+                || node.get_value_type () != typeof (int64)) {
+                error = _("Field \"%s\" must be an integer.").printf (name);
+                return false;
+            }
+            value = node.get_int ();
+            return true;
+        }
+
+        private static bool read_id (Json.Object obj, string name,
+            out uint value, out string error)
+        {
+            value = 0;
+            error = "";
+            int64 raw;
+            if (!read_int (obj, name, out raw, out error)) {
+                return false;
+            }
+            if (raw <= 0 || raw > (int64) uint32.MAX) {
+                error = _("Field \"%s\" must be a positive id.").printf (name);
+                return false;
+            }
+            value = (uint) raw;
+            return true;
+        }
+
+        private static bool read_number (Json.Object obj, string name,
+            out double value, out string error)
+        {
+            value = 0.0;
+            error = "";
+            if (!obj.has_member (name)) {
+                error = _("Missing field \"%s\".").printf (name);
+                return false;
+            }
+            var node = obj.get_member (name);
+            if (node == null || node.get_node_type () != Json.NodeType.VALUE) {
+                error = _("Field \"%s\" must be a number.").printf (name);
+                return false;
+            }
+            var value_type = node.get_value_type ();
+            if (value_type == typeof (int64)) {
+                value = (double) node.get_int ();
+            } else if (value_type == typeof (double)) {
+                value = node.get_double ();
+            } else {
+                error = _("Field \"%s\" must be a number.").printf (name);
+                return false;
+            }
+            if (!value.is_finite ()) {
+                error = _("Field \"%s\" must be a finite number.").printf (name);
+                return false;
+            }
+            return true;
+        }
+
+        private static bool read_object (Json.Object obj, string name,
+            out Json.Object value, out string error)
+        {
+            value = null;
+            error = "";
+            if (!obj.has_member (name)) {
+                error = _("Missing field \"%s\".").printf (name);
+                return false;
+            }
+            var node = obj.get_member (name);
+            if (node == null || node.get_node_type () != Json.NodeType.OBJECT) {
+                error = _("Field \"%s\" must be an object.").printf (name);
+                return false;
+            }
+            value = node.get_object ();
+            if (value == null) {
+                error = _("Field \"%s\" must be an object.").printf (name);
+                return false;
+            }
+            return true;
+        }
+
+        private static bool read_array (Json.Object obj, string name,
+            out Json.Array value, out string error)
+        {
+            value = null;
+            error = "";
+            if (!obj.has_member (name)) {
+                error = _("Missing field \"%s\".").printf (name);
+                return false;
+            }
+            var node = obj.get_member (name);
+            if (node == null || node.get_node_type () != Json.NodeType.ARRAY) {
+                error = _("Field \"%s\" must be an array.").printf (name);
+                return false;
+            }
+            value = node.get_array ();
+            if (value == null) {
+                error = _("Field \"%s\" must be an array.").printf (name);
+                return false;
+            }
+            return true;
+        }
+
+        private static bool array_object (Json.Array array, uint index,
+            string kind, out Json.Object value, out string error)
+        {
+            value = null;
+            error = "";
+            var node = array.get_element (index);
+            if (node.get_node_type () != Json.NodeType.OBJECT) {
+                error = _("Each %s must be an object.").printf (kind);
+                return false;
+            }
+            value = node.get_object ();
+            if (value == null) {
+                error = _("Each %s must be an object.").printf (kind);
+                return false;
+            }
+            return true;
+        }
+
+        private static double point_distance (double x1, double y1,
+            double x2, double y2)
+        {
+            double dx = x2 - x1;
+            double dy = y2 - y1;
+            return Math.sqrt (dx * dx + dy * dy);
+        }
+    }
+}

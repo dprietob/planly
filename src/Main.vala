@@ -11,7 +11,7 @@ namespace Planly {
         {
             Object(
                 application_id: Config.APP_ID,
-                flags: ApplicationFlags.DEFAULT_FLAGS
+                flags: ApplicationFlags.DEFAULT_FLAGS | ApplicationFlags.HANDLES_OPEN
                 );
         }
 
@@ -62,6 +62,19 @@ namespace Planly {
 
             var window = new Window(this, editor_controller, color_theme);
             window.present();
+        }
+
+        // Handles files passed on the command line or through the desktop
+        // association: focus the existing window and open the first project.
+        public override void open(File[] files, string hint)
+        {
+            activate();
+            if (files.length > 0 && active_window is Window) {
+                string? path = files[0].get_path();
+                if (path != null) {
+                    ((Window) active_window).request_open_file(path);
+                }
+            }
         }
 
         // Registers the application-wide actions and their accelerators.

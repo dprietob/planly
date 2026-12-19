@@ -75,6 +75,41 @@
     </child>
     <child>
       <object class="AdwShortcutsSection">
+        <property name="title" translatable="yes">Project</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">New plan</property>
+            <property name="action-name">win.new-doc</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Open plan</property>
+            <property name="action-name">win.open-doc</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Save plan</property>
+            <property name="action-name">win.save-doc</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Save plan as</property>
+            <property name="action-name">win.save-as-doc</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Export plan</property>
+            <property name="action-name">win.export-doc</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
         <property name="title" translatable="yes">Plan</property>
         <child>
           <object class="AdwShortcutsItem">
