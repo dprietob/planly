@@ -26,8 +26,14 @@ namespace Planly.Domain {
 
         private GLib.GenericArray<Column> column_list = new GLib.GenericArray<Column> ();
         private GLib.GenericArray<Furniture> furniture_list = new GLib.GenericArray<Furniture> ();
+        private GLib.GenericArray<InstallationPoint> point_list =
+            new GLib.GenericArray<InstallationPoint> ();
+        private GLib.GenericArray<InstallationRoute> route_list =
+            new GLib.GenericArray<InstallationRoute> ();
         private uint next_column_id = 1;
         private uint next_furniture_id = 1;
+        private uint next_installation_point_id = 1;
+        private uint next_installation_route_id = 1;
 
         public WallGraph walls { get; private set; }
 
@@ -546,6 +552,39 @@ namespace Planly.Domain {
                     maximum_y = Math.fmax (maximum_y, item_max_y);
                 }
             }
+
+            foreach (var point in point_list) {
+                if (!has_content) {
+                    minimum_x = point.x;
+                    maximum_x = point.x;
+                    minimum_y = point.y;
+                    maximum_y = point.y;
+                    has_content = true;
+                } else {
+                    minimum_x = Math.fmin (minimum_x, point.x);
+                    minimum_y = Math.fmin (minimum_y, point.y);
+                    maximum_x = Math.fmax (maximum_x, point.x);
+                    maximum_y = Math.fmax (maximum_y, point.y);
+                }
+            }
+
+            foreach (var route in route_list) {
+                for (int index = 0; index < route.vertex_count; index++) {
+                    var vertex = route.vertex_at (index);
+                    if (!has_content) {
+                        minimum_x = vertex.x;
+                        maximum_x = vertex.x;
+                        minimum_y = vertex.y;
+                        maximum_y = vertex.y;
+                        has_content = true;
+                    } else {
+                        minimum_x = Math.fmin (minimum_x, vertex.x);
+                        minimum_y = Math.fmin (minimum_y, vertex.y);
+                        maximum_x = Math.fmax (maximum_x, vertex.x);
+                        maximum_y = Math.fmax (maximum_y, vertex.y);
+                    }
+                }
+            }
         }
 
         // Topmost column whose footprint contains the point expanded by
@@ -561,11 +600,229 @@ namespace Planly.Domain {
             return null;
         }
 
+        // ---- Installations ---------------------------------------------
+
+        public int installation_point_count {
+            get {
+                return point_list.length;
+            }
+        }
+
+        public int installation_route_count {
+            get {
+                return route_list.length;
+            }
+        }
+
+        public InstallationPoint[] installation_points ()
+        {
+            InstallationPoint[] copy = {};
+            foreach (var point in point_list) {
+                copy += point;
+            }
+            return copy;
+        }
+
+        public InstallationRoute[] installation_routes ()
+        {
+            InstallationRoute[] copy = {};
+            foreach (var route in route_list) {
+                copy += route;
+            }
+            return copy;
+        }
+
+        public InstallationPoint? installation_point_by_id (uint id)
+        {
+            foreach (var point in point_list) {
+                if (point.id == id) {
+                    return point;
+                }
+            }
+            return null;
+        }
+
+        public InstallationRoute? installation_route_by_id (uint id)
+        {
+            foreach (var route in route_list) {
+                if (route.id == id) {
+                    return route;
+                }
+            }
+            return null;
+        }
+
+        public InstallationPoint add_installation_point (
+            InstallationPointKind kind, InstallationMount mount, double x,
+            double y, double height)
+        {
+            var point = new InstallationPoint (kind, mount, x, y, height);
+            point.id = next_installation_point_id++;
+            point_list.add (point);
+            return point;
+        }
+
+        public InstallationPoint add_installation_point_with_defaults (
+            InstallationPointKind kind, double x, double y)
+        {
+            return add_installation_point (kind,
+                InstallationPoint.default_mount (kind), x, y,
+                InstallationPoint.default_height (kind));
+        }
+
+        public bool remove_installation_point (InstallationPoint point)
+        {
+            for (uint index = 0; index < point_list.length; index++) {
+                if (point_list[index] == point) {
+                    point_list.remove_index (index);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public bool move_installation_point (InstallationPoint point,
+            double x, double y, double height)
+        {
+            if (point == null || !contains_installation_point (point)
+                || x != x || y != y || height != height) {
+                return false;
+            }
+            double clamped_height = height.clamp (
+                InstallationPoint.MINIMUM_HEIGHT,
+                InstallationPoint.MAXIMUM_HEIGHT);
+            if (Math.fabs (point.x - x) <= 1e-9
+                && Math.fabs (point.y - y) <= 1e-9
+                && Math.fabs (point.height - clamped_height) <= 1e-9) {
+                return false;
+            }
+            point.x = x;
+            point.y = y;
+            point.height = clamped_height;
+            return true;
+        }
+
+        public bool set_installation_point_mount (InstallationPoint point,
+            InstallationMount mount)
+        {
+            if (point == null || !contains_installation_point (point)
+                || point.mount == mount) {
+                return false;
+            }
+            point.mount = mount;
+            return true;
+        }
+
+        public bool set_installation_point_price (InstallationPoint point,
+            double price)
+        {
+            if (point == null || !contains_installation_point (point)
+                || price != price) {
+                return false;
+            }
+            double clamped = Math.fmax (0.0, price);
+            if (Math.fabs (point.price - clamped) <= 1e-9) {
+                return false;
+            }
+            point.price = clamped;
+            return true;
+        }
+
+        public InstallationRoute? add_installation_route (
+            InstallationSystem system, InstallationVertex[] vertices,
+            double radius = 0.0, double price_per_meter = 0.0)
+        {
+            if (vertices.length < InstallationRoute.MINIMUM_VERTICES) {
+                return null;
+            }
+            var route = new InstallationRoute (system, vertices, radius,
+                price_per_meter);
+            route.id = next_installation_route_id++;
+            route_list.add (route);
+            return route;
+        }
+
+        public bool remove_installation_route (InstallationRoute route)
+        {
+            for (uint index = 0; index < route_list.length; index++) {
+                if (route_list[index] == route) {
+                    route_list.remove_index (index);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public bool set_installation_route_vertex (InstallationRoute route,
+            int index, double x, double y, double height)
+        {
+            if (route == null || !contains_installation_route (route)) {
+                return false;
+            }
+            return route.set_vertex (index, x, y, height);
+        }
+
+        public bool add_installation_route_vertex (InstallationRoute route,
+            double x, double y, double height)
+        {
+            if (route == null || !contains_installation_route (route)) {
+                return false;
+            }
+            return route.add_vertex (x, y, height);
+        }
+
+        public bool remove_installation_route_vertex (InstallationRoute route,
+            int index)
+        {
+            if (route == null || !contains_installation_route (route)) {
+                return false;
+            }
+            return route.remove_vertex (index);
+        }
+
+        public bool set_installation_route_radius (InstallationRoute route,
+            double radius)
+        {
+            if (route == null || !contains_installation_route (route)) {
+                return false;
+            }
+            return route.update_radius (radius);
+        }
+
+        public bool set_installation_route_price_per_meter (
+            InstallationRoute route, double price)
+        {
+            if (route == null || !contains_installation_route (route)) {
+                return false;
+            }
+            return route.update_price_per_meter (price);
+        }
+
+        private bool contains_installation_point (InstallationPoint point)
+        {
+            for (uint index = 0; index < point_list.length; index++) {
+                if (point_list[index] == point) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool contains_installation_route (InstallationRoute route)
+        {
+            for (uint index = 0; index < route_list.length; index++) {
+                if (route_list[index] == route) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // ---- Undo snapshots -------------------------------------------
 
         // Complete editable contents of the plan: wall graph with openings
-        // plus columns and furniture. The editor stores one of these per
-        // undo step.
+        // plus columns, furniture and installations. The editor stores one of
+        // these per undo step.
         public PlanState capture_state ()
         {
             var state = walls.capture_state ();
@@ -598,6 +855,38 @@ namespace Planly.Domain {
             }
             state.furniture = furniture;
             state.next_furniture_id = next_furniture_id;
+
+            InstallationPointState[] points =
+                new InstallationPointState[point_list.length];
+            int point_cursor = 0;
+            foreach (var point in point_list) {
+                points[point_cursor++] = InstallationPointState () {
+                    id = point.id,
+                    kind = (int) point.kind,
+                    mount = (int) point.mount,
+                    x = point.x,
+                    y = point.y,
+                    height = point.height,
+                    price = point.price
+                };
+            }
+            state.installation_points = points;
+            state.next_installation_point_id = next_installation_point_id;
+
+            InstallationRouteState[] routes =
+                new InstallationRouteState[route_list.length];
+            int route_cursor = 0;
+            foreach (var route in route_list) {
+                routes[route_cursor++] = InstallationRouteState () {
+                    id = route.id,
+                    system = (int) route.system,
+                    radius = route.radius,
+                    price_per_meter = route.price_per_meter,
+                    vertices = route.vertices ()
+                };
+            }
+            state.installation_routes = routes;
+            state.next_installation_route_id = next_installation_route_id;
             return state;
         }
 
@@ -625,6 +914,29 @@ namespace Planly.Domain {
                 furniture_list.add (item);
             }
             next_furniture_id = state.next_furniture_id;
+
+            point_list = new GLib.GenericArray<InstallationPoint> ();
+            foreach (var point_state in state.installation_points) {
+                var point = new InstallationPoint (
+                    (InstallationPointKind) point_state.kind,
+                    (InstallationMount) point_state.mount,
+                    point_state.x, point_state.y, point_state.height);
+                point.id = point_state.id;
+                point.price = point_state.price;
+                point_list.add (point);
+            }
+            next_installation_point_id = state.next_installation_point_id;
+
+            route_list = new GLib.GenericArray<InstallationRoute> ();
+            foreach (var route_state in state.installation_routes) {
+                var route = new InstallationRoute (
+                    (InstallationSystem) route_state.system,
+                    route_state.vertices, route_state.radius,
+                    route_state.price_per_meter);
+                route.id = route_state.id;
+                route_list.add (route);
+            }
+            next_installation_route_id = state.next_installation_route_id;
         }
     }
 }

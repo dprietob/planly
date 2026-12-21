@@ -28,6 +28,7 @@ int main(string[] arguments)
     PlanlyTests.add_zip_archive_tests();
     PlanlyTests.add_project_store_tests();
     PlanlyTests.add_scene_builder_tests();
+    PlanlyTests.add_installation_tests();
 
     return GLib.Test.run();
 }

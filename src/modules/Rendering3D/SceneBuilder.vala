@@ -12,7 +12,9 @@ namespace Planly.Rendering3D {
         COLUMN = 2,
         DOOR = 3,
         WINDOW = 4,
-        FURNITURE = 5
+        FURNITURE = 5,
+        INSTALLATION_POINT = 6,
+        INSTALLATION_ROUTE = 7
     }
 
     // One drawable solid of the plan in world coordinates: a mesh and the
@@ -180,7 +182,212 @@ namespace Planly.Rendering3D {
                     furniture_color (item.kind), mesh));
             }
 
+            foreach (var point in plan.installation_points ()) {
+                var mesh = installation_point_mesh (point);
+                model.add (new ScenePart (ScenePartKind.INSTALLATION_POINT,
+                    point.id, installation_point_color (point.kind), mesh));
+            }
+
+            foreach (var route in plan.installation_routes ()) {
+                var mesh = installation_route_mesh (route);
+                model.add (new ScenePart (ScenePartKind.INSTALLATION_ROUTE,
+                    route.id, route_color (route.system), mesh));
+            }
+
             return model;
+        }
+
+        // Small oriented-solid marker for an installation point, centered on
+        // its plan position and mounting height. Sizes are chosen so sockets
+        // and switches read as visible plates from several meters away while
+        // panels and lamps keep their real relative proportions.
+        private static MeshData installation_point_mesh (InstallationPoint point)
+        {
+            float width = 0.10f;
+            float height = 0.10f;
+            float depth = 0.05f;
+            switch (point.kind) {
+            case InstallationPointKind.PANEL:
+                width = 0.35f;
+                height = 0.45f;
+                depth = 0.08f;
+                break;
+            case InstallationPointKind.CEILING_LAMP:
+                width = 0.28f;
+                height = 0.07f;
+                depth = 0.28f;
+                break;
+            case InstallationPointKind.SOCKET:
+            case InstallationPointKind.SWITCH:
+            case InstallationPointKind.NETWORK_OUTLET:
+                width = 0.08f;
+                height = 0.08f;
+                depth = 0.04f;
+                break;
+            case InstallationPointKind.JUNCTION_BOX:
+                width = 0.14f;
+                height = 0.14f;
+                depth = 0.07f;
+                break;
+            case InstallationPointKind.WATER_INLET:
+            case InstallationPointKind.VALVE:
+                width = 0.10f;
+                height = 0.10f;
+                depth = 0.10f;
+                break;
+            case InstallationPointKind.FAUCET:
+                width = 0.12f;
+                height = 0.12f;
+                depth = 0.14f;
+                break;
+            case InstallationPointKind.DRAIN:
+                width = 0.14f;
+                height = 0.03f;
+                depth = 0.14f;
+                break;
+            case InstallationPointKind.PLUMBING_FIXTURE:
+                width = 0.45f;
+                height = 0.35f;
+                depth = 0.45f;
+                break;
+            default:
+                break;
+            }
+            float half_width = width / 2.0f;
+            float half_height = height / 2.0f;
+            float half_depth = depth / 2.0f;
+            var center = Geometry.Vec3 ((float) point.x,
+                (float) point.height, (float) point.y);
+            return BoxBuilder.create_box (
+                Geometry.Vec3 (center.x - half_width,
+                    center.y - half_height, center.z - half_depth),
+                Geometry.Vec3 (center.x + half_width,
+                    center.y + half_height, center.z + half_depth));
+        }
+
+        private static MeshData installation_route_mesh (InstallationRoute route)
+        {
+            var mesh = new MeshData ();
+            var vertices = route.vertices ();
+            float radius = (float) route.radius;
+            for (int index = 1; index < vertices.length; index++) {
+                var previous = vertices[index - 1];
+                var current = vertices[index];
+                var start = Geometry.Vec3 ((float) previous.x,
+                    (float) previous.height, (float) previous.y);
+                var end = Geometry.Vec3 ((float) current.x,
+                    (float) current.height, (float) current.y);
+                var direction = end.subtract (start);
+                float length = direction.length ();
+                if (length <= 1e-6f) {
+                    continue;
+                }
+                var axis_x = direction.scale (1.0f / length);
+                var reference = Geometry.Vec3.up ();
+                if (Math.fabsf (axis_x.dot (reference)) > 0.999f) {
+                    reference = Geometry.Vec3 (1.0f, 0.0f, 0.0f);
+                }
+                var axis_y = reference.subtract (
+                    axis_x.scale (reference.dot (axis_x))).normalized ();
+                var axis_z = axis_x.cross (axis_y).normalized ();
+                var center = start.add (end).scale (0.5f);
+                mesh.append (oriented_box_mesh (center, axis_x, axis_y, axis_z,
+                    length / 2.0f, radius, radius));
+            }
+
+            // A small cube at intermediate vertices closes the elbows where
+            // perpendicular runs meet.
+            for (int index = 1; index + 1 < vertices.length; index++) {
+                var vertex = vertices[index];
+                var center = Geometry.Vec3 ((float) vertex.x,
+                    (float) vertex.height, (float) vertex.y);
+                mesh.append (BoxBuilder.create_box (
+                    Geometry.Vec3 (center.x - radius, center.y - radius,
+                        center.z - radius),
+                    Geometry.Vec3 (center.x + radius, center.y + radius,
+                        center.z + radius)));
+            }
+            return mesh;
+        }
+
+        // Box built on an arbitrary right-handed basis (axis_x x axis_y =
+        // axis_z). WallGeometry only rotates around the vertical axis, which
+        // is not enough for vertical pipe runs or sloping routes.
+        private static MeshData oriented_box_mesh (Geometry.Vec3 center,
+            Geometry.Vec3 axis_x, Geometry.Vec3 axis_y, Geometry.Vec3 axis_z,
+            float half_x, float half_y, float half_z)
+        {
+            var mesh = new MeshData ();
+            var ex = axis_x.scale (half_x);
+            var ey = axis_y.scale (half_y);
+            var ez = axis_z.scale (half_z);
+            var ux = ex.scale (2.0f);
+            var uy = ey.scale (2.0f);
+            var uz = ez.scale (2.0f);
+
+            // +Y and -Y
+            BoxBuilder.add_face (mesh,
+                center.subtract (ex).add (ey).subtract (ez), uz, ux, axis_y);
+            BoxBuilder.add_face (mesh,
+                center.subtract (ex).subtract (ey).subtract (ez), ux, uz,
+                axis_y.scale (-1.0f));
+            // +X and -X
+            BoxBuilder.add_face (mesh,
+                center.add (ex).subtract (ey).subtract (ez), uy, uz, axis_x);
+            BoxBuilder.add_face (mesh,
+                center.subtract (ex).subtract (ey).subtract (ez), uz, uy,
+                axis_x.scale (-1.0f));
+            // +Z and -Z
+            BoxBuilder.add_face (mesh,
+                center.subtract (ex).subtract (ey).add (ez), ux, uy, axis_z);
+            BoxBuilder.add_face (mesh,
+                center.subtract (ex).subtract (ey).subtract (ez), uy, ux,
+                axis_z.scale (-1.0f));
+            return mesh;
+        }
+
+        private static Geometry.Vec3 installation_point_color (
+            InstallationPointKind kind)
+        {
+            switch (kind) {
+            case InstallationPointKind.PANEL:
+                return linear_color (0.32f, 0.34f, 0.37f);
+            case InstallationPointKind.CEILING_LAMP:
+                return linear_color (0.98f, 0.87f, 0.48f);
+            case InstallationPointKind.SOCKET:
+                return linear_color (0.93f, 0.93f, 0.90f);
+            case InstallationPointKind.SWITCH:
+                return linear_color (0.88f, 0.88f, 0.84f);
+            case InstallationPointKind.JUNCTION_BOX:
+                return linear_color (0.91f, 0.55f, 0.22f);
+            case InstallationPointKind.NETWORK_OUTLET:
+                return linear_color (0.27f, 0.56f, 0.86f);
+            case InstallationPointKind.WATER_INLET:
+            case InstallationPointKind.VALVE:
+                return linear_color (0.80f, 0.28f, 0.24f);
+            case InstallationPointKind.FAUCET:
+                return linear_color (0.78f, 0.82f, 0.86f);
+            case InstallationPointKind.DRAIN:
+                return linear_color (0.42f, 0.45f, 0.48f);
+            case InstallationPointKind.PLUMBING_FIXTURE:
+                return linear_color (0.93f, 0.94f, 0.95f);
+            default:
+                return linear_color (0.8f, 0.8f, 0.8f);
+            }
+        }
+
+        private static Geometry.Vec3 route_color (InstallationSystem system)
+        {
+            switch (system) {
+            case InstallationSystem.NETWORK:
+                return linear_color (0.24f, 0.53f, 0.86f);
+            case InstallationSystem.PLUMBING:
+                return linear_color (0.80f, 0.29f, 0.24f);
+            case InstallationSystem.DRAINAGE:
+                return linear_color (0.44f, 0.46f, 0.48f);
+            default:
+                return linear_color (0.91f, 0.52f, 0.16f);
+            }
         }
 
         // A flush panel filling most of the opening so doors and windows are

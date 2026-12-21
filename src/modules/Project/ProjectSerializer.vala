@@ -164,6 +164,57 @@ namespace Planly.Project {
             }
             builder.end_array ();
 
+            builder.set_member_name ("installation_points");
+            builder.begin_array ();
+            foreach (var point in plan.installation_points ()) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_int_value (point.id);
+                builder.set_member_name ("kind");
+                builder.add_string_value (point_kind_to_string (point.kind));
+                builder.set_member_name ("mount");
+                builder.add_string_value (point_mount_to_string (point.mount));
+                builder.set_member_name ("x");
+                builder.add_double_value (point.x);
+                builder.set_member_name ("y");
+                builder.add_double_value (point.y);
+                builder.set_member_name ("height");
+                builder.add_double_value (point.height);
+                builder.set_member_name ("price");
+                builder.add_double_value (point.price);
+                builder.end_object ();
+            }
+            builder.end_array ();
+
+            builder.set_member_name ("installation_routes");
+            builder.begin_array ();
+            foreach (var route in plan.installation_routes ()) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_int_value (route.id);
+                builder.set_member_name ("system");
+                builder.add_string_value (route_system_to_string (route.system));
+                builder.set_member_name ("radius");
+                builder.add_double_value (route.radius);
+                builder.set_member_name ("price_per_meter");
+                builder.add_double_value (route.price_per_meter);
+                builder.set_member_name ("vertices");
+                builder.begin_array ();
+                foreach (var vertex in route.vertices ()) {
+                    builder.begin_object ();
+                    builder.set_member_name ("x");
+                    builder.add_double_value (vertex.x);
+                    builder.set_member_name ("y");
+                    builder.add_double_value (vertex.y);
+                    builder.set_member_name ("height");
+                    builder.add_double_value (vertex.height);
+                    builder.end_object ();
+                }
+                builder.end_array ();
+                builder.end_object ();
+            }
+            builder.end_array ();
+
             builder.set_member_name ("next_ids");
             builder.begin_object ();
             builder.set_member_name ("node");
@@ -176,6 +227,10 @@ namespace Planly.Project {
             builder.add_int_value (state.next_column_id);
             builder.set_member_name ("furniture");
             builder.add_int_value (state.next_furniture_id);
+            builder.set_member_name ("installation_point");
+            builder.add_int_value (state.next_installation_point_id);
+            builder.set_member_name ("installation_route");
+            builder.add_int_value (state.next_installation_route_id);
             builder.end_object ();
 
             builder.end_object ();
@@ -399,6 +454,146 @@ namespace Planly.Project {
                 return "shelf";
             default:
                 return "rectangle";
+            }
+        }
+
+        private static string point_kind_to_string (InstallationPointKind kind)
+        {
+            switch (kind) {
+            case InstallationPointKind.PANEL:
+                return "panel";
+            case InstallationPointKind.CEILING_LAMP:
+                return "ceiling_lamp";
+            case InstallationPointKind.SOCKET:
+                return "socket";
+            case InstallationPointKind.SWITCH:
+                return "switch";
+            case InstallationPointKind.JUNCTION_BOX:
+                return "junction_box";
+            case InstallationPointKind.NETWORK_OUTLET:
+                return "network_outlet";
+            case InstallationPointKind.WATER_INLET:
+                return "water_inlet";
+            case InstallationPointKind.VALVE:
+                return "valve";
+            case InstallationPointKind.FAUCET:
+                return "faucet";
+            case InstallationPointKind.DRAIN:
+                return "drain";
+            case InstallationPointKind.PLUMBING_FIXTURE:
+                return "plumbing_fixture";
+            default:
+                return "socket";
+            }
+        }
+
+        private static bool parse_point_kind (string text,
+            out InstallationPointKind kind)
+        {
+            switch (text) {
+            case "panel":
+                kind = InstallationPointKind.PANEL;
+                return true;
+            case "ceiling_lamp":
+                kind = InstallationPointKind.CEILING_LAMP;
+                return true;
+            case "socket":
+                kind = InstallationPointKind.SOCKET;
+                return true;
+            case "switch":
+                kind = InstallationPointKind.SWITCH;
+                return true;
+            case "junction_box":
+                kind = InstallationPointKind.JUNCTION_BOX;
+                return true;
+            case "network_outlet":
+                kind = InstallationPointKind.NETWORK_OUTLET;
+                return true;
+            case "water_inlet":
+                kind = InstallationPointKind.WATER_INLET;
+                return true;
+            case "valve":
+                kind = InstallationPointKind.VALVE;
+                return true;
+            case "faucet":
+                kind = InstallationPointKind.FAUCET;
+                return true;
+            case "drain":
+                kind = InstallationPointKind.DRAIN;
+                return true;
+            case "plumbing_fixture":
+                kind = InstallationPointKind.PLUMBING_FIXTURE;
+                return true;
+            default:
+                kind = InstallationPointKind.SOCKET;
+                return false;
+            }
+        }
+
+        private static string point_mount_to_string (InstallationMount mount)
+        {
+            switch (mount) {
+            case InstallationMount.CEILING:
+                return "ceiling";
+            case InstallationMount.FLOOR:
+                return "floor";
+            default:
+                return "wall";
+            }
+        }
+
+        private static bool parse_point_mount (string text,
+            out InstallationMount mount)
+        {
+            switch (text) {
+            case "wall":
+                mount = InstallationMount.WALL;
+                return true;
+            case "ceiling":
+                mount = InstallationMount.CEILING;
+                return true;
+            case "floor":
+                mount = InstallationMount.FLOOR;
+                return true;
+            default:
+                mount = InstallationMount.WALL;
+                return false;
+            }
+        }
+
+        private static string route_system_to_string (InstallationSystem system)
+        {
+            switch (system) {
+            case InstallationSystem.NETWORK:
+                return "network";
+            case InstallationSystem.PLUMBING:
+                return "plumbing";
+            case InstallationSystem.DRAINAGE:
+                return "drainage";
+            default:
+                return "electrical";
+            }
+        }
+
+        private static bool parse_route_system (string text,
+            out InstallationSystem system)
+        {
+            switch (text) {
+            case "electrical":
+                system = InstallationSystem.ELECTRICAL;
+                return true;
+            case "network":
+                system = InstallationSystem.NETWORK;
+                return true;
+            case "plumbing":
+                system = InstallationSystem.PLUMBING;
+                return true;
+            case "drainage":
+                system = InstallationSystem.DRAINAGE;
+                return true;
+            default:
+                system = InstallationSystem.ELECTRICAL;
+                return false;
             }
         }
 
@@ -748,11 +943,195 @@ namespace Planly.Project {
                 };
             }
 
+            InstallationPointState[] installation_points = {};
+            if (state_object.has_member ("installation_points")) {
+                Json.Array points_array;
+                if (!read_array (state_object, "installation_points",
+                    out points_array, out error)) {
+                    return false;
+                }
+                installation_points =
+                    new InstallationPointState[points_array.get_length ()];
+                var seen_point_ids = new GLib.HashTable<uint, bool> (
+                    direct_hash, direct_equal);
+                for (uint index = 0; index < points_array.get_length (); index++) {
+                    Json.Object item;
+                    if (!array_object (points_array, index, "point",
+                        out item, out error)) {
+                        return false;
+                    }
+                    uint id = 0;
+                    string kind_text = "";
+                    string mount_text = "";
+                    double x = 0.0;
+                    double y = 0.0;
+                    double height = 0.0;
+                    double price = 0.0;
+                    if (!read_id (item, "id", out id, out error)
+                        || !read_string (item, "kind", out kind_text, out error)
+                        || !read_string (item, "mount", out mount_text, out error)
+                        || !read_number (item, "x", out x, out error)
+                        || !read_number (item, "y", out y, out error)
+                        || !read_number (item, "height", out height, out error)
+                        || !read_number (item, "price", out price, out error)) {
+                        error = _("Installation point %u: %s").printf (
+                            index, error);
+                        return false;
+                    }
+                    if (seen_point_ids.contains (id)) {
+                        error = _("Duplicate installation point id %u.").printf (id);
+                        return false;
+                    }
+                    InstallationPointKind kind;
+                    if (!parse_point_kind (kind_text, out kind)) {
+                        error = _("Installation point %u has unknown kind \"%s\".").printf (
+                            id, kind_text);
+                        return false;
+                    }
+                    InstallationMount mount;
+                    if (!parse_point_mount (mount_text, out mount)) {
+                        error = _("Installation point %u has unknown mount \"%s\".").printf (
+                            id, mount_text);
+                        return false;
+                    }
+                    if (height < InstallationPoint.MINIMUM_HEIGHT
+                        || height > InstallationPoint.MAXIMUM_HEIGHT) {
+                        error = _("Installation point %u has a height outside the supported range.").printf (
+                            id);
+                        return false;
+                    }
+                    if (price < 0.0) {
+                        error = _("Installation point %u has a negative price.").printf (
+                            id);
+                        return false;
+                    }
+                    seen_point_ids.insert (id, true);
+                    installation_points[index] = InstallationPointState () {
+                        id = id,
+                        kind = (int) kind,
+                        mount = (int) mount,
+                        x = x,
+                        y = y,
+                        height = height,
+                        price = price
+                    };
+                }
+            }
+
+            InstallationRouteState[] installation_routes = {};
+            if (state_object.has_member ("installation_routes")) {
+                Json.Array routes_array;
+                if (!read_array (state_object, "installation_routes",
+                    out routes_array, out error)) {
+                    return false;
+                }
+                installation_routes =
+                    new InstallationRouteState[routes_array.get_length ()];
+                var seen_route_ids = new GLib.HashTable<uint, bool> (
+                    direct_hash, direct_equal);
+                for (uint index = 0; index < routes_array.get_length (); index++) {
+                    Json.Object item;
+                    if (!array_object (routes_array, index, "route",
+                        out item, out error)) {
+                        return false;
+                    }
+                    uint id = 0;
+                    string system_text = "";
+                    double radius = 0.0;
+                    double price_per_meter = 0.0;
+                    if (!read_id (item, "id", out id, out error)
+                        || !read_string (item, "system", out system_text, out error)
+                        || !read_number (item, "radius", out radius, out error)
+                        || !read_number (item, "price_per_meter",
+                            out price_per_meter, out error)) {
+                        error = _("Installation route %u: %s").printf (
+                            index, error);
+                        return false;
+                    }
+                    if (seen_route_ids.contains (id)) {
+                        error = _("Duplicate installation route id %u.").printf (id);
+                        return false;
+                    }
+                    InstallationSystem system;
+                    if (!parse_route_system (system_text, out system)) {
+                        error = _("Installation route %u has unknown system \"%s\".").printf (
+                            id, system_text);
+                        return false;
+                    }
+                    if (radius < InstallationRoute.MINIMUM_RADIUS
+                        || radius > InstallationRoute.MAXIMUM_RADIUS) {
+                        error = _("Installation route %u has a radius outside the supported range.").printf (
+                            id);
+                        return false;
+                    }
+                    if (price_per_meter < 0.0) {
+                        error = _("Installation route %u has a negative price.").printf (
+                            id);
+                        return false;
+                    }
+                    Json.Array vertices_array;
+                    if (!read_array (item, "vertices", out vertices_array,
+                        out error)) {
+                        error = _("Installation route %u: %s").printf (id, error);
+                        return false;
+                    }
+                    if (vertices_array.get_length ()
+                        < InstallationRoute.MINIMUM_VERTICES) {
+                        error = _("Installation route %u needs at least two vertices.").printf (
+                            id);
+                        return false;
+                    }
+                    InstallationVertex[] vertices =
+                        new InstallationVertex[vertices_array.get_length ()];
+                    for (uint vertex_index = 0;
+                        vertex_index < vertices_array.get_length ();
+                        vertex_index++) {
+                        Json.Object vertex_object;
+                        if (!array_object (vertices_array, vertex_index,
+                            "route vertex", out vertex_object, out error)) {
+                            return false;
+                        }
+                        double x = 0.0;
+                        double y = 0.0;
+                        double height = 0.0;
+                        if (!read_number (vertex_object, "x", out x, out error)
+                            || !read_number (vertex_object, "y", out y, out error)
+                            || !read_number (vertex_object, "height",
+                                out height, out error)) {
+                            error = _("Installation route %u vertex %u: %s").printf (
+                                id, vertex_index, error);
+                            return false;
+                        }
+                        if (height < InstallationPoint.MINIMUM_HEIGHT
+                            || height > InstallationPoint.MAXIMUM_HEIGHT) {
+                            error = _("Installation route %u has a vertex height outside the supported range.").printf (
+                                id);
+                            return false;
+                        }
+                        vertices[vertex_index] = InstallationVertex () {
+                            x = x,
+                            y = y,
+                            height = height
+                        };
+                    }
+                    seen_route_ids.insert (id, true);
+                    installation_routes[index] = InstallationRouteState () {
+                        id = id,
+                        system = (int) system,
+                        radius = radius,
+                        price_per_meter = price_per_meter,
+                        vertices = vertices
+                    };
+                }
+            }
+
             uint max_node = 0;
             uint max_wall = 0;
             uint max_opening = 0;
             uint max_column = 0;
             uint max_furniture = 0;
+            uint max_point = 0;
+            uint max_route = 0;
             foreach (var node in nodes) {
                 max_node = uint.max (max_node, node.id);
             }
@@ -768,12 +1147,20 @@ namespace Planly.Project {
             foreach (var item in furniture) {
                 max_furniture = uint.max (max_furniture, item.id);
             }
+            foreach (var point in installation_points) {
+                max_point = uint.max (max_point, point.id);
+            }
+            foreach (var route in installation_routes) {
+                max_route = uint.max (max_route, route.id);
+            }
 
             uint next_node = max_node + 1;
             uint next_wall = max_wall + 1;
             uint next_opening = max_opening + 1;
             uint next_column = max_column + 1;
             uint next_furniture = max_furniture + 1;
+            uint next_point = max_point + 1;
+            uint next_route = max_route + 1;
 
             if (state_object.has_member ("next_ids")) {
                 Json.Object next_object;
@@ -801,15 +1188,31 @@ namespace Planly.Project {
                     && (!read_id (next_object, "furniture", out next_furniture, out error))) {
                     return false;
                 }
+                if (next_object.has_member ("installation_point")
+                    && (!read_id (next_object, "installation_point",
+                        out next_point, out error))) {
+                    return false;
+                }
+                if (next_object.has_member ("installation_route")
+                    && (!read_id (next_object, "installation_route",
+                        out next_route, out error))) {
+                    return false;
+                }
             }
 
             state = new PlanState (nodes, walls, openings, columns, furniture);
+            state.installation_points = installation_points;
+            state.installation_routes = installation_routes;
             state.next_node_id = uint.max (next_node, max_node + 1);
             state.next_wall_id = uint.max (next_wall, max_wall + 1);
             state.next_opening_id = uint.max (next_opening, max_opening + 1);
             state.next_column_id = uint.max (next_column, max_column + 1);
             state.next_furniture_id = uint.max (next_furniture,
                 max_furniture + 1);
+            state.next_installation_point_id = uint.max (next_point,
+                max_point + 1);
+            state.next_installation_route_id = uint.max (next_route,
+                max_route + 1);
             return true;
         }
 

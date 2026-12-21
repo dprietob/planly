@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:45+0100\n"
+"POT-Creation-Date: 2026-12-19 17:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -252,6 +252,70 @@ msgstr ""
 
 #: src/modules/Domain/Furniture.vala:104
 msgid "Rectangle"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:189
+msgid "Electrical panel"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:191
+msgid "Ceiling lamp"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:193
+msgid "Socket"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:195
+msgid "Switch"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:197
+msgid "Junction box"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:199
+msgid "Network outlet"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:201
+msgid "Water inlet"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:203
+msgid "Shut-off valve"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:205
+msgid "Faucet"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:207
+msgid "Drain"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:209
+msgid "Plumbing fixture"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:211
+msgid "Point"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:403
+msgid "Network"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:405
+msgid "Plumbing"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:407
+msgid "Drainage"
+msgstr ""
+
+#: src/modules/Domain/Installation.vala:409
+msgid "Electrical"
 msgstr ""
 
 #: src/modules/Editor/EditorController.vala:832
@@ -733,264 +797,335 @@ msgstr ""
 msgid "The entry name is too long."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:234
+#: src/modules/Project/ProjectSerializer.vala:289
 #, c-format
 msgid "The project manifest is not valid JSON: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:242
-#: src/modules/Project/ProjectSerializer.vala:247
+#: src/modules/Project/ProjectSerializer.vala:297
+#: src/modules/Project/ProjectSerializer.vala:302
 msgid "The project manifest is not a JSON object."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:256
+#: src/modules/Project/ProjectSerializer.vala:311
 msgid "The file is not a Planly project."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:265
+#: src/modules/Project/ProjectSerializer.vala:320
 #, c-format
 msgid "This project was created by a newer version of Planly (format %lld)."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:270
+#: src/modules/Project/ProjectSerializer.vala:325
 #, c-format
 msgid "This project uses an unsupported format version (%lld)."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:290
+#: src/modules/Project/ProjectSerializer.vala:345
 msgid "The drawing scale is outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:305
+#: src/modules/Project/ProjectSerializer.vala:360
 msgid "The default wall thickness is outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:315
+#: src/modules/Project/ProjectSerializer.vala:370
 msgid "The default wall height is outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:324
+#: src/modules/Project/ProjectSerializer.vala:379
 msgid "The floor finish price cannot be negative."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:333
+#: src/modules/Project/ProjectSerializer.vala:388
 msgid "The wall finish price cannot be negative."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:432
+#: src/modules/Project/ProjectSerializer.vala:627
 #, c-format
 msgid "Node %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:436
+#: src/modules/Project/ProjectSerializer.vala:631
 #, c-format
 msgid "Duplicate node id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:471
+#: src/modules/Project/ProjectSerializer.vala:666
 #, c-format
 msgid "Wall %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:475
+#: src/modules/Project/ProjectSerializer.vala:670
 #, c-format
 msgid "Duplicate wall id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:480
+#: src/modules/Project/ProjectSerializer.vala:675
 #, c-format
 msgid "Wall %u references a node that does not exist."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:484
+#: src/modules/Project/ProjectSerializer.vala:679
 #, c-format
 msgid "Wall %u starts and ends at the same node."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:488
+#: src/modules/Project/ProjectSerializer.vala:683
 #, c-format
 msgid "Wall %u is thinner than the minimum."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:492
+#: src/modules/Project/ProjectSerializer.vala:687
 #, c-format
 msgid "Wall %u is lower than the minimum."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:500
+#: src/modules/Project/ProjectSerializer.vala:695
 #, c-format
 msgid "Wall %u is too short."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:547
+#: src/modules/Project/ProjectSerializer.vala:742
 #, c-format
 msgid "Opening %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:551
+#: src/modules/Project/ProjectSerializer.vala:746
 #, c-format
 msgid "Duplicate opening id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:560
+#: src/modules/Project/ProjectSerializer.vala:755
 #, c-format
 msgid "Opening %u has unknown kind \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:565
+#: src/modules/Project/ProjectSerializer.vala:760
 #, c-format
 msgid "Opening %u references a wall that does not exist."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:570
+#: src/modules/Project/ProjectSerializer.vala:765
 #, c-format
 msgid "Opening %u is too narrow."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:574
+#: src/modules/Project/ProjectSerializer.vala:769
 #, c-format
 msgid "Opening %u is too low."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:578
+#: src/modules/Project/ProjectSerializer.vala:773
 #, c-format
 msgid "Opening %u has a negative sill."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:583
+#: src/modules/Project/ProjectSerializer.vala:778
 #, c-format
 msgid "Door %u must start at the floor."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:590
+#: src/modules/Project/ProjectSerializer.vala:785
 #, c-format
 msgid "Opening %u does not fit along its wall."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:594
+#: src/modules/Project/ProjectSerializer.vala:789
 #, c-format
 msgid "Opening %u is taller than its wall."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:603
+#: src/modules/Project/ProjectSerializer.vala:798
 #, c-format
 msgid "Opening %u overlaps another opening on the same wall."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:649
+#: src/modules/Project/ProjectSerializer.vala:844
 #, c-format
 msgid "Column %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:653
+#: src/modules/Project/ProjectSerializer.vala:848
 #, c-format
 msgid "Duplicate column id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:660
+#: src/modules/Project/ProjectSerializer.vala:855
 #, c-format
 msgid "Column %u has dimensions outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:705
+#: src/modules/Project/ProjectSerializer.vala:900
 #, c-format
 msgid "Furniture %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:709
+#: src/modules/Project/ProjectSerializer.vala:904
 #, c-format
 msgid "Duplicate furniture id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:722
+#: src/modules/Project/ProjectSerializer.vala:917
 #, c-format
 msgid "Furniture %u has unknown kind \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:730
+#: src/modules/Project/ProjectSerializer.vala:925
 #, c-format
 msgid "Furniture %u has dimensions outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:735
+#: src/modules/Project/ProjectSerializer.vala:930
 #, c-format
 msgid "Furniture %u has a negative price."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:838
+#: src/modules/Project/ProjectSerializer.vala:977
+#, c-format
+msgid "Installation point %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:982
+#, c-format
+msgid "Duplicate installation point id %u."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:987
+#, c-format
+msgid "Installation point %u has unknown kind \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:993
+#, c-format
+msgid "Installation point %u has unknown mount \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:999
+#, c-format
+msgid "Installation point %u has a height outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1004
+#, c-format
+msgid "Installation point %u has a negative price."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1047
+#: src/modules/Project/ProjectSerializer.vala:1075
+#, c-format
+msgid "Installation route %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1052
+#, c-format
+msgid "Duplicate installation route id %u."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1057
+#, c-format
+msgid "Installation route %u has unknown system \"%s\"."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1063
+#, c-format
+msgid "Installation route %u has a radius outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1068
+#, c-format
+msgid "Installation route %u has a negative price."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1080
+#, c-format
+msgid "Installation route %u needs at least two vertices."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1101
+#, c-format
+msgid "Installation route %u vertex %u: %s"
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1107
+#, c-format
+msgid "Installation route %u has a vertex height outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1241
 #, c-format
 msgid "Asset %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:842
+#: src/modules/Project/ProjectSerializer.vala:1245
 #, c-format
 msgid "Asset %u has an invalid SHA-256 hash."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:846
+#: src/modules/Project/ProjectSerializer.vala:1249
 #, c-format
 msgid "Asset %u has an empty name."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:850
+#: src/modules/Project/ProjectSerializer.vala:1253
 #, c-format
 msgid "Asset %u has a negative size."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:854
+#: src/modules/Project/ProjectSerializer.vala:1257
 #, c-format
 msgid "Duplicate asset %s in the manifest."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:870
-#: src/modules/Project/ProjectSerializer.vala:889
-#: src/modules/Project/ProjectSerializer.vala:925
-#: src/modules/Project/ProjectSerializer.vala:955
-#: src/modules/Project/ProjectSerializer.vala:977
+#: src/modules/Project/ProjectSerializer.vala:1273
+#: src/modules/Project/ProjectSerializer.vala:1292
+#: src/modules/Project/ProjectSerializer.vala:1328
+#: src/modules/Project/ProjectSerializer.vala:1358
+#: src/modules/Project/ProjectSerializer.vala:1380
 #, c-format
 msgid "Missing field \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:876
+#: src/modules/Project/ProjectSerializer.vala:1279
 #, c-format
 msgid "Field \"%s\" must be a string."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:895
+#: src/modules/Project/ProjectSerializer.vala:1298
 #, c-format
 msgid "Field \"%s\" must be an integer."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:912
+#: src/modules/Project/ProjectSerializer.vala:1315
 #, c-format
 msgid "Field \"%s\" must be a positive id."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:930
-#: src/modules/Project/ProjectSerializer.vala:939
+#: src/modules/Project/ProjectSerializer.vala:1333
+#: src/modules/Project/ProjectSerializer.vala:1342
 #, c-format
 msgid "Field \"%s\" must be a number."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:943
+#: src/modules/Project/ProjectSerializer.vala:1346
 #, c-format
 msgid "Field \"%s\" must be a finite number."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:960
-#: src/modules/Project/ProjectSerializer.vala:965
+#: src/modules/Project/ProjectSerializer.vala:1363
+#: src/modules/Project/ProjectSerializer.vala:1368
 #, c-format
 msgid "Field \"%s\" must be an object."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:982
-#: src/modules/Project/ProjectSerializer.vala:987
+#: src/modules/Project/ProjectSerializer.vala:1385
+#: src/modules/Project/ProjectSerializer.vala:1390
 #, c-format
 msgid "Field \"%s\" must be an array."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1000
-#: src/modules/Project/ProjectSerializer.vala:1005
+#: src/modules/Project/ProjectSerializer.vala:1403
+#: src/modules/Project/ProjectSerializer.vala:1408
 #, c-format
 msgid "Each %s must be an object."
 msgstr ""

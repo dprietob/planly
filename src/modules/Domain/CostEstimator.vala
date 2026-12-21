@@ -13,11 +13,18 @@ namespace Planly.Domain {
         public double wall_area { get; private set; default = 0.0; }
         public double wall_unit_price { get; private set; default = 0.0; }
         public double wall_total { get; private set; default = 0.0; }
+        public int installation_point_count { get; private set; default = 0; }
+        public double installation_points_total { get; private set; default = 0.0; }
+        public int installation_route_count { get; private set; default = 0; }
+        public double installation_routes_total { get; private set; default = 0.0; }
+        public double installation_total { get; private set; default = 0.0; }
         public double total { get; private set; default = 0.0; }
 
         public CostEstimate (int furniture_count, double furniture_total,
             double floor_area, double floor_unit_price, double floor_total,
             double wall_area, double wall_unit_price, double wall_total,
+            int installation_point_count, double installation_points_total,
+            int installation_route_count, double installation_routes_total,
             double total)
         {
             this.furniture_count = furniture_count;
@@ -28,6 +35,12 @@ namespace Planly.Domain {
             this.wall_area = wall_area;
             this.wall_unit_price = wall_unit_price;
             this.wall_total = wall_total;
+            this.installation_point_count = installation_point_count;
+            this.installation_points_total = installation_points_total;
+            this.installation_route_count = installation_route_count;
+            this.installation_routes_total = installation_routes_total;
+            this.installation_total = installation_points_total
+                + installation_routes_total;
             this.total = total;
         }
     }
@@ -40,7 +53,8 @@ namespace Planly.Domain {
         public static CostEstimate estimate (FloorPlan plan)
         {
             if (plan == null) {
-                return new CostEstimate (0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+                return new CostEstimate (0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                    0, 0.0, 0, 0.0, 0.0);
             }
 
             int furniture_count = 0;
@@ -50,6 +64,20 @@ namespace Planly.Domain {
                 furniture_total += item.price;
             }
 
+            int point_count = 0;
+            double points_total = 0.0;
+            foreach (var point in plan.installation_points ()) {
+                point_count++;
+                points_total += point.price;
+            }
+            int route_count = 0;
+            double routes_total = 0.0;
+            foreach (var route in plan.installation_routes ()) {
+                route_count++;
+                routes_total += route.total_price;
+            }
+            double installation_total = points_total + routes_total;
+
             double floor_area = plan.total_room_area ();
             double floor_unit_price = plan.floor_price_per_square_meter;
             double floor_total = floor_area * floor_unit_price;
@@ -58,10 +86,12 @@ namespace Planly.Domain {
             double wall_unit_price = plan.wall_price_per_square_meter;
             double wall_total = wall_area * wall_unit_price;
 
-            double total = furniture_total + floor_total + wall_total;
+            double total = furniture_total + floor_total + wall_total
+                + installation_total;
             return new CostEstimate (furniture_count, furniture_total, floor_area,
                 floor_unit_price, floor_total, wall_area, wall_unit_price,
-                wall_total, total);
+                wall_total, point_count, points_total, route_count,
+                routes_total, total);
         }
 
         public static double floor_area (FloorPlan plan)

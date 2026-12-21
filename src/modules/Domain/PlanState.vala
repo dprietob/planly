@@ -68,12 +68,16 @@ namespace Planly.Domain {
         public OpeningState[] openings;
         public ColumnState[] columns;
         public FurnitureState[] furniture;
+        public InstallationPointState[] installation_points = {};
+        public InstallationRouteState[] installation_routes = {};
 
         public uint next_node_id = 1;
         public uint next_wall_id = 1;
         public uint next_opening_id = 1;
         public uint next_column_id = 1;
         public uint next_furniture_id = 1;
+        public uint next_installation_point_id = 1;
+        public uint next_installation_route_id = 1;
 
         public PlanState (NodeState[] nodes, WallState[] walls,
             OpeningState[] openings, ColumnState[] columns,
@@ -84,6 +88,8 @@ namespace Planly.Domain {
             this.openings = openings;
             this.columns = columns;
             this.furniture = furniture;
+            this.installation_points = {};
+            this.installation_routes = {};
         }
 
         // Structural comparison, used by the tests and by the editor to drop
@@ -93,7 +99,9 @@ namespace Planly.Domain {
             if (nodes.length != other.nodes.length || walls.length != other.walls.length
                 || openings.length != other.openings.length
                 || columns.length != other.columns.length
-                || furniture.length != other.furniture.length) {
+                || furniture.length != other.furniture.length
+                || installation_points.length != other.installation_points.length
+                || installation_routes.length != other.installation_routes.length) {
                 return false;
             }
             for (int index = 0; index < nodes.length; index++) {
@@ -145,6 +153,40 @@ namespace Planly.Domain {
                     || !doubles_close (furniture[index].price,
                         other.furniture[index].price)) {
                     return false;
+                }
+            }
+            for (int index = 0; index < installation_points.length; index++) {
+                var point = installation_points[index];
+                var other_point = other.installation_points[index];
+                if (point.id != other_point.id
+                    || point.kind != other_point.kind
+                    || point.mount != other_point.mount
+                    || !doubles_close (point.x, other_point.x)
+                    || !doubles_close (point.y, other_point.y)
+                    || !doubles_close (point.height, other_point.height)
+                    || !doubles_close (point.price, other_point.price)) {
+                    return false;
+                }
+            }
+            for (int index = 0; index < installation_routes.length; index++) {
+                var route = installation_routes[index];
+                var other_route = other.installation_routes[index];
+                if (route.id != other_route.id
+                    || route.system != other_route.system
+                    || !doubles_close (route.radius, other_route.radius)
+                    || !doubles_close (route.price_per_meter,
+                        other_route.price_per_meter)
+                    || route.vertices.length != other_route.vertices.length) {
+                    return false;
+                }
+                for (int vertex = 0; vertex < route.vertices.length; vertex++) {
+                    var a = route.vertices[vertex];
+                    var b = other_route.vertices[vertex];
+                    if (!doubles_close (a.x, b.x)
+                        || !doubles_close (a.y, b.y)
+                        || !doubles_close (a.height, b.height)) {
+                        return false;
+                    }
                 }
             }
             return true;

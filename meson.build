@@ -61,9 +61,11 @@ planly_sources = files(
   'src/modules/Domain/WallGraph.vala',
   'src/modules/Domain/PolygonMath.vala',
   'src/modules/Domain/Furniture.vala',
+  'src/modules/Domain/Installation.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
   'src/modules/Domain/PlanValidator.vala',
+  'src/modules/Domain/InstallationValidator.vala',
   'src/modules/Domain/CostEstimator.vala',
   'src/modules/Project/ZipArchive.vala',
   'src/modules/Project/ProjectAsset.vala',
@@ -127,9 +129,11 @@ planly_test_sources = files(
   'src/modules/Domain/WallGraph.vala',
   'src/modules/Domain/PolygonMath.vala',
   'src/modules/Domain/Furniture.vala',
+  'src/modules/Domain/Installation.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
   'src/modules/Domain/PlanValidator.vala',
+  'src/modules/Domain/InstallationValidator.vala',
   'src/modules/Domain/CostEstimator.vala',
   'src/modules/Project/ZipArchive.vala',
   'src/modules/Project/ProjectAsset.vala',
@@ -162,6 +166,7 @@ planly_test_sources = files(
   'tests/ZipArchiveTest.vala',
   'tests/ProjectStoreTest.vala',
   'tests/SceneBuilderTest.vala',
+  'tests/InstallationTest.vala',
 )
 
 planly_test_executable = executable(
