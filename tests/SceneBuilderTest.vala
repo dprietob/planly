@@ -186,7 +186,9 @@ namespace PlanlyTests {
                 scene_part_count (model, ScenePartKind.COLUMN));
             GLib.assert_cmpint (4, GLib.CompareOperator.EQ,
                 scene_part_count (model, ScenePartKind.FURNITURE));
-            GLib.assert_cmpint (12, GLib.CompareOperator.EQ, model.part_count);
+            GLib.assert_cmpint (1, GLib.CompareOperator.EQ,
+                scene_part_count (model, ScenePartKind.SUN_PATCH));
+            GLib.assert_cmpint (13, GLib.CompareOperator.EQ, model.part_count);
             GLib.assert_true (model.triangle_count () > 100);
             foreach (var part in model.parts ()) {
                 scene_assert_mesh_winds_outwards (part.mesh);

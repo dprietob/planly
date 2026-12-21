@@ -23,6 +23,10 @@ namespace Planly.Rendering3D {
         private OrbitCamera camera;
         private SceneModel? scene = null;
         private PlanState? last_plan_state = null;
+        private Planly.Domain.FloorPlan? plan = null;
+        private SunPosition sun = SolarLighting.compute (
+            SolarLighting.NOON_HOUR, 0.0);
+        private string last_appearance_key = "";
         private bool dark = false;
         private bool failed = false;
         private int rendered_frames = 0;
@@ -179,17 +183,22 @@ namespace Planly.Rendering3D {
             foreach (var wall in plan.walls.walls ()) {
                 ceiling_height = Math.fmaxf (ceiling_height, (float) wall.height);
             }
+            this.plan = plan;
+            this.sun = SolarLighting.for_plan (plan);
+            string appearance_key = appearance_key_for (plan);
             var state = plan.capture_state ();
-            bool changed = scene == null || last_plan_state == null
+            bool geometry_changed = scene == null || last_plan_state == null
                 || !last_plan_state.equals (state);
-            if (changed) {
+            bool appearance_changed = last_appearance_key != appearance_key;
+            if (geometry_changed || appearance_changed) {
                 last_plan_state = state;
+                last_appearance_key = appearance_key;
                 scene = SceneBuilder.build (plan);
             }
             if (reframe) {
                 frame_scene ();
             }
-            if (changed || reframe) {
+            if (geometry_changed || appearance_changed || reframe) {
                 queue_render ();
             }
         }
@@ -200,6 +209,18 @@ namespace Planly.Rendering3D {
             camera.pitch_radians = 0.6f;
             frame_scene ();
             queue_render ();
+        }
+
+        // Finish, trim and lighting settings affect the generated scene even
+        // though they are not part of the structural PlanState snapshot.
+        private static string appearance_key_for (Planly.Domain.FloorPlan plan)
+        {
+            return "%s|%s|%s|%d|%.4f|%d|%s|%.4f|%.4f|%.4f".printf (
+                plan.floor_material_id, plan.wall_material_id,
+                plan.skirting_material_id, plan.skirting_enabled ? 1 : 0,
+                plan.skirting_height, plan.crown_enabled ? 1 : 0,
+                plan.crown_material_id, plan.crown_height,
+                plan.orientation_degrees, plan.sun_hour);
         }
 
         private void frame_scene ()
@@ -273,7 +294,7 @@ namespace Planly.Rendering3D {
                 camera.aspect_ratio = (float) width / (float) height;
             }
 
-            renderer.render (width, height, camera, dark, scene);
+            renderer.render (width, height, camera, dark, scene, sun);
             if (rendered_frames == 0) {
                 GLib.debug ("first 3D frame: %.2f ms, %d draw calls, %d triangles",
                     renderer.last_frame_ms, renderer.last_draw_calls,

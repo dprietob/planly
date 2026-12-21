@@ -48,6 +48,7 @@ namespace Planly.Rendering3D {
             uniform vec3 u_ambient_color;
             uniform float u_alpha;
             uniform int u_use_texture;
+            uniform int u_unlit;
             uniform sampler2D u_texture;
 
             out vec4 fragment_color;
@@ -63,6 +64,10 @@ namespace Planly.Rendering3D {
                 vec3 albedo = u_base_color;
                 if (u_use_texture == 1) {
                     albedo *= texture (u_texture, v_uv).rgb;
+                }
+                if (u_unlit == 1) {
+                    fragment_color = vec4 (pow (albedo, vec3 (1.0 / 2.2)), u_alpha);
+                    return;
                 }
 
                 vec3 lit = albedo * (u_ambient_color + u_light_color * incidence);

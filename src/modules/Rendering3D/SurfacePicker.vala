@@ -32,6 +32,9 @@ namespace Planly.Rendering3D {
 
             if (scene != null) {
                 foreach (var part in scene.parts ()) {
+                    if (part.kind == ScenePartKind.SUN_PATCH) {
+                        continue;
+                    }
                     Vec3 point;
                     if (!ray.intersect_mesh (part.mesh, out point)) {
                         continue;

@@ -84,6 +84,8 @@ namespace Planly.Editor {
         private Adw.SpinRow default_thickness_row;
         private Adw.SpinRow default_height_row;
         private Adw.SpinRow orientation_row;
+        private Adw.ComboRow orientation_choice_row;
+        private Adw.SpinRow sun_hour_row;
         private Adw.SpinRow floor_price_row;
         private Adw.SpinRow wall_price_row;
         private Adw.ComboRow floor_material_row;
@@ -750,6 +752,33 @@ namespace Planly.Editor {
             });
             group.add (orientation_row);
 
+            orientation_choice_row = new Adw.ComboRow ();
+            orientation_choice_row.title = _("Plan north");
+            var directions = new Gtk.StringList (null);
+            directions.append (_("North (top of plan)"));
+            directions.append (_("East (right of plan)"));
+            directions.append (_("South (bottom of plan)"));
+            directions.append (_("West (left of plan)"));
+            orientation_choice_row.model = directions;
+            orientation_choice_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_orientation (
+                    (double) orientation_choice_row.selected * 90.0);
+            });
+            group.add (orientation_choice_row);
+
+            sun_hour_row = new Adw.SpinRow.with_range (0.0, 1440.0, 15.0);
+            sun_hour_row.title = _("Time of day");
+            sun_hour_row.notify["value"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_sun_hour (sun_hour_row.value / 60.0);
+            });
+            group.add (sun_hour_row);
+
             floor_price_row = new Adw.SpinRow.with_range (0.0, 100000.0, 1.0);
             floor_price_row.title = _("Floor finish price");
             floor_price_row.digits = 2;
@@ -905,6 +934,22 @@ namespace Planly.Editor {
             group.add (crown_price_row);
 
             return group;
+        }
+
+        private static uint nearest_direction (double degrees)
+        {
+            double normalized = WallSegment.normalize_degrees (degrees);
+            return (uint) (Math.round (normalized / 90.0) % 4);
+        }
+
+        private static string format_hour (double hour)
+        {
+            double clamped = hour.clamp (0.0, 24.0);
+            int minutes = (int) Math.round (clamped * 60.0);
+            if (minutes >= 1440) {
+                return "24:00";
+            }
+            return "%02d:%02d".printf (minutes / 60, minutes % 60);
         }
 
         private Adw.ComboRow build_material_row (FinishCategory category,
@@ -1201,6 +1246,11 @@ namespace Planly.Editor {
             default_height_row.value = units.display_length (
                 controller.plan.default_height);
             orientation_row.value = controller.plan.orientation_degrees;
+            orientation_choice_row.selected = nearest_direction (
+                controller.plan.orientation_degrees);
+            sun_hour_row.value = Math.round (
+                controller.plan.sun_hour * 60.0);
+            sun_hour_row.subtitle = format_hour (controller.plan.sun_hour);
 
             string area_rate_suffix = "€/" + units.area_suffix ();
             floor_price_row.subtitle = area_rate_suffix;

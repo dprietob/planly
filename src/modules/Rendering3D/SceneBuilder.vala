@@ -16,7 +16,8 @@ namespace Planly.Rendering3D {
         INSTALLATION_POINT = 6,
         INSTALLATION_ROUTE = 7,
         SKIRTING = 8,
-        CROWN = 9
+        CROWN = 9,
+        SUN_PATCH = 10
     }
 
     // One drawable solid of the plan in world coordinates: a mesh and the
@@ -30,14 +31,15 @@ namespace Planly.Rendering3D {
         public uint source_id { get; construct; }
         public Geometry.Vec3 color { get; construct; }
         public FinishPattern pattern { get; construct; default = FinishPattern.PLAIN; }
+        public bool unlit { get; construct; default = false; }
         public Geometry.MeshData mesh { get; private set; }
 
         public ScenePart (ScenePartKind kind, uint source_id,
             Geometry.Vec3 color, Geometry.MeshData mesh,
-            FinishPattern pattern = FinishPattern.PLAIN)
+            FinishPattern pattern = FinishPattern.PLAIN, bool unlit = false)
         {
             Object (kind: kind, source_id: source_id, color: color,
-                pattern: pattern);
+                pattern: pattern, unlit: unlit);
             this.mesh = mesh;
         }
     }
@@ -96,7 +98,8 @@ namespace Planly.Rendering3D {
             float max_z = -float.MAX;
 
             foreach (var part in part_list) {
-                if (part.mesh.vertex_count == 0) {
+                if (part.mesh.vertex_count == 0
+                    || part.kind == ScenePartKind.SUN_PATCH) {
                     continue;
                 }
                 Geometry.Vec3 part_min;
@@ -139,6 +142,7 @@ namespace Planly.Rendering3D {
         public const float FURNITURE_SHELF_HEIGHT = 1.60f;
         public const float OPENING_PANEL_THICKNESS = 0.05f;
         public const float TRIM_THICKNESS = 0.018f;
+        public const float FLOOR_PATCH_HEIGHT = 0.004f;
 
         public static SceneModel build (FloorPlan plan)
         {
@@ -194,6 +198,23 @@ namespace Planly.Rendering3D {
                     mesh));
             }
 
+            var sun = SolarLighting.for_plan (plan);
+            if (!sun.is_night && sun.intensity > 0.05f && sun.direction.y > 0.01f) {
+                float glow = 0.35f + 0.65f * sun.intensity;
+                var warm = linear_color (sun.light_color.x, sun.light_color.y,
+                    sun.light_color.z);
+                var patch_color = new Geometry.Vec3 (
+                    warm.x * glow, warm.y * glow, warm.z * glow);
+                foreach (var opening in plan.walls.openings ()) {
+                    var patch = sun_patch_mesh (opening, sun);
+                    if (patch.index_count > 0) {
+                        model.add (new ScenePart (ScenePartKind.SUN_PATCH,
+                            opening.id, patch_color, patch,
+                            FinishPattern.PLAIN, true));
+                    }
+                }
+            }
+
             foreach (var column in plan.columns ()) {
                 var mesh = WallGeometry.column_mesh (column);
                 model.add (new ScenePart (ScenePartKind.COLUMN, column.id,
@@ -219,6 +240,75 @@ namespace Planly.Rendering3D {
             }
 
             return model;
+        }
+
+        // Floor patch of sunlight entering through an opening. Each corner
+        // of the opening rectangle is projected along the sunlight travel
+        // direction (opposite to the direction towards the sun) until it
+        // reaches the floor.
+        private static MeshData sun_patch_mesh (Opening opening,
+            SunPosition sun)
+        {
+            var mesh = new MeshData ();
+            if (opening.wall == null || sun.direction.y <= 0.01f) {
+                return mesh;
+            }
+            var wall = opening.wall;
+            double length = wall.length;
+            if (length <= 1e-6 || opening.width <= 1e-6
+                || opening.height <= 1e-6) {
+                return mesh;
+            }
+            double unit_x = (wall.end.x - wall.start.x) / length;
+            double unit_y = (wall.end.y - wall.start.y) / length;
+            double half_width = opening.width / 2.0;
+            var center = opening.center ();
+            double start_x = center.x - unit_x * half_width;
+            double start_y = center.y - unit_y * half_width;
+            double end_x = center.x + unit_x * half_width;
+            double end_y = center.y + unit_y * half_width;
+            double bottom = opening.sill;
+            double top = opening.sill + opening.height;
+
+            // Project a point on the opening plane to the floor. sun.direction
+            // points towards the sun, so light travels along its negation.
+            double scale_bottom = bottom / sun.direction.y;
+            double scale_top = top / sun.direction.y;
+            double offset_x_bottom = -sun.direction.x * scale_bottom;
+            double offset_z_bottom = -sun.direction.z * scale_bottom;
+            double offset_x_top = -sun.direction.x * scale_top;
+            double offset_z_top = -sun.direction.z * scale_top;
+
+            var bottom_a = new Vec3 ((float) (start_x + offset_x_bottom),
+                FLOOR_PATCH_HEIGHT, (float) (start_y + offset_z_bottom));
+            var bottom_b = new Vec3 ((float) (end_x + offset_x_bottom),
+                FLOOR_PATCH_HEIGHT, (float) (end_y + offset_z_bottom));
+            var top_a = new Vec3 ((float) (start_x + offset_x_top),
+                FLOOR_PATCH_HEIGHT, (float) (start_y + offset_z_top));
+            var top_b = new Vec3 ((float) (end_x + offset_x_top),
+                FLOOR_PATCH_HEIGHT, (float) (end_y + offset_z_top));
+
+            // Skip degenerate patches from a sun almost at the horizon.
+            var edge_a = top_a.subtract (bottom_a);
+            var edge_b = bottom_b.subtract (bottom_a);
+            if (edge_a.cross (edge_b).length () < 1e-6f) {
+                return mesh;
+            }
+
+            var quad = new Vec3[] { bottom_a, top_a, top_b, bottom_b };
+            var normal_probe = quad[1].subtract (quad[0])
+                .cross (quad[3].subtract (quad[0]));
+            if (normal_probe.y < 0.0f) {
+                var swapped = quad[1];
+                quad[1] = quad[3];
+                quad[3] = swapped;
+            }
+            uint a = mesh.add_vertex (quad[0], Vec3.up (), 0.0f, 0.0f);
+            uint b = mesh.add_vertex (quad[1], Vec3.up (), 0.0f, 1.0f);
+            uint c = mesh.add_vertex (quad[2], Vec3.up (), 1.0f, 1.0f);
+            uint d = mesh.add_vertex (quad[3], Vec3.up (), 1.0f, 0.0f);
+            mesh.add_quad (a, b, c, d);
+            return mesh;
         }
 
         // Skirting or crown run along both wall faces as thin strips. The

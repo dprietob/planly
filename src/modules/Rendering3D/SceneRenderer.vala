@@ -6,11 +6,13 @@ namespace Planly.Rendering3D {
     {
         public GpuMesh mesh;
         public Geometry.Vec3 color;
+        public bool unlit;
 
-        public GpuPart (GpuMesh mesh, Geometry.Vec3 color)
+        public GpuPart (GpuMesh mesh, Geometry.Vec3 color, bool unlit = false)
         {
             this.mesh = mesh;
             this.color = color;
+            this.unlit = unlit;
         }
     }
 
@@ -79,7 +81,8 @@ namespace Planly.Rendering3D {
                         continue;
                     }
                     var mesh = new GpuMesh (part.mesh);
-                    gpu_parts.add (new GpuPart (mesh, part.color));
+                    gpu_parts.add (new GpuPart (mesh, part.color,
+                        part.unlit));
                 }
             }
 
@@ -149,7 +152,7 @@ namespace Planly.Rendering3D {
         }
 
         public void render (int width, int height, OrbitCamera camera, bool dark,
-            SceneModel? scene)
+            SceneModel? scene, SunPosition? sun = null)
         {
             if (surface_shader == null || line_shader == null
                 || width <= 0 || height <= 0) {
@@ -180,23 +183,36 @@ namespace Planly.Rendering3D {
 
             var view_projection = camera.view_projection_matrix ();
 
+            var sun_position = sun ?? SolarLighting.compute (
+                SolarLighting.NOON_HOUR, 0.0);
+            float daylight = sun_position.daylight;
+            float ambient_level = 0.35f + 0.65f * daylight;
+            var ambient_color = dark
+                ? Geometry.Vec3 (0.22f, 0.23f, 0.26f)
+                : Geometry.Vec3 (0.36f, 0.37f, 0.40f);
+            ambient_color = new Geometry.Vec3 (
+                ambient_color.x * ambient_level,
+                ambient_color.y * ambient_level,
+                ambient_color.z * ambient_level);
+            var light_color = new Geometry.Vec3 (
+                sun_position.light_color.x * sun_position.intensity,
+                sun_position.light_color.y * sun_position.intensity,
+                sun_position.light_color.z * sun_position.intensity);
+
             surface_shader.use ();
             surface_shader.set_matrix4 ("u_view_projection", view_projection);
             surface_shader.set_matrix4 ("u_model", Geometry.Mat4.identity ());
             surface_shader.set_vec3 ("u_light_direction",
-                Geometry.Vec3 (0.35f, 0.80f, 0.45f).normalized ());
-            surface_shader.set_vec3 ("u_light_color",
-                Geometry.Vec3 (1.0f, 0.98f, 0.94f));
-            surface_shader.set_vec3 ("u_ambient_color",
-                dark
-                    ? Geometry.Vec3 (0.22f, 0.23f, 0.25f)
-                    : Geometry.Vec3 (0.36f, 0.37f, 0.39f));
+                sun_position.direction);
+            surface_shader.set_vec3 ("u_light_color", light_color);
+            surface_shader.set_vec3 ("u_ambient_color", ambient_color);
             surface_shader.set_int ("u_use_texture", 0);
             surface_shader.set_float ("u_alpha", 1.0f);
 
             for (uint index = 0; index < gpu_parts.length; index++) {
                 var part = gpu_parts[index];
                 surface_shader.set_vec3 ("u_base_color", part.color);
+                surface_shader.set_int ("u_unlit", part.unlit ? 1 : 0);
                 part.mesh.draw ();
                 draw_calls++;
                 triangles += part.mesh.triangle_count;
