@@ -162,7 +162,14 @@ namespace Planly.Rendering3D {
             update_scene (scene);
             var timer = new GLib.Timer ();
             timer.start ();
+            draw_scene (width, height, camera, dark, sun, true);
+            last_frame_ms = timer.elapsed () * 1000.0;
+        }
 
+        // Draws the uploaded scene into the currently bound framebuffer.
+        private void draw_scene (int width, int height, OrbitCamera camera,
+            bool dark, SunPosition? sun, bool include_grid)
+        {
             int draw_calls = 0;
             int triangles = 0;
 
@@ -218,7 +225,7 @@ namespace Planly.Rendering3D {
                 triangles += part.mesh.triangle_count;
             }
 
-            if (grid_mesh != null) {
+            if (include_grid && grid_mesh != null) {
                 line_shader.use ();
                 line_shader.set_matrix4 ("u_view_projection", view_projection);
                 GL.glEnable (GL.BLEND);
@@ -233,7 +240,94 @@ namespace Planly.Rendering3D {
 
             last_draw_calls = draw_calls;
             last_triangle_count = triangles;
-            last_frame_ms = timer.elapsed () * 1000.0;
+        }
+
+        // Renders the scene offscreen at a supersampled resolution, reads
+        // the RGBA pixels back and box-filters them to width x height. The
+        // viewport keeps drawing its real-time reduced-quality frame; only
+        // the photo/render action pays for the offscreen target.
+        public bool render_photo (int width, int height, OrbitCamera camera,
+            bool dark, SceneModel? scene, SunPosition? sun,
+            out uint8[] rgb, out string error)
+        {
+            rgb = {};
+            error = "";
+            if (surface_shader == null || line_shader == null
+                || width <= 0 || height <= 0) {
+                error = _("The 3D view is not ready to render.");
+                return false;
+            }
+            update_scene (scene);
+
+            int factor = PhotoExporter.SUPERSAMPLE;
+            int source_width = width * factor;
+            int source_height = height * factor;
+
+            uint framebuffer = 0;
+            uint texture = 0;
+            uint depth_buffer = 0;
+            GL.glGenFramebuffers (1, out framebuffer);
+            GL.glBindFramebuffer (GL.FRAMEBUFFER, framebuffer);
+
+            GL.glGenTextures (1, out texture);
+            GL.glBindTexture (GL.TEXTURE_2D, texture);
+            GL.glTexImage2D (GL.TEXTURE_2D, 0, GL.RGBA8, source_width,
+                source_height, 0, GL.RGBA, GL.UNSIGNED_BYTE, null);
+            GL.glTexParameteri (GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER,
+                GL.LINEAR);
+            GL.glTexParameteri (GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER,
+                GL.LINEAR);
+            GL.glFramebufferTexture2D (GL.FRAMEBUFFER, GL.COLOR_ATTACHMENT0,
+                GL.TEXTURE_2D, texture, 0);
+
+            GL.glGenRenderbuffers (1, out depth_buffer);
+            GL.glBindRenderbuffer (GL.RENDERBUFFER, depth_buffer);
+            GL.glRenderbufferStorage (GL.RENDERBUFFER, GL.DEPTH_COMPONENT24,
+                source_width, source_height);
+            GL.glFramebufferRenderbuffer (GL.FRAMEBUFFER, GL.DEPTH_ATTACHMENT,
+                GL.RENDERBUFFER, depth_buffer);
+
+            if (GL.glCheckFramebufferStatus (GL.FRAMEBUFFER)
+                != GL.FRAMEBUFFER_COMPLETE) {
+                error = _("The GPU could not create an offscreen render target.");
+                GL.glBindFramebuffer (GL.FRAMEBUFFER, 0);
+                GL.glDeleteRenderbuffers (1, ref depth_buffer);
+                GL.glDeleteTextures (1, ref texture);
+                GL.glDeleteFramebuffers (1, ref framebuffer);
+                return false;
+            }
+
+            var photo_camera = new OrbitCamera ();
+            photo_camera.target = camera.target;
+            photo_camera.yaw_radians = camera.yaw_radians;
+            photo_camera.pitch_radians = camera.pitch_radians;
+            photo_camera.distance_to_target = camera.distance_to_target;
+            photo_camera.vertical_field_of_view_radians =
+                camera.vertical_field_of_view_radians;
+            photo_camera.aspect_ratio = (float) width / (float) height;
+
+            draw_scene (source_width, source_height, photo_camera, dark, sun,
+                false);
+
+            var rgba = new uint8[source_width * source_height * 4];
+            GL.glPixelStorei (GL.PACK_ALIGNMENT, 1);
+            GL.glReadPixels (0, 0, source_width, source_height, GL.RGBA,
+                GL.UNSIGNED_BYTE, (void*) rgba);
+
+            GL.glBindFramebuffer (GL.FRAMEBUFFER, 0);
+            GL.glBindRenderbuffer (GL.RENDERBUFFER, 0);
+            GL.glBindTexture (GL.TEXTURE_2D, 0);
+            GL.glDeleteRenderbuffers (1, ref depth_buffer);
+            GL.glDeleteTextures (1, ref texture);
+            GL.glDeleteFramebuffers (1, ref framebuffer);
+
+            rgb = PhotoExporter.downsample_rgb (rgba, source_width,
+                source_height, width, height);
+            if (rgb.length != width * height * 3) {
+                error = _("The GPU returned no image for the render.");
+                return false;
+            }
+            return true;
         }
 
         private void release_scene_resources ()

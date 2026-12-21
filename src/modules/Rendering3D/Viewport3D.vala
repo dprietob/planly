@@ -18,6 +18,8 @@ namespace Planly.Rendering3D {
         public signal void finish_requested ();
         public signal void cancel_requested ();
         public signal void delete_requested ();
+        public signal void photo_rendered (string path);
+        public signal void photo_failed (string message);
 
         private SceneRenderer? renderer = null;
         private OrbitCamera camera;
@@ -30,6 +32,10 @@ namespace Planly.Rendering3D {
         private bool dark = false;
         private bool failed = false;
         private int rendered_frames = 0;
+        private bool photo_pending = false;
+        private string photo_path = "";
+        private int photo_width = PhotoExporter.DEFAULT_WIDTH;
+        private int photo_height = PhotoExporter.DEFAULT_HEIGHT;
 
         private double orbit_last_x = 0.0;
         private double orbit_last_y = 0.0;
@@ -160,6 +166,21 @@ namespace Planly.Rendering3D {
             surface_clicked (x, y, world_height, mount);
         }
 
+        // Queues a high-quality offscreen render to the given image path.
+        // The actual work runs in on_render while the GL context is current.
+        public void render_photo_to (string path, int width = 1920,
+            int height = 1080)
+        {
+            if (path.length == 0) {
+                return;
+            }
+            photo_path = path;
+            photo_width = width;
+            photo_height = height;
+            photo_pending = true;
+            queue_render ();
+        }
+
         public void set_dark (bool use_dark)
         {
             if (dark == use_dark) {
@@ -262,6 +283,7 @@ namespace Planly.Rendering3D {
             }
             renderer = scene;
             GLib.debug ("3D viewport ready: %s", scene.backend_info);
+            queue_render ();
         }
 
         private void on_unrealize ()
@@ -295,6 +317,35 @@ namespace Planly.Rendering3D {
             }
 
             renderer.render (width, height, camera, dark, scene, sun);
+            if (photo_pending && renderer != null) {
+                photo_pending = false;
+                string path = photo_path;
+                int target_width = photo_width;
+                int target_height = photo_height;
+                uint8[] rgb;
+                string render_error = "";
+                bool rendered = renderer.render_photo (target_width,
+                    target_height, camera, dark, scene, sun, out rgb,
+                    out render_error);
+                if (rendered) {
+                    rendered = PhotoExporter.save_rgb (path, target_width,
+                        target_height, rgb, out render_error);
+                }
+                GL.glBindFramebuffer (GL.FRAMEBUFFER, 0);
+                GL.glViewport (0, 0, width, height);
+                if (rendered) {
+                    GLib.Idle.add (() => {
+                        photo_rendered (path);
+                        return GLib.Source.REMOVE;
+                    });
+                } else {
+                    string message = render_error;
+                    GLib.Idle.add (() => {
+                        photo_failed (message);
+                        return GLib.Source.REMOVE;
+                    });
+                }
+            }
             if (rendered_frames == 0) {
                 GLib.debug ("first 3D frame: %.2f ms, %d draw calls, %d triangles",
                     renderer.last_frame_ms, renderer.last_draw_calls,

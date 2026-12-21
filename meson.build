@@ -48,6 +48,7 @@ planly_sources = files(
   'src/modules/Rendering3D/OrbitCamera.vala',
   'src/modules/Rendering3D/SceneBuilder.vala',
   'src/modules/Rendering3D/SolarLighting.vala',
+  'src/modules/Rendering3D/PhotoExport.vala',
   'src/modules/Rendering3D/ShaderProgram.vala',
   'src/modules/Rendering3D/Shaders.vala',
   'src/modules/Rendering3D/GpuMesh.vala',
@@ -124,6 +125,7 @@ planly_test_sources = files(
   'src/modules/Rendering3D/OrbitCamera.vala',
   'src/modules/Rendering3D/SceneBuilder.vala',
   'src/modules/Rendering3D/SolarLighting.vala',
+  'src/modules/Rendering3D/PhotoExport.vala',
   'src/modules/Rendering3D/Shaders.vala',
   'src/modules/Rendering3D/SurfacePicker.vala',
   'src/modules/AssetImport/ObjModel.vala',
@@ -177,6 +179,7 @@ planly_test_sources = files(
   'tests/InstallationTest.vala',
   'tests/MaterialTest.vala',
   'tests/SolarLightingTest.vala',
+  'tests/PhotoExportTest.vala',
 )
 
 planly_test_executable = executable(

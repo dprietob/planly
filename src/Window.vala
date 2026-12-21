@@ -149,7 +149,10 @@ namespace Planly {
             save_as_action.activate.connect (on_save_as_activated);
             add_action (save_as_action);
 
-            add_placeholder_action ("render-doc");
+            var render_action = new GLib.SimpleAction ("render-doc", null);
+            render_action.activate.connect (on_render_activated);
+            add_action (render_action);
+
             add_placeholder_action ("preferences");
 
             tool_action = new GLib.SimpleAction.stateful ("active-tool",
@@ -461,6 +464,47 @@ namespace Planly {
             }
         }
 
+        // Renders the current 3D view offscreen as a high-quality image.
+        private void on_render_activated ()
+        {
+            var dialog = new Gtk.FileDialog ();
+            dialog.title = _("Render 3D view");
+            dialog.accept_label = _("Render");
+            dialog.initial_name = Rendering3D.PhotoExporter.suggested_name (
+                controller.plan.title);
+            var filter = new Gtk.FileFilter ();
+            filter.name = _("PNG or JPG image");
+            filter.add_pattern ("*.png");
+            filter.add_pattern ("*.jpg");
+            filter.add_pattern ("*.jpeg");
+            dialog.default_filter = filter;
+            render_async.begin (dialog);
+        }
+
+        private async void render_async (Gtk.FileDialog dialog)
+        {
+            try {
+                var file = yield dialog.save (this, null);
+                string path = file.get_path ();
+                if (path == null) {
+                    return;
+                }
+                if (view_stack.visible_child_name != "view3d") {
+                    view_stack.visible_child_name = "view3d";
+                }
+                if (viewport == null) {
+                    report (_("The 3D view is not ready to render."));
+                    return;
+                }
+                viewport.render_photo_to (path);
+            } catch (GLib.Error error) {
+                if (error.code != GLib.IOError.CANCELLED) {
+                    report ("%s: %s".printf (_("Render failed"),
+                        error.message));
+                }
+            }
+        }
+
         private void add_placeholder_action (string name)
         {
             var action = new GLib.SimpleAction (name, null);
@@ -602,6 +646,13 @@ namespace Planly {
                 });
                 created.delete_requested.connect (() => {
                     controller.delete_selection ();
+                });
+                created.photo_rendered.connect ((path) => {
+                    report (_("Render saved: %s").printf (
+                        Path.get_basename (path)));
+                });
+                created.photo_failed.connect ((message) => {
+                    report (message);
                 });
                 created.context_failed.connect ((message) => {
                     GLib.Idle.add (() => {

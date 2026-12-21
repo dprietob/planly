@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 20:33+0100\n"
+"POT-Creation-Date: 2026-12-21 20:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -46,7 +46,7 @@ msgstr ""
 msgid "Open plan…"
 msgstr ""
 
-#: src/Window.vala:115 src/Window.vala:299
+#: src/Window.vala:115 src/Window.vala:302
 msgid "Save"
 msgstr ""
 
@@ -79,103 +79,124 @@ msgstr ""
 msgid "About Planly"
 msgstr ""
 
-#: src/Window.vala:128 src/Window.vala:428 data/ui/window.ui:94
+#: src/Window.vala:128 src/Window.vala:431 data/ui/window.ui:94
 msgid "Export"
 msgstr ""
 
-#: src/Window.vala:129
+#: src/Window.vala:129 src/Window.vala:472
 msgid "Render"
 msgstr ""
 
-#: src/Window.vala:227 src/Window.vala:248 src/Window.vala:375
+#: src/Window.vala:230 src/Window.vala:251 src/Window.vala:378
 msgid "Discard unsaved changes?"
 msgstr ""
 
-#: src/Window.vala:259 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:101
+#: src/Window.vala:262 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:101
 msgid "Open plan"
 msgstr ""
 
-#: src/Window.vala:260
+#: src/Window.vala:263
 msgid "Open"
 msgstr ""
 
-#: src/Window.vala:263 src/Window.vala:308
+#: src/Window.vala:266 src/Window.vala:311
 msgid "Planly project"
 msgstr ""
 
-#: src/Window.vala:275
+#: src/Window.vala:278
 msgid "Could not open the plan"
 msgstr ""
 
-#: src/Window.vala:298 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:107
+#: src/Window.vala:301 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:107
 msgid "Save plan"
 msgstr ""
 
-#: src/Window.vala:320
+#: src/Window.vala:323
 msgid "Could not save the plan"
 msgstr ""
 
-#: src/Window.vala:337
+#: src/Window.vala:340
 msgid "Plan saved"
 msgstr ""
 
-#: src/Window.vala:367
+#: src/Window.vala:370
 msgid "Plan opened"
 msgstr ""
 
-#: src/Window.vala:386
+#: src/Window.vala:389
 msgid "Your unsaved changes will be lost."
 msgstr ""
 
-#: src/Window.vala:387
+#: src/Window.vala:390
 msgid "Cancel"
 msgstr ""
 
-#: src/Window.vala:388
+#: src/Window.vala:391
 msgid "Discard"
 msgstr ""
 
-#: src/Window.vala:406
+#: src/Window.vala:409
 msgid "Untitled"
 msgstr ""
 
-#: src/Window.vala:408
+#: src/Window.vala:411
 #, c-format
 msgid "Project: %s"
 msgstr ""
 
-#: src/Window.vala:416
+#: src/Window.vala:419
 #, c-format
 msgid "%s (modified) — Planly"
 msgstr ""
 
-#: src/Window.vala:417
+#: src/Window.vala:420
 #, c-format
 msgid "%s — Planly"
 msgstr ""
 
-#: src/Window.vala:427 data/ui/shortcuts-dialog.ui:119
+#: src/Window.vala:430 data/ui/shortcuts-dialog.ui:119
 msgid "Export plan"
 msgstr ""
 
-#: src/Window.vala:433
+#: src/Window.vala:436
 msgid "PDF or JPG"
 msgstr ""
 
-#: src/Window.vala:453
+#: src/Window.vala:456
 msgid "Plan exported"
 msgstr ""
 
-#: src/Window.vala:459
+#: src/Window.vala:462
 msgid "Export failed"
 msgstr ""
 
-#: src/Window.vala:565
+#: src/Window.vala:471
+msgid "Render 3D view"
+msgstr ""
+
+#: src/Window.vala:476
+msgid "PNG or JPG image"
+msgstr ""
+
+#: src/Window.vala:496 src/modules/Rendering3D/SceneRenderer.vala:257
+msgid "The 3D view is not ready to render."
+msgstr ""
+
+#: src/Window.vala:502
+msgid "Render failed"
+msgstr ""
+
+#: src/Window.vala:609
 msgid "Units: Imperial"
 msgstr ""
 
-#: src/Window.vala:565 data/ui/window.ui:184
+#: src/Window.vala:609 data/ui/window.ui:184
 msgid "Units: Metric"
+msgstr ""
+
+#: src/Window.vala:651
+#, c-format
+msgid "Render saved: %s"
 msgstr ""
 
 #: src/modules/Domain/WallGraph.vala:318
@@ -1393,6 +1414,7 @@ msgid "Each %s must be an object."
 msgstr ""
 
 #: src/modules/Project/ProjectStore.vala:50
+#: src/modules/Rendering3D/PhotoExport.vala:86
 msgid "No file name was given."
 msgstr ""
 
@@ -1580,4 +1602,30 @@ msgstr ""
 
 #: data/io.github.dprietob.planly.metainfo.xml.in:35
 msgid "Initial release."
+msgstr ""
+
+#: src/modules/Rendering3D/PhotoExport.vala:90
+msgid "The rendered image is incomplete."
+msgstr ""
+
+#: src/modules/Rendering3D/PhotoExport.vala:107
+#: src/modules/Rendering3D/PhotoExport.vala:129
+msgid "Could not write the rendered image."
+msgstr ""
+
+#: src/modules/Rendering3D/PhotoExport.vala:116
+msgid "Could not render the image."
+msgstr ""
+
+#: src/modules/Rendering3D/PhotoExport.vala:124
+#, c-format
+msgid "Could not write the rendered image: %s"
+msgstr ""
+
+#: src/modules/Rendering3D/SceneRenderer.vala:292
+msgid "The GPU could not create an offscreen render target."
+msgstr ""
+
+#: src/modules/Rendering3D/SceneRenderer.vala:327
+msgid "The GPU returned no image for the render."
 msgstr ""

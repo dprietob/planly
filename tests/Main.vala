@@ -32,6 +32,7 @@ int main(string[] arguments)
     PlanlyTests.add_installation_tests();
     PlanlyTests.add_material_tests();
     PlanlyTests.add_solar_lighting_tests();
+    PlanlyTests.add_photo_export_tests();
 
     return GLib.Test.run();
 }
