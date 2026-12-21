@@ -93,9 +93,30 @@ namespace Planly.AssetImport {
             return parse (contents, Path.get_dirname (path), out error);
         }
 
+        // Parses OBJ text whose material libraries travel with the model
+        // (for example, decoded from a self-contained project asset).
+        // Material names in mtllib are matched against the supplied table
+        // keyed by the file name written in the OBJ.
+        public static ObjModel? parse_with_materials (string contents,
+            GLib.HashTable<string, string>? embedded_materials,
+            out string? error)
+        {
+            return parse_internal (contents, null, embedded_materials,
+                out error);
+        }
+
         // Parses OBJ text. material_directory may be null or empty when the
         // text has no mtllib; external materials are then ignored.
         public static ObjModel? parse (string contents, string? material_directory, out string? error)
+        {
+            return parse_internal (contents, material_directory, null,
+                out error);
+        }
+
+        private static ObjModel? parse_internal (string contents,
+            string? material_directory,
+            GLib.HashTable<string, string>? embedded_materials,
+            out string? error)
         {
             error = null;
 
@@ -178,7 +199,8 @@ namespace Planly.AssetImport {
                 return null;
             }
 
-            var materials = load_materials (material_files, material_directory);
+            var materials = load_materials (material_files,
+                material_directory, embedded_materials);
             var model = new ObjModel ();
             foreach (var builder in part_builders) {
                 builder.finish_normals ();
@@ -209,18 +231,27 @@ namespace Planly.AssetImport {
             return (float) double.parse (token);
         }
 
-        private static GLib.HashTable<string, Geometry.Vec3?> load_materials (string[] files, string? directory)
+        private static GLib.HashTable<string, Geometry.Vec3?> load_materials (
+            string[] files, string? directory,
+            GLib.HashTable<string, string>? embedded)
         {
             var materials = new GLib.HashTable<string, Geometry.Vec3?> (str_hash, str_equal);
-            if (directory == null || directory.length == 0) {
+            if (files.length == 0) {
                 return materials;
             }
 
             foreach (var file in files) {
-                string contents;
-                try {
-                    FileUtils.get_contents (Path.build_filename (directory, file), out contents);
-                } catch (FileError file_error) {
+                string? contents = null;
+                if (embedded != null && embedded.contains (file)) {
+                    contents = embedded.lookup (file);
+                } else if (directory != null && directory.length > 0) {
+                    try {
+                        FileUtils.get_contents (Path.build_filename (directory, file), out contents);
+                    } catch (FileError file_error) {
+                        continue;
+                    }
+                }
+                if (contents == null) {
                     continue;
                 }
 

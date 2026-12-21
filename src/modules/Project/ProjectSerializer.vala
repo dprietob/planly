@@ -80,6 +80,31 @@ namespace Planly.Project {
             builder.add_double_value (plan.crown_price_per_meter);
             builder.set_member_name ("sun_hour");
             builder.add_double_value (plan.sun_hour);
+            builder.set_member_name ("custom_finishes");
+            builder.begin_array ();
+            foreach (var material in plan.custom_finishes ()) {
+                builder.begin_object ();
+                builder.set_member_name ("id");
+                builder.add_string_value (material.id);
+                builder.set_member_name ("name");
+                builder.add_string_value (material.display_name);
+                builder.set_member_name ("category");
+                builder.add_string_value (
+                    FinishDefinition.category_key (material.category));
+                builder.set_member_name ("pattern");
+                builder.add_string_value (
+                    FinishDefinition.pattern_key (material.pattern));
+                builder.set_member_name ("red");
+                builder.add_double_value (material.red);
+                builder.set_member_name ("green");
+                builder.add_double_value (material.green);
+                builder.set_member_name ("blue");
+                builder.add_double_value (material.blue);
+                builder.set_member_name ("price_per_unit");
+                builder.add_double_value (material.price_per_unit);
+                builder.end_object ();
+            }
+            builder.end_array ();
             builder.end_object ();
 
             var state = plan.capture_state ();
@@ -182,6 +207,8 @@ namespace Planly.Project {
                 builder.add_double_value (item.rotation_degrees);
                 builder.set_member_name ("price");
                 builder.add_double_value (item.price);
+                builder.set_member_name ("model_id");
+                builder.add_string_value (item.model_id);
                 builder.end_object ();
             }
             builder.end_array ();
@@ -411,14 +438,20 @@ namespace Planly.Project {
                 return false;
             }
 
+            FinishMaterial[] custom_finishes;
+            if (!read_custom_finishes (plan_object, out custom_finishes,
+                out error)) {
+                return false;
+            }
+
             string floor_material = FinishCatalog.DEFAULT_FLOOR;
             if (plan_object.has_member ("floor_material_id")) {
                 if (!read_string (plan_object, "floor_material_id",
                     out floor_material, out error)) {
                     return false;
                 }
-                if (!FinishCatalog.is_valid_for (floor_material,
-                    FinishCategory.FLOOR)) {
+                if (!is_known_finish (floor_material, FinishCategory.FLOOR,
+                    custom_finishes)) {
                     error = _("The project uses an unknown floor finish.");
                     return false;
                 }
@@ -429,8 +462,8 @@ namespace Planly.Project {
                     out wall_material, out error)) {
                     return false;
                 }
-                if (!FinishCatalog.is_valid_for (wall_material,
-                    FinishCategory.WALL)) {
+                if (!is_known_finish (wall_material, FinishCategory.WALL,
+                    custom_finishes)) {
                     error = _("The project uses an unknown wall finish.");
                     return false;
                 }
@@ -447,8 +480,8 @@ namespace Planly.Project {
                     out skirting_material, out error)) {
                     return false;
                 }
-                if (!FinishCatalog.is_valid_for (skirting_material,
-                    FinishCategory.SKIRTING)) {
+                if (!is_known_finish (skirting_material,
+                    FinishCategory.SKIRTING, custom_finishes)) {
                     error = _("The project uses an unknown skirting finish.");
                     return false;
                 }
@@ -487,8 +520,8 @@ namespace Planly.Project {
                     out crown_material, out error)) {
                     return false;
                 }
-                if (!FinishCatalog.is_valid_for (crown_material,
-                    FinishCategory.CROWN)) {
+                if (!is_known_finish (crown_material,
+                    FinishCategory.CROWN, custom_finishes)) {
                     error = _("The project uses an unknown crown finish.");
                     return false;
                 }
@@ -540,6 +573,22 @@ namespace Planly.Project {
             if (!read_assets (root, out asset_refs, out error)) {
                 return false;
             }
+            var asset_hashes = new GLib.HashTable<string, bool> (
+                str_hash, str_equal);
+            foreach (var asset_ref in asset_refs) {
+                asset_hashes.insert (asset_ref.hash, true);
+            }
+            foreach (var item in state.furniture) {
+                if (item.model_id.length == 0
+                    || ModelDefinition.is_builtin_id (item.model_id)) {
+                    continue;
+                }
+                if (!asset_hashes.contains (item.model_id)) {
+                    error = _("Furniture %u references a model that is not embedded in the project.").printf (
+                        item.id);
+                    return false;
+                }
+            }
 
             var result = new FloorPlan ();
             result.title = title;
@@ -549,6 +598,9 @@ namespace Planly.Project {
             result.default_height = default_height;
             result.floor_price_per_square_meter = floor_price;
             result.wall_price_per_square_meter = wall_price;
+            foreach (var material in custom_finishes) {
+                result.register_custom_finish (material);
+            }
             result.floor_material_id = floor_material;
             result.wall_material_id = wall_material;
             result.skirting_enabled = skirting_enabled;
@@ -1038,6 +1090,7 @@ namespace Planly.Project {
                 double depth = 0.0;
                 double rotation = 0.0;
                 double price = 0.0;
+                string model_id = "";
                 if (!read_id (item, "id", out id, out error)
                     || !read_string (item, "kind", out kind_text, out error)
                     || !read_number (item, "x", out x, out error)
@@ -1046,6 +1099,12 @@ namespace Planly.Project {
                     || !read_number (item, "depth", out depth, out error)
                     || !read_number (item, "rotation", out rotation, out error)
                     || !read_number (item, "price", out price, out error)) {
+                    error = _("Furniture %u: %s").printf (index, error);
+                    return false;
+                }
+                if (item.has_member ("model_id")
+                    && !read_string (item, "model_id", out model_id,
+                        out error)) {
                     error = _("Furniture %u: %s").printf (index, error);
                     return false;
                 }
@@ -1079,6 +1138,13 @@ namespace Planly.Project {
                     error = _("Furniture %u has a negative price.").printf (id);
                     return false;
                 }
+                if (model_id.length > 0
+                    && !ModelDefinition.is_builtin_id (model_id)
+                    && !ProjectAsset.is_valid_hash (model_id)) {
+                    error = _("Furniture %u has an invalid model reference.").printf (
+                        id);
+                    return false;
+                }
                 seen_furniture_ids.insert (id, true);
                 furniture[index] = FurnitureState () {
                     id = id,
@@ -1088,7 +1154,8 @@ namespace Planly.Project {
                     width = width,
                     depth = depth,
                     rotation_degrees = rotation,
-                    price = price
+                    price = price,
+                    model_id = model_id
                 };
             }
 
@@ -1363,6 +1430,111 @@ namespace Planly.Project {
             state.next_installation_route_id = uint.max (next_route,
                 max_route + 1);
             return true;
+        }
+
+        private static bool read_custom_finishes (Json.Object plan_object,
+            out FinishMaterial[] materials, out string error)
+        {
+            materials = {};
+            error = "";
+            if (!plan_object.has_member ("custom_finishes")) {
+                return true;
+            }
+            Json.Array array;
+            if (!read_array (plan_object, "custom_finishes", out array,
+                out error)) {
+                return false;
+            }
+            var parsed = new GLib.GenericArray<FinishMaterial> ();
+            var seen = new GLib.HashTable<string, bool> (str_hash, str_equal);
+            for (uint index = 0; index < array.get_length (); index++) {
+                Json.Object item;
+                if (!array_object (array, index, "custom finish", out item,
+                    out error)) {
+                    return false;
+                }
+                string id = "";
+                string name = "";
+                string category_text = "";
+                string pattern_text = "";
+                double red = 0.0;
+                double green = 0.0;
+                double blue = 0.0;
+                double price = 0.0;
+                if (!read_string (item, "id", out id, out error)
+                    || !read_string (item, "name", out name, out error)
+                    || !read_string (item, "category", out category_text,
+                        out error)
+                    || !read_string (item, "pattern", out pattern_text,
+                        out error)
+                    || !read_number (item, "red", out red, out error)
+                    || !read_number (item, "green", out green, out error)
+                    || !read_number (item, "blue", out blue, out error)
+                    || !read_number (item, "price_per_unit", out price,
+                        out error)) {
+                    error = _("Custom finish %u: %s").printf (index, error);
+                    return false;
+                }
+                if (!ProjectAsset.is_valid_hash (id)) {
+                    error = _("Custom finish %u has an invalid id.").printf (index);
+                    return false;
+                }
+                if (seen.contains (id)) {
+                    error = _("Duplicate custom finish %s.").printf (id);
+                    return false;
+                }
+                FinishCategory category;
+                FinishPattern pattern;
+                if (!FinishDefinition.parse_category (category_text,
+                    out category)) {
+                    error = _("Custom finish %u has an unknown category.").printf (
+                        index);
+                    return false;
+                }
+                if (!FinishDefinition.parse_pattern (pattern_text,
+                    out pattern)) {
+                    error = _("Custom finish %u has an unknown pattern.").printf (
+                        index);
+                    return false;
+                }
+                if (name.strip ().length == 0 || name.length > 120) {
+                    error = _("Custom finish %u has an invalid name.").printf (index);
+                    return false;
+                }
+                if (red < 0.0 || red > 1.0 || green < 0.0 || green > 1.0
+                    || blue < 0.0 || blue > 1.0) {
+                    error = _("Custom finish %u has a color outside the 0..1 range.").printf (
+                        index);
+                    return false;
+                }
+                if (price < 0.0) {
+                    error = _("Custom finish %u has a negative price.").printf (index);
+                    return false;
+                }
+                seen.insert (id, true);
+                parsed.add (new FinishMaterial (id, category,
+                    (float) red, (float) green, (float) blue, pattern,
+                    price, name));
+            }
+            materials = new FinishMaterial[parsed.length];
+            for (uint index = 0; index < parsed.length; index++) {
+                materials[index] = parsed[index];
+            }
+            return true;
+        }
+
+        private static bool is_known_finish (string id,
+            FinishCategory category, FinishMaterial[] custom)
+        {
+            if (FinishCatalog.is_valid_for (id, category)) {
+                return true;
+            }
+            foreach (var material in custom) {
+                if (material.id == id) {
+                    return material.category == category;
+                }
+            }
+            return false;
         }
 
         private static bool read_assets (Json.Object root,

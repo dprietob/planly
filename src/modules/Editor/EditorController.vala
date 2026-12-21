@@ -140,7 +140,10 @@ namespace Planly.Editor {
             InstallationSystem.ELECTRICAL;
         private InstallationVertex[] route_draft = {};
         private FurnitureKind furniture_kind_value = FurnitureKind.RECTANGLE;
+        private string furniture_model_id_value = "";
         private bool auto_fit_furniture_value = true;
+        private GLib.HashTable<string, FinishDefinition> finish_definitions =
+            new GLib.HashTable<string, FinishDefinition> (str_hash, str_equal);
         private WallDraft? draft_value = null;
         private PlanState? draft_baseline = null;
         private GLib.GenericArray<ProjectAsset> assets =
@@ -203,6 +206,8 @@ namespace Planly.Editor {
 
             plan = new_plan;
             assets = new GLib.GenericArray<ProjectAsset> ();
+            finish_definitions = new GLib.HashTable<string, FinishDefinition> (
+                str_hash, str_equal);
             foreach (var asset in new_assets) {
                 if (asset == null) {
                     continue;
@@ -216,6 +221,19 @@ namespace Planly.Editor {
                 }
                 if (!duplicate) {
                     assets.add (asset);
+                    string? ignored_error;
+                    var finish = FinishDefinition.from_payload (asset.data,
+                        out ignored_error);
+                    if (finish != null && finish.hash == asset.hash) {
+                        finish_definitions.insert (finish.hash, finish);
+                        plan.register_custom_finish (finish.to_material ());
+                        continue;
+                    }
+                    var model = ModelDefinition.from_payload (asset.data,
+                        out ignored_error);
+                    if (model != null && model.hash == asset.hash) {
+                        plan.register_model (asset.hash, model);
+                    }
                 }
             }
             camera.set_plan_scale (plan.pixels_per_meter);
@@ -410,6 +428,98 @@ namespace Planly.Editor {
                 }
                 auto_fit_furniture_value = value;
                 changed ();
+            }
+        }
+
+        // Model placed by the furniture tool. Empty keeps plain 2D shapes.
+        public string furniture_model_id {
+            get {
+                return furniture_model_id_value;
+            }
+            set {
+                string normalized = value ?? "";
+                if (furniture_model_id_value == normalized) {
+                    return;
+                }
+                furniture_model_id_value = normalized;
+                changed ();
+            }
+        }
+
+        // Registers an already-imported model asset and embeds it in the
+        // project the first time it is actually used.
+        public void register_model (string model_id, ModelDefinition model)
+        {
+            if (model_id.length == 0 || model == null) {
+                return;
+            }
+            plan.register_model (model_id, model);
+            changed ();
+        }
+
+        public bool add_imported_model (ModelDefinition model)
+        {
+            if (model == null) {
+                return false;
+            }
+            plan.register_model (model.hash, model);
+            ensure_model_asset (model);
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        public bool add_imported_finish (FinishDefinition definition)
+        {
+            if (definition == null) {
+                return false;
+            }
+            finish_definitions.insert (definition.hash, definition);
+            plan.register_custom_finish (definition.to_material ());
+            ensure_finish_asset (definition);
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        private void ensure_model_asset (ModelDefinition model)
+        {
+            if (model == null || model.hash.length == 0) {
+                return;
+            }
+            foreach (var existing in assets) {
+                if (existing.hash == model.hash) {
+                    return;
+                }
+            }
+            var asset = new ProjectAsset (
+                "%s.model".printf (model.name), model.to_payload ());
+            assets.add (asset);
+        }
+
+        private void ensure_finish_asset (FinishDefinition definition)
+        {
+            if (definition == null) {
+                return;
+            }
+            foreach (var existing in assets) {
+                if (existing.hash == definition.hash) {
+                    return;
+                }
+            }
+            var asset = new ProjectAsset (
+                "%s.finish".printf (definition.name),
+                definition.to_payload ());
+            assets.add (asset);
+        }
+
+        // Ensures the payload of a custom finish used by the plan travels
+        // with the project, so another device can reinstall it.
+        private void ensure_finish_asset_for (string material_id)
+        {
+            var definition = finish_definitions.lookup (material_id);
+            if (definition != null) {
+                ensure_finish_asset (definition);
             }
         }
 
@@ -1385,7 +1495,23 @@ namespace Planly.Editor {
             double point_x = snap_to_grid (x);
             double point_y = snap_to_grid (y);
             var before = plan.capture_state ();
-            var item = plan.add_furniture (kind, point_x, point_y);
+            Furniture? item = null;
+            if (furniture_model_id_value.length > 0) {
+                var model = plan.model_lookup (furniture_model_id_value);
+                if (model == null || model.category != ModelCategory.FURNITURE) {
+                    error_reported (_("The selected model is not available."));
+                    return null;
+                }
+                item = plan.add_model_furniture (furniture_model_id_value,
+                    model, point_x, point_y);
+                if (item == null) {
+                    error_reported (_("The selected model cannot be placed as furniture."));
+                    return null;
+                }
+                ensure_model_asset (model);
+            } else {
+                item = plan.add_furniture (kind, point_x, point_y);
+            }
             if (auto_fit_furniture_value || Furniture.kind_requires_wall (kind)) {
                 plan.fit_furniture_to_wall (item, point_x, point_y);
             }
@@ -1526,6 +1652,33 @@ namespace Planly.Editor {
             var before = plan.capture_state ();
             if (!plan.set_furniture_price (item, price)) {
                 return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_furniture_model (Furniture item, string model_id)
+        {
+            if (item == null) {
+                return false;
+            }
+            string normalized = model_id ?? "";
+            ModelDefinition? model = null;
+            if (normalized.length > 0) {
+                model = plan.model_lookup (normalized);
+                if (model == null || model.category != ModelCategory.FURNITURE) {
+                    return false;
+                }
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_furniture_model (item, normalized, model)) {
+                return false;
+            }
+            if (model != null && normalized == model.hash) {
+                ensure_model_asset (model);
             }
             push_history (before, selected_wall_id (), selected_node_id (),
                 selected_opening_id (), selected_column_id (),
@@ -2311,7 +2464,7 @@ namespace Planly.Editor {
 
         public bool set_floor_material (string id)
         {
-            var material = FinishCatalog.lookup (id);
+            var material = plan.finish_lookup (id);
             if (material == null || material.category != FinishCategory.FLOOR) {
                 return false;
             }
@@ -2320,6 +2473,7 @@ namespace Planly.Editor {
             }
             plan.floor_material_id = id;
             plan.floor_price_per_square_meter = material.price_per_unit;
+            ensure_finish_asset_for (id);
             mark_modified ();
             changed ();
             return true;
@@ -2327,7 +2481,7 @@ namespace Planly.Editor {
 
         public bool set_wall_material (string id)
         {
-            var material = FinishCatalog.lookup (id);
+            var material = plan.finish_lookup (id);
             if (material == null || material.category != FinishCategory.WALL) {
                 return false;
             }
@@ -2336,6 +2490,7 @@ namespace Planly.Editor {
             }
             plan.wall_material_id = id;
             plan.wall_price_per_square_meter = material.price_per_unit;
+            ensure_finish_asset_for (id);
             mark_modified ();
             changed ();
             return true;
@@ -2358,7 +2513,7 @@ namespace Planly.Editor {
 
         public bool set_skirting_material (string id)
         {
-            var material = FinishCatalog.lookup (id);
+            var material = plan.finish_lookup (id);
             if (material == null
                 || material.category != FinishCategory.SKIRTING
                 || plan.skirting_material_id == id) {
@@ -2366,6 +2521,7 @@ namespace Planly.Editor {
             }
             plan.skirting_material_id = id;
             plan.skirting_price_per_meter = material.price_per_unit;
+            ensure_finish_asset_for (id);
             mark_modified ();
             changed ();
             return true;
@@ -2408,13 +2564,14 @@ namespace Planly.Editor {
 
         public bool set_crown_material (string id)
         {
-            var material = FinishCatalog.lookup (id);
+            var material = plan.finish_lookup (id);
             if (material == null || material.category != FinishCategory.CROWN
                 || plan.crown_material_id == id) {
                 return false;
             }
             plan.crown_material_id = id;
             plan.crown_price_per_meter = material.price_per_unit;
+            ensure_finish_asset_for (id);
             mark_modified ();
             changed ();
             return true;

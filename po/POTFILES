@@ -17,3 +17,5 @@ data/io.github.dprietob.planly.desktop.in
 data/io.github.dprietob.planly.metainfo.xml.in
 src/modules/Rendering3D/PhotoExport.vala
 src/modules/Rendering3D/SceneRenderer.vala
+src/modules/Domain/ModelDefinition.vala
+src/modules/Domain/FinishDefinition.vala

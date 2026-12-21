@@ -33,6 +33,13 @@ namespace Planly.Domain {
         public double rotation_degrees { get; internal set; default = 0.0; }
         public double price { get; internal set; default = 0.0; }
 
+        // Imported or bundled 3D model rendered in place of the generic
+        // primitive. Empty means a plain 2D shape extruded to a simple solid.
+        // The footprint is the model's normalized top-view convex hull, cached
+        // from the model catalogue so 2D picking works without the asset.
+        public string model_id { get; internal set; default = ""; }
+        public PlanPoint[] model_footprint { get; internal set; default = {}; }
+
         public Furniture (FurnitureKind kind, double x, double y)
         {
             Object (kind: kind);
@@ -109,10 +116,40 @@ namespace Planly.Domain {
         // Rectangles, paintings and shelves share a box outline; polygons use
         // an L-shaped footprint so the primitive is visibly different from a
         // rectangle while still being described by width and depth.
+        public bool has_model {
+            get {
+                return model_id.length > 0 && model_footprint.length >= 3;
+            }
+        }
+
+        // Replaces the cached model footprint. Does not touch dimensions or
+        // price, so the caller decides how a model switch affects placement.
+        public void apply_model_footprint (ModelDefinition model)
+        {
+            if (model == null) {
+                return;
+            }
+            PlanPoint[] copy = new PlanPoint[model.footprint.length];
+            for (int index = 0; index < model.footprint.length; index++) {
+                copy[index] = model.footprint[index];
+            }
+            model_footprint = copy;
+        }
+
         public PlanPoint[] local_outline ()
         {
             double half_width = width / 2.0;
             double half_depth = depth / 2.0;
+            if (has_model) {
+                PlanPoint[] scaled = new PlanPoint[model_footprint.length];
+                for (int index = 0; index < model_footprint.length; index++) {
+                    scaled[index] = {
+                        model_footprint[index].x * width,
+                        model_footprint[index].y * depth
+                    };
+                }
+                return scaled;
+            }
             if (kind == FurnitureKind.POLYGON) {
                 PlanPoint[] polygon = new PlanPoint[6];
                 polygon[0] = { -half_width, -half_depth };

@@ -35,6 +35,11 @@ namespace Planly.Domain {
         private double crown_price_value = 0.0;
         private double sun_hour_value = 12.0;
 
+        private GLib.HashTable<string, FinishMaterial> custom_finish_table =
+            new GLib.HashTable<string, FinishMaterial> (str_hash, str_equal);
+        private GLib.HashTable<string, ModelDefinition> model_table =
+            new GLib.HashTable<string, ModelDefinition> (str_hash, str_equal);
+
         private GLib.GenericArray<Column> column_list = new GLib.GenericArray<Column> ();
         private GLib.GenericArray<Furniture> furniture_list = new GLib.GenericArray<Furniture> ();
         private GLib.GenericArray<InstallationPoint> point_list =
@@ -134,7 +139,7 @@ namespace Planly.Domain {
                 return floor_material_value;
             }
             set {
-                if (FinishCatalog.is_valid_for (value, FinishCategory.FLOOR)) {
+                if (is_finish_valid (value, FinishCategory.FLOOR)) {
                     floor_material_value = value;
                 }
             }
@@ -145,7 +150,7 @@ namespace Planly.Domain {
                 return wall_material_value;
             }
             set {
-                if (FinishCatalog.is_valid_for (value, FinishCategory.WALL)) {
+                if (is_finish_valid (value, FinishCategory.WALL)) {
                     wall_material_value = value;
                 }
             }
@@ -153,14 +158,14 @@ namespace Planly.Domain {
 
         public FinishMaterial floor_material {
             owned get {
-                return FinishCatalog.material_or_default (floor_material_value,
+                return finish_material_or_default (floor_material_value,
                     FinishCategory.FLOOR);
             }
         }
 
         public FinishMaterial wall_material {
             owned get {
-                return FinishCatalog.material_or_default (wall_material_value,
+                return finish_material_or_default (wall_material_value,
                     FinishCategory.WALL);
             }
         }
@@ -179,7 +184,7 @@ namespace Planly.Domain {
                 return skirting_material_value;
             }
             set {
-                if (FinishCatalog.is_valid_for (value, FinishCategory.SKIRTING)) {
+                if (is_finish_valid (value, FinishCategory.SKIRTING)) {
                     skirting_material_value = value;
                 }
             }
@@ -221,7 +226,7 @@ namespace Planly.Domain {
                 return crown_material_value;
             }
             set {
-                if (FinishCatalog.is_valid_for (value, FinishCategory.CROWN)) {
+                if (is_finish_valid (value, FinishCategory.CROWN)) {
                     crown_material_value = value;
                 }
             }
@@ -264,16 +269,141 @@ namespace Planly.Domain {
 
         public FinishMaterial skirting_material {
             owned get {
-                return FinishCatalog.material_or_default (skirting_material_value,
+                return finish_material_or_default (skirting_material_value,
                     FinishCategory.SKIRTING);
             }
         }
 
         public FinishMaterial crown_material {
             owned get {
-                return FinishCatalog.material_or_default (crown_material_value,
+                return finish_material_or_default (crown_material_value,
                     FinishCategory.CROWN);
             }
+        }
+
+        // ---- Custom finishes and models -------------------------------
+
+        // Registers an imported finish in this project. Imported finishes
+        // use their payload SHA-256 as id, so the same file always maps to
+        // the same material in the library and in project files.
+        public void register_custom_finish (FinishMaterial material)
+        {
+            if (material == null || material.id.length == 0) {
+                return;
+            }
+            custom_finish_table.insert (material.id, material);
+        }
+
+        public FinishMaterial[] custom_finishes ()
+        {
+            var list = new GLib.GenericArray<FinishMaterial> ();
+            foreach (var material in custom_finish_table.get_values ()) {
+                list.add (material);
+            }
+            list.sort ((a, b) => strcmp (a.id, b.id));
+            FinishMaterial[] result = new FinishMaterial[list.length];
+            for (uint index = 0; index < list.length; index++) {
+                result[index] = list[index];
+            }
+            return result;
+        }
+
+        public FinishMaterial? finish_lookup (string id)
+        {
+            if (id.length == 0) {
+                return null;
+            }
+            var custom = custom_finish_table.lookup (id);
+            if (custom != null) {
+                return custom;
+            }
+            return FinishCatalog.lookup (id);
+        }
+
+        public FinishMaterial[] finishes_for_category (FinishCategory category)
+        {
+            FinishMaterial[] matches = {};
+            foreach (var material in FinishCatalog.for_category (category)) {
+                matches += material;
+            }
+            var custom = new GLib.GenericArray<FinishMaterial> ();
+            foreach (var material in custom_finish_table.get_values ()) {
+                if (material.category == category) {
+                    custom.add (material);
+                }
+            }
+            custom.sort ((a, b) => strcmp (a.id, b.id));
+            foreach (var material in custom) {
+                matches += material;
+            }
+            return matches;
+        }
+
+        public bool is_finish_valid (string id, FinishCategory category)
+        {
+            var material = finish_lookup (id);
+            return material != null && material.category == category;
+        }
+
+        public FinishMaterial finish_material_or_default (string id,
+            FinishCategory category)
+        {
+            var material = finish_lookup (id);
+            if (material != null && material.category == category) {
+                return material;
+            }
+            var fallback = finish_lookup (FinishCatalog.default_id (category));
+            if (fallback != null) {
+                return fallback;
+            }
+            var all = FinishCatalog.all ();
+            return all[0];
+        }
+
+        // Registers a model under a project-facing id: a SHA-256 asset hash
+        // for imported models or a "builtin:" id for bundled ones. Existing
+        // furniture referencing it refreshes its cached footprint.
+        public void register_model (string id, ModelDefinition model)
+        {
+            if (id.length == 0 || model == null) {
+                return;
+            }
+            model_table.insert (id, model);
+            foreach (var item in furniture_list) {
+                if (item.model_id == id) {
+                    item.apply_model_footprint (model);
+                }
+            }
+        }
+
+        public ModelDefinition? model_lookup (string id)
+        {
+            if (id.length == 0) {
+                return null;
+            }
+            var found = model_table.lookup (id);
+            if (found != null) {
+                return found;
+            }
+            if (ModelDefinition.is_builtin_id (id)) {
+                string? error;
+                var builtin = ModelDefinition.from_builtin (id, out error);
+                if (builtin != null) {
+                    model_table.insert (id, builtin);
+                }
+                return builtin;
+            }
+            return null;
+        }
+
+        // Returns the imported model attached to a furniture piece, or null
+        // when it is a plain 2D shape or the asset is missing.
+        public ModelDefinition? model_for_furniture (Furniture item)
+        {
+            if (item == null || item.model_id.length == 0) {
+                return null;
+            }
+            return model_lookup (item.model_id);
         }
 
         public Room[] rooms ()
@@ -422,6 +552,58 @@ namespace Planly.Domain {
             item.id = next_furniture_id++;
             furniture_list.add (item);
             return item;
+        }
+
+        public Furniture? add_model_furniture (string model_id,
+            ModelDefinition model, double x, double y)
+        {
+            if (model_id.length == 0 || model == null
+                || model.category != ModelCategory.FURNITURE) {
+                return null;
+            }
+            register_model (model_id, model);
+            var item = new Furniture.with_dimensions (FurnitureKind.RECTANGLE,
+                x, y,
+                model.width.clamp (Furniture.MINIMUM_SIZE, Furniture.MAXIMUM_SIZE),
+                model.depth.clamp (Furniture.MINIMUM_SIZE, Furniture.MAXIMUM_SIZE));
+            item.model_id = model_id;
+            item.apply_model_footprint (model);
+            item.price = model.price;
+            item.id = next_furniture_id++;
+            furniture_list.add (item);
+            return item;
+        }
+
+        public bool set_furniture_model (Furniture item, string model_id,
+            ModelDefinition? model)
+        {
+            if (item == null || !contains_furniture (item)) {
+                return false;
+            }
+            if (model_id.length == 0) {
+                if (item.model_id.length == 0) {
+                    return false;
+                }
+                item.model_id = "";
+                item.model_footprint = {};
+                return true;
+            }
+            if (model == null || model.category != ModelCategory.FURNITURE) {
+                return false;
+            }
+            if (item.model_id == model_id
+                && item.model_footprint.length == model.footprint.length) {
+                return false;
+            }
+            register_model (model_id, model);
+            item.model_id = model_id;
+            item.apply_model_footprint (model);
+            item.width = model.width.clamp (Furniture.MINIMUM_SIZE,
+                Furniture.MAXIMUM_SIZE);
+            item.depth = model.depth.clamp (Furniture.MINIMUM_SIZE,
+                Furniture.MAXIMUM_SIZE);
+            item.price = model.price;
+            return true;
         }
 
         public bool remove_furniture (Furniture item)
@@ -1010,7 +1192,8 @@ namespace Planly.Domain {
                     item.width,
                     item.depth,
                     item.rotation_degrees,
-                    item.price
+                    item.price,
+                    item.model_id
                 };
                 furniture_cursor++;
             }
@@ -1072,6 +1255,13 @@ namespace Planly.Domain {
                 item.id = furniture_state.id;
                 item.rotation_degrees = furniture_state.rotation_degrees;
                 item.price = furniture_state.price;
+                item.model_id = furniture_state.model_id;
+                if (item.model_id.length > 0) {
+                    var model = model_lookup (item.model_id);
+                    if (model != null) {
+                        item.apply_model_footprint (model);
+                    }
+                }
                 furniture_list.add (item);
             }
             next_furniture_id = state.next_furniture_id;

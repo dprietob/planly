@@ -28,6 +28,231 @@ namespace Planly.Project {
                 APPLICATION_ID, "library");
         }
 
+        // Parses an OBJ file, bundles its referenced MTL files and installs
+        // the self-contained model into the global library. The returned
+        // definition is immediately usable by the current project.
+        public bool import_model (string path, string? display_name,
+            ModelCategory category, double price,
+            out ModelDefinition? model, out string error)
+        {
+            model = null;
+            error = "";
+            string? parse_error;
+            var definition = ModelDefinition.from_file (path, display_name,
+                category, price, out parse_error);
+            if (definition == null) {
+                error = parse_error ?? _("The model could not be imported.");
+                return false;
+            }
+            uint8[] payload = definition.to_payload ();
+            if (!install_in_library (definition.hash, payload, out error)) {
+                return false;
+            }
+            model = definition;
+            return true;
+        }
+
+        // Reads a model back from the global library by its asset hash.
+        public ModelDefinition? library_model (string hash)
+        {
+            if (!ProjectAsset.is_valid_hash (hash)) {
+                return null;
+            }
+            string path = Path.build_filename (library_directory, hash);
+            if (!FileUtils.test (path, FileTest.EXISTS)) {
+                return null;
+            }
+            try {
+                uint8[] data;
+                if (!FileUtils.get_data (path, out data)
+                    || ProjectAsset.sha256_hex (data) != hash) {
+                    return null;
+                }
+                string? parse_error;
+                var model = ModelDefinition.from_payload (data, out parse_error);
+                if (model == null || model.hash != hash) {
+                    return null;
+                }
+                return model;
+            } catch (GLib.Error error) {
+                return null;
+            }
+        }
+
+        // Lists every valid imported model installed in the library. Other
+        // project assets and corrupted files are ignored so a damaged entry
+        // never hides the rest of the library.
+        public ModelDefinition[] library_models ()
+        {
+            var models = new GLib.GenericArray<ModelDefinition> ();
+            GLib.Dir? directory = null;
+            try {
+                directory = GLib.Dir.open (library_directory);
+            } catch (GLib.Error error) {
+                return {};
+            }
+            if (directory == null) {
+                return {};
+            }
+            string? name;
+            while ((name = directory.read_name ()) != null) {
+                if (!ProjectAsset.is_valid_hash (name)) {
+                    continue;
+                }
+                var model = library_model (name);
+                if (model != null) {
+                    models.add (model);
+                }
+            }
+            models.sort ((a, b) => {
+                int category_order = (int) a.category - (int) b.category;
+                if (category_order != 0) {
+                    return category_order;
+                }
+                int name_order = strcmp (a.name.down (), b.name.down ());
+                if (name_order != 0) {
+                    return name_order;
+                }
+                return strcmp (a.hash, b.hash);
+            });
+            ModelDefinition[] result = new ModelDefinition[models.length];
+            for (uint index = 0; index < models.length; index++) {
+                result[index] = models[index];
+            }
+            return result;
+        }
+
+        // Imports a custom finish descriptor and installs it into the
+        // global library. The payload hash doubles as the material id.
+        public bool import_finish (string path, out FinishDefinition? finish,
+            out string error)
+        {
+            finish = null;
+            error = "";
+            string? parse_error;
+            var definition = FinishDefinition.from_file (path, out parse_error);
+            if (definition == null) {
+                error = parse_error ?? _("The finish could not be imported.");
+                return false;
+            }
+            if (!install_in_library (definition.hash, definition.to_payload (),
+                out error)) {
+                return false;
+            }
+            finish = definition;
+            return true;
+        }
+
+        public FinishDefinition? library_finish (string hash)
+        {
+            if (!ProjectAsset.is_valid_hash (hash)) {
+                return null;
+            }
+            string path = Path.build_filename (library_directory, hash);
+            if (!FileUtils.test (path, FileTest.EXISTS)) {
+                return null;
+            }
+            try {
+                uint8[] data;
+                if (!FileUtils.get_data (path, out data)
+                    || ProjectAsset.sha256_hex (data) != hash) {
+                    return null;
+                }
+                string? parse_error;
+                var finish = FinishDefinition.from_payload (data, out parse_error);
+                if (finish == null || finish.hash != hash) {
+                    return null;
+                }
+                return finish;
+            } catch (GLib.Error error) {
+                return null;
+            }
+        }
+
+        public FinishDefinition[] library_finishes ()
+        {
+            var finishes = new GLib.GenericArray<FinishDefinition> ();
+            GLib.Dir? directory = null;
+            try {
+                directory = GLib.Dir.open (library_directory);
+            } catch (GLib.Error error) {
+                return {};
+            }
+            if (directory == null) {
+                return {};
+            }
+            string? name;
+            while ((name = directory.read_name ()) != null) {
+                if (!ProjectAsset.is_valid_hash (name)) {
+                    continue;
+                }
+                var finish = library_finish (name);
+                if (finish != null) {
+                    finishes.add (finish);
+                }
+            }
+            finishes.sort ((a, b) => {
+                int category_order = (int) a.category - (int) b.category;
+                if (category_order != 0) {
+                    return category_order;
+                }
+                int name_order = strcmp (a.name.down (), b.name.down ());
+                if (name_order != 0) {
+                    return name_order;
+                }
+                return strcmp (a.hash, b.hash);
+            });
+            FinishDefinition[] result = new FinishDefinition[finishes.length];
+            for (uint index = 0; index < finishes.length; index++) {
+                result[index] = finishes[index];
+            }
+            return result;
+        }
+
+        // Registers embedded or library-resolved model and finish assets in
+        // the loaded plan and verifies every model reference resolves.
+        private bool register_loaded_assets (FloorPlan plan,
+            ProjectAsset[] assets, out string error)
+        {
+            error = "";
+            foreach (var asset in assets) {
+                string? parse_error;
+                var finish = FinishDefinition.from_payload (asset.data,
+                    out parse_error);
+                if (finish != null && finish.hash == asset.hash) {
+                    plan.register_custom_finish (finish.to_material ());
+                    continue;
+                }
+                var model = ModelDefinition.from_payload (asset.data,
+                    out parse_error);
+                if (model != null && model.hash == asset.hash) {
+                    plan.register_model (asset.hash, model);
+                }
+            }
+            foreach (var item in plan.furniture ()) {
+                if (item.model_id.length == 0) {
+                    continue;
+                }
+                if (ModelDefinition.is_builtin_id (item.model_id)) {
+                    string? builtin_error;
+                    if (ModelDefinition.from_builtin (item.model_id,
+                        out builtin_error) == null) {
+                        error = _("Furniture %u uses a built-in model that is not available.").printf (
+                            item.id);
+                        return false;
+                    }
+                    continue;
+                }
+                if (!ProjectAsset.is_valid_hash (item.model_id)
+                    || plan.model_lookup (item.model_id) == null) {
+                    error = _("Furniture %u uses a model that is not embedded in the project.").printf (
+                        item.id);
+                    return false;
+                }
+            }
+            return true;
+        }
+
         // Appends the project extension when the user did not type it.
         public static string ensure_extension (string path)
         {
@@ -145,6 +370,9 @@ namespace Planly.Project {
                 loaded_assets += asset;
             }
 
+            if (!register_loaded_assets (loaded_plan, loaded_assets, out error)) {
+                return false;
+            }
             plan = loaded_plan;
             assets = loaded_assets;
             return true;

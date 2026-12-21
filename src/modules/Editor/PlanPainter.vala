@@ -361,10 +361,15 @@ namespace Planly.Editor {
                 bool is_hovered = state != null && item == state.hover_furniture
                     && !is_selected;
                 bool has_warning = false;
+                bool outside_room = false;
+                double overflow = 0.0;
                 foreach (var warning in warnings) {
                     if (warning.furniture_id == item.id) {
                         has_warning = true;
-                        break;
+                        if (warning.kind == PlanWarningKind.OUTSIDE_ROOM) {
+                            outside_room = true;
+                            overflow = Math.fmax (overflow, warning.overflow);
+                        }
                     }
                 }
 
@@ -375,11 +380,16 @@ namespace Planly.Editor {
                     cr.stroke_preserve ();
                 }
 
-                AppColor fill = is_selected
-                    ? palette.furniture_selected.with_alpha (0.28)
-                    : (is_hovered
-                        ? palette.furniture_hover.with_alpha (0.24)
-                        : palette.furniture_fill);
+                AppColor fill;
+                if (outside_room) {
+                    fill = palette.furniture_warning.with_alpha (0.38);
+                } else if (is_selected) {
+                    fill = palette.furniture_selected.with_alpha (0.28);
+                } else if (is_hovered) {
+                    fill = palette.furniture_hover.with_alpha (0.24);
+                } else {
+                    fill = palette.furniture_fill;
+                }
                 fill.apply (cr);
                 cr.fill_preserve ();
 
@@ -395,6 +405,23 @@ namespace Planly.Editor {
                     palette.furniture_warning.apply (cr);
                     cr.set_line_width (2.0);
                     cr.stroke ();
+                }
+                if (outside_room) {
+                    double min_screen_x = camera.to_screen_x (outline[0].x);
+                    double max_screen_x = min_screen_x;
+                    double min_screen_y = camera.to_screen_y (outline[0].y);
+                    foreach (var point in outline) {
+                        double screen_x = camera.to_screen_x (point.x);
+                        double screen_y = camera.to_screen_y (point.y);
+                        min_screen_x = Math.fmin (min_screen_x, screen_x);
+                        max_screen_x = Math.fmax (max_screen_x, screen_x);
+                        min_screen_y = Math.fmin (min_screen_y, screen_y);
+                    }
+                    draw_text (cr, _("Outside room by %s").printf (
+                        controller.units.format_excess (overflow)),
+                        (min_screen_x + max_screen_x) * 0.5,
+                        min_screen_y - 11.0,
+                        palette.furniture_warning, true, 11.0);
                 }
             }
         }

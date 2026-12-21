@@ -221,10 +221,39 @@ namespace Planly.Rendering3D {
                     linear_color (0.77f, 0.76f, 0.73f), mesh));
             }
 
+            var outside_ids = new GLib.HashTable<uint, bool> (
+                direct_hash, direct_equal);
+            foreach (var warning in PlanValidator.validate (plan)) {
+                if (warning.kind == PlanWarningKind.OUTSIDE_ROOM) {
+                    outside_ids.insert (warning.furniture_id, true);
+                }
+            }
             foreach (var item in plan.furniture ()) {
+                bool outside = outside_ids.contains (item.id);
+                var imported = plan.model_for_furniture (item);
+                if (imported != null) {
+                    string? model_error = null;
+                    var parsed = imported.parse_model (out model_error);
+                    if (parsed != null && !parsed.is_empty) {
+                        foreach (var part in parsed.parts) {
+                            var mesh = model_mesh (part.mesh, item, imported);
+                            if (mesh.index_count == 0) {
+                                continue;
+                            }
+                            var part_color = outside
+                                ? warning_furniture_color ()
+                                : model_part_color (part.diffuse_color);
+                            model.add (new ScenePart (ScenePartKind.FURNITURE,
+                                item.id, part_color, mesh));
+                        }
+                        continue;
+                    }
+                }
                 var mesh = furniture_mesh (item);
+                var color = outside ? warning_furniture_color ()
+                    : furniture_color (item.kind);
                 model.add (new ScenePart (ScenePartKind.FURNITURE, item.id,
-                    furniture_color (item.kind), mesh));
+                    color, mesh));
             }
 
             foreach (var point in plan.installation_points ()) {
@@ -618,6 +647,75 @@ namespace Planly.Rendering3D {
                 Geometry.Vec3 ((float) (width / 2.0), (float) (height / 2.0),
                     (float) (panel_thickness / 2.0)));
             return WallGeometry.box_mesh (box);
+        }
+
+        private static Geometry.Vec3 warning_furniture_color ()
+        {
+            return linear_color (0.88f, 0.16f, 0.12f);
+        }
+
+        // OBJ/MTL diffuse colours are authored in sRGB like the rest of the
+        // application palette, so they go through the same conversion.
+        private static Geometry.Vec3 model_part_color (Geometry.Vec3 diffuse)
+        {
+            float red = diffuse.x < 0.0f ? 0.0f : (diffuse.x > 1.0f ? 1.0f : diffuse.x);
+            float green = diffuse.y < 0.0f ? 0.0f : (diffuse.y > 1.0f ? 1.0f : diffuse.y);
+            float blue = diffuse.z < 0.0f ? 0.0f : (diffuse.z > 1.0f ? 1.0f : diffuse.z);
+            return linear_color (red, green, blue);
+        }
+
+        // Maps a model mesh into the plan's world coordinates: centered on
+        // the furniture footprint, scaled to its editable width/depth (height
+        // scales with the mean footprint scale to keep proportions sane),
+        // rotated and translated to the piece position.
+        private static MeshData model_mesh (MeshData source, Furniture item,
+            ModelDefinition model)
+        {
+            var mesh = new MeshData ();
+            if (source == null || source.vertex_count == 0) {
+                return mesh;
+            }
+            double source_width = model.width;
+            double source_depth = model.depth;
+            double source_height = model.height;
+            double scale_x = source_width > 1e-6 ? item.width / source_width : 1.0;
+            double scale_z = source_depth > 1e-6 ? item.depth / source_depth : 1.0;
+            double scale_y = (scale_x + scale_z) * 0.5;
+            double center_x = (model.model_min.x + model.model_max.x) * 0.5;
+            double center_z = (model.model_min.z + model.model_max.z) * 0.5;
+            double base_y = model.model_min.y;
+            double radians = item.rotation_degrees * Math.PI / 180.0;
+            float cosine = (float) Math.cos (radians);
+            float sine = (float) Math.sin (radians);
+
+            for (int vertex = 0; vertex < source.vertex_count; vertex++) {
+                var position = source.position_at (vertex);
+                var normal = source.normal_at (vertex);
+                var uv = source.texture_coordinate_at (vertex);
+                float local_x = (float) ((position.x - center_x) * scale_x);
+                float local_y = (float) ((position.y - base_y) * scale_y);
+                float local_z = (float) ((position.z - center_z) * scale_z);
+                float world_x = (float) item.x + local_x * cosine
+                    - local_z * sine;
+                float world_z = (float) item.y + local_x * sine
+                    + local_z * cosine;
+                float normal_x = source_width > 1e-6
+                    ? normal.x / (float) scale_x : normal.x;
+                float normal_y = source_height > 1e-6
+                    ? normal.y / (float) scale_y : normal.y;
+                float normal_z = source_depth > 1e-6
+                    ? normal.z / (float) scale_z : normal.z;
+                float rotated_x = normal_x * cosine - normal_z * sine;
+                float rotated_z = normal_x * sine + normal_z * cosine;
+                var transformed_normal = Geometry.Vec3 (rotated_x, normal_y,
+                    rotated_z).normalized ();
+                mesh.add_vertex (Geometry.Vec3 (world_x, local_y, world_z),
+                    transformed_normal, uv.u, uv.v);
+            }
+            for (int index = 0; index < source.index_count; index++) {
+                mesh.add_index (source.index_at (index));
+            }
+            return mesh;
         }
 
         private static MeshData furniture_mesh (Furniture item)

@@ -65,6 +65,8 @@ planly_sources = files(
   'src/modules/Domain/PolygonMath.vala',
   'src/modules/Domain/Furniture.vala',
   'src/modules/Domain/Material.vala',
+  'src/modules/Domain/ModelDefinition.vala',
+  'src/modules/Domain/FinishDefinition.vala',
   'src/modules/Domain/Installation.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
@@ -138,6 +140,8 @@ planly_test_sources = files(
   'src/modules/Domain/PolygonMath.vala',
   'src/modules/Domain/Furniture.vala',
   'src/modules/Domain/Material.vala',
+  'src/modules/Domain/ModelDefinition.vala',
+  'src/modules/Domain/FinishDefinition.vala',
   'src/modules/Domain/Installation.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
@@ -179,12 +183,14 @@ planly_test_sources = files(
   'tests/InstallationTest.vala',
   'tests/MaterialTest.vala',
   'tests/SolarLightingTest.vala',
+  'tests/ModelDefinitionTest.vala',
+  'tests/FinishDefinitionTest.vala',
   'tests/PhotoExportTest.vala',
 )
 
 planly_test_executable = executable(
   'planly-tests',
-  planly_test_sources + files('src/Config.vapi'),
+  planly_test_sources + planly_resources + files('src/Config.vapi'),
   dependencies: planly_dependencies,
   vala_args: [
     '--target-glib=2.76',

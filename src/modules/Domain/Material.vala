@@ -38,13 +38,15 @@ namespace Planly.Domain {
         public float blue { get; construct; }
         public FinishPattern pattern { get; construct; }
         public double price_per_unit { get; construct; }
+        public string display_name { get; construct; default = ""; }
 
         public FinishMaterial (string id, FinishCategory category, float red,
             float green, float blue, FinishPattern pattern,
-            double price_per_unit)
+            double price_per_unit, string display_name = "")
         {
             Object (id: id, category: category, red: red, green: green,
-                blue: blue, pattern: pattern, price_per_unit: price_per_unit);
+                blue: blue, pattern: pattern, price_per_unit: price_per_unit,
+                display_name: display_name);
         }
 
         public bool priced_per_area {
@@ -56,6 +58,9 @@ namespace Planly.Domain {
 
         public string label {
             owned get {
+                if (display_name.length > 0) {
+                    return display_name;
+                }
                 return FinishCatalog.label (id);
             }
         }

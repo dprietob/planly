@@ -55,6 +55,7 @@ namespace Planly.Domain {
         public double depth;
         public double rotation_degrees;
         public double price;
+        public string model_id;
     }
 
     // Immutable copy of the editable plan contents. The editor keeps one of
@@ -151,7 +152,8 @@ namespace Planly.Domain {
                     || !doubles_close (furniture[index].rotation_degrees,
                         other.furniture[index].rotation_degrees)
                     || !doubles_close (furniture[index].price,
-                        other.furniture[index].price)) {
+                        other.furniture[index].price)
+                    || furniture[index].model_id != other.furniture[index].model_id) {
                     return false;
                 }
             }
