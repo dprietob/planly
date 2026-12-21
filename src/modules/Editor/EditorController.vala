@@ -2309,6 +2309,147 @@ namespace Planly.Editor {
             changed ();
         }
 
+        public bool set_floor_material (string id)
+        {
+            var material = FinishCatalog.lookup (id);
+            if (material == null || material.category != FinishCategory.FLOOR) {
+                return false;
+            }
+            if (plan.floor_material_id == id) {
+                return false;
+            }
+            plan.floor_material_id = id;
+            plan.floor_price_per_square_meter = material.price_per_unit;
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        public bool set_wall_material (string id)
+        {
+            var material = FinishCatalog.lookup (id);
+            if (material == null || material.category != FinishCategory.WALL) {
+                return false;
+            }
+            if (plan.wall_material_id == id) {
+                return false;
+            }
+            plan.wall_material_id = id;
+            plan.wall_price_per_square_meter = material.price_per_unit;
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        public bool set_skirting_enabled (bool enabled)
+        {
+            if (plan.skirting_enabled == enabled) {
+                return false;
+            }
+            plan.skirting_enabled = enabled;
+            if (enabled && plan.skirting_price_per_meter <= 0.0) {
+                plan.skirting_price_per_meter =
+                    plan.skirting_material.price_per_unit;
+            }
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        public bool set_skirting_material (string id)
+        {
+            var material = FinishCatalog.lookup (id);
+            if (material == null
+                || material.category != FinishCategory.SKIRTING
+                || plan.skirting_material_id == id) {
+                return false;
+            }
+            plan.skirting_material_id = id;
+            plan.skirting_price_per_meter = material.price_per_unit;
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        public void set_skirting_height (double meters)
+        {
+            double previous = plan.skirting_height;
+            plan.skirting_height = meters;
+            if (plan.skirting_height != previous) {
+                mark_modified ();
+            }
+            changed ();
+        }
+
+        public void set_skirting_price_per_meter (double price)
+        {
+            double previous = plan.skirting_price_per_meter;
+            plan.skirting_price_per_meter = price;
+            if (plan.skirting_price_per_meter != previous) {
+                mark_modified ();
+            }
+            changed ();
+        }
+
+        public bool set_crown_enabled (bool enabled)
+        {
+            if (plan.crown_enabled == enabled) {
+                return false;
+            }
+            plan.crown_enabled = enabled;
+            if (enabled && plan.crown_price_per_meter <= 0.0) {
+                plan.crown_price_per_meter =
+                    plan.crown_material.price_per_unit;
+            }
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        public bool set_crown_material (string id)
+        {
+            var material = FinishCatalog.lookup (id);
+            if (material == null || material.category != FinishCategory.CROWN
+                || plan.crown_material_id == id) {
+                return false;
+            }
+            plan.crown_material_id = id;
+            plan.crown_price_per_meter = material.price_per_unit;
+            mark_modified ();
+            changed ();
+            return true;
+        }
+
+        public void set_crown_height (double meters)
+        {
+            double previous = plan.crown_height;
+            plan.crown_height = meters;
+            if (plan.crown_height != previous) {
+                mark_modified ();
+            }
+            changed ();
+        }
+
+        public void set_crown_price_per_meter (double price)
+        {
+            double previous = plan.crown_price_per_meter;
+            plan.crown_price_per_meter = price;
+            if (plan.crown_price_per_meter != previous) {
+                mark_modified ();
+            }
+            changed ();
+        }
+
+        public void set_sun_hour (double hour)
+        {
+            double previous = plan.sun_hour;
+            plan.sun_hour = hour;
+            if (plan.sun_hour != previous) {
+                mark_modified ();
+            }
+            changed ();
+        }
+
         public void set_unit_system (UnitSystem system)
         {
             units.use_system (system);

@@ -62,6 +62,7 @@ planly_sources = files(
   'src/modules/Domain/WallGraph.vala',
   'src/modules/Domain/PolygonMath.vala',
   'src/modules/Domain/Furniture.vala',
+  'src/modules/Domain/Material.vala',
   'src/modules/Domain/Installation.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
@@ -131,6 +132,7 @@ planly_test_sources = files(
   'src/modules/Domain/WallGraph.vala',
   'src/modules/Domain/PolygonMath.vala',
   'src/modules/Domain/Furniture.vala',
+  'src/modules/Domain/Material.vala',
   'src/modules/Domain/Installation.vala',
   'src/modules/Domain/FloorPlan.vala',
   'src/modules/Domain/PlanState.vala',
@@ -170,6 +172,7 @@ planly_test_sources = files(
   'tests/ProjectStoreTest.vala',
   'tests/SceneBuilderTest.vala',
   'tests/InstallationTest.vala',
+  'tests/MaterialTest.vala',
 )
 
 planly_test_executable = executable(

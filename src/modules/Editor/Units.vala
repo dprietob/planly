@@ -131,6 +131,14 @@ namespace Planly.Editor {
                 area_suffix ());
         }
 
+        // "20 €/m" or "6.10 €/ft" from a per-meter model value.
+        public string format_price_per_length (double price_per_meter)
+        {
+            return "%s/%s".printf (
+                format_price (display_price_per_length (price_per_meter)),
+                length_suffix ());
+        }
+
         // Currency unit shown next to an editable price field.
         public string price_suffix ()
         {

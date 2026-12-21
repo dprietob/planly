@@ -86,6 +86,16 @@ namespace Planly.Editor {
         private Adw.SpinRow orientation_row;
         private Adw.SpinRow floor_price_row;
         private Adw.SpinRow wall_price_row;
+        private Adw.ComboRow floor_material_row;
+        private Adw.ComboRow wall_material_row;
+        private Adw.SwitchRow skirting_enabled_row;
+        private Adw.ComboRow skirting_material_row;
+        private Adw.SpinRow skirting_height_row;
+        private Adw.SpinRow skirting_price_row;
+        private Adw.SwitchRow crown_enabled_row;
+        private Adw.ComboRow crown_material_row;
+        private Adw.SpinRow crown_height_row;
+        private Adw.SpinRow crown_price_row;
 
         private Adw.PreferencesGroup cost_group;
         private Adw.ActionRow cost_furniture_row;
@@ -94,6 +104,10 @@ namespace Planly.Editor {
         private Gtk.Label cost_floor_value;
         private Adw.ActionRow cost_wall_row;
         private Gtk.Label cost_wall_value;
+        private Adw.ActionRow cost_skirting_row;
+        private Gtk.Label cost_skirting_value;
+        private Adw.ActionRow cost_crown_row;
+        private Gtk.Label cost_crown_value;
         private Adw.ActionRow cost_installation_row;
         private Gtk.Label cost_installation_value;
         private Adw.ActionRow cost_total_row;
@@ -762,7 +776,169 @@ namespace Planly.Editor {
             });
             group.add (wall_price_row);
 
+            floor_material_row = build_material_row (FinishCategory.FLOOR,
+                _("Floor material"));
+            floor_material_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                var material = material_at (FinishCategory.FLOOR,
+                    floor_material_row.selected);
+                if (material != null) {
+                    controller.set_floor_material (material.id);
+                }
+            });
+            group.add (floor_material_row);
+
+            wall_material_row = build_material_row (FinishCategory.WALL,
+                _("Wall finish"));
+            wall_material_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                var material = material_at (FinishCategory.WALL,
+                    wall_material_row.selected);
+                if (material != null) {
+                    controller.set_wall_material (material.id);
+                }
+            });
+            group.add (wall_material_row);
+
+            skirting_enabled_row = new Adw.SwitchRow ();
+            skirting_enabled_row.title = _("Skirting board");
+            skirting_enabled_row.notify["active"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_skirting_enabled (skirting_enabled_row.active);
+            });
+            group.add (skirting_enabled_row);
+
+            skirting_material_row = build_material_row (
+                FinishCategory.SKIRTING, _("Skirting finish"));
+            skirting_material_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                var material = material_at (FinishCategory.SKIRTING,
+                    skirting_material_row.selected);
+                if (material != null) {
+                    controller.set_skirting_material (material.id);
+                }
+            });
+            group.add (skirting_material_row);
+
+            skirting_height_row = new Adw.SpinRow.with_range (0.02, 0.5, 0.01);
+            skirting_height_row.title = _("Skirting height");
+            skirting_height_row.digits = 2;
+            skirting_height_row.notify["value"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_skirting_height (
+                    controller.units.length_from_display (
+                        skirting_height_row.value));
+            });
+            group.add (skirting_height_row);
+
+            skirting_price_row = new Adw.SpinRow.with_range (0.0, 100000.0, 0.5);
+            skirting_price_row.title = _("Skirting price");
+            skirting_price_row.digits = 2;
+            skirting_price_row.notify["value"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_skirting_price_per_meter (
+                    controller.units.price_per_length_from_display (
+                        skirting_price_row.value));
+            });
+            group.add (skirting_price_row);
+
+            crown_enabled_row = new Adw.SwitchRow ();
+            crown_enabled_row.title = _("Crown moulding");
+            crown_enabled_row.notify["active"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_crown_enabled (crown_enabled_row.active);
+            });
+            group.add (crown_enabled_row);
+
+            crown_material_row = build_material_row (FinishCategory.CROWN,
+                _("Crown finish"));
+            crown_material_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                var material = material_at (FinishCategory.CROWN,
+                    crown_material_row.selected);
+                if (material != null) {
+                    controller.set_crown_material (material.id);
+                }
+            });
+            group.add (crown_material_row);
+
+            crown_height_row = new Adw.SpinRow.with_range (0.02, 0.5, 0.01);
+            crown_height_row.title = _("Crown height");
+            crown_height_row.digits = 2;
+            crown_height_row.notify["value"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_crown_height (
+                    controller.units.length_from_display (
+                        crown_height_row.value));
+            });
+            group.add (crown_height_row);
+
+            crown_price_row = new Adw.SpinRow.with_range (0.0, 100000.0, 0.5);
+            crown_price_row.title = _("Crown price");
+            crown_price_row.digits = 2;
+            crown_price_row.notify["value"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                controller.set_crown_price_per_meter (
+                    controller.units.price_per_length_from_display (
+                        crown_price_row.value));
+            });
+            group.add (crown_price_row);
+
             return group;
+        }
+
+        private Adw.ComboRow build_material_row (FinishCategory category,
+            string title)
+        {
+            var row = new Adw.ComboRow ();
+            row.title = title;
+            var names = new Gtk.StringList (null);
+            foreach (var material in FinishCatalog.for_category (category)) {
+                names.append (material.label);
+            }
+            row.model = names;
+            return row;
+        }
+
+        private static FinishMaterial? material_at (FinishCategory category,
+            uint index)
+        {
+            var materials = FinishCatalog.for_category (category);
+            if (index >= materials.length) {
+                return null;
+            }
+            return materials[index];
+        }
+
+        private static uint material_index (FinishCategory category, string id)
+        {
+            var materials = FinishCatalog.for_category (category);
+            for (uint index = 0; index < materials.length; index++) {
+                if (materials[index].id == id) {
+                    return index;
+                }
+            }
+            return 0;
         }
 
         private Adw.PreferencesGroup build_cost_group ()
@@ -787,6 +963,18 @@ namespace Planly.Editor {
             cost_wall_value = new Gtk.Label ("");
             cost_wall_row.add_suffix (cost_wall_value);
             group.add (cost_wall_row);
+
+            cost_skirting_row = new Adw.ActionRow ();
+            cost_skirting_row.title = _("Skirting");
+            cost_skirting_value = new Gtk.Label ("");
+            cost_skirting_row.add_suffix (cost_skirting_value);
+            group.add (cost_skirting_row);
+
+            cost_crown_row = new Adw.ActionRow ();
+            cost_crown_row.title = _("Crown moulding");
+            cost_crown_value = new Gtk.Label ("");
+            cost_crown_row.add_suffix (cost_crown_value);
+            group.add (cost_crown_row);
 
             cost_installation_row = new Adw.ActionRow ();
             cost_installation_row.title = _("Installations");
@@ -1022,6 +1210,37 @@ namespace Planly.Editor {
             wall_price_row.value = units.display_price_per_area (
                 controller.plan.wall_price_per_square_meter);
 
+            floor_material_row.selected = material_index (FinishCategory.FLOOR,
+                controller.plan.floor_material_id);
+            wall_material_row.selected = material_index (FinishCategory.WALL,
+                controller.plan.wall_material_id);
+
+            var plan = controller.plan;
+            skirting_enabled_row.active = plan.skirting_enabled;
+            skirting_material_row.selected = material_index (
+                FinishCategory.SKIRTING, plan.skirting_material_id);
+            skirting_material_row.visible = plan.skirting_enabled;
+            skirting_height_row.visible = plan.skirting_enabled;
+            skirting_height_row.subtitle = units.length_suffix ();
+            skirting_height_row.value = units.display_length (
+                plan.skirting_height);
+            skirting_price_row.visible = plan.skirting_enabled;
+            skirting_price_row.subtitle = units.length_rate_suffix ();
+            skirting_price_row.value = units.display_price_per_length (
+                plan.skirting_price_per_meter);
+
+            crown_enabled_row.active = plan.crown_enabled;
+            crown_material_row.selected = material_index (FinishCategory.CROWN,
+                plan.crown_material_id);
+            crown_material_row.visible = plan.crown_enabled;
+            crown_height_row.visible = plan.crown_enabled;
+            crown_height_row.subtitle = units.length_suffix ();
+            crown_height_row.value = units.display_length (plan.crown_height);
+            crown_price_row.visible = plan.crown_enabled;
+            crown_price_row.subtitle = units.length_rate_suffix ();
+            crown_price_row.value = units.display_price_per_length (
+                plan.crown_price_per_meter);
+
             update_warnings ();
             update_installation_warnings ();
 
@@ -1037,6 +1256,17 @@ namespace Planly.Editor {
                 units.format_area (estimate.wall_area),
                 units.format_price_per_area (estimate.wall_unit_price));
             cost_wall_value.label = units.format_price (estimate.wall_total);
+            cost_skirting_row.visible = controller.plan.skirting_enabled;
+            cost_skirting_row.subtitle = _("%s × %s").printf (
+                units.format_length (estimate.skirting_length),
+                units.format_price_per_length (estimate.skirting_unit_price));
+            cost_skirting_value.label = units.format_price (
+                estimate.skirting_total);
+            cost_crown_row.visible = controller.plan.crown_enabled;
+            cost_crown_row.subtitle = _("%s × %s").printf (
+                units.format_length (estimate.crown_length),
+                units.format_price_per_length (estimate.crown_unit_price));
+            cost_crown_value.label = units.format_price (estimate.crown_total);
             cost_installation_row.subtitle = _("%d points · %d routes").printf (
                 estimate.installation_point_count,
                 estimate.installation_route_count);

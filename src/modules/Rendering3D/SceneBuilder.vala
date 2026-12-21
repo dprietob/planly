@@ -14,7 +14,9 @@ namespace Planly.Rendering3D {
         WINDOW = 4,
         FURNITURE = 5,
         INSTALLATION_POINT = 6,
-        INSTALLATION_ROUTE = 7
+        INSTALLATION_ROUTE = 7,
+        SKIRTING = 8,
+        CROWN = 9
     }
 
     // One drawable solid of the plan in world coordinates: a mesh and the
@@ -27,12 +29,15 @@ namespace Planly.Rendering3D {
         public ScenePartKind kind { get; construct; }
         public uint source_id { get; construct; }
         public Geometry.Vec3 color { get; construct; }
+        public FinishPattern pattern { get; construct; default = FinishPattern.PLAIN; }
         public Geometry.MeshData mesh { get; private set; }
 
         public ScenePart (ScenePartKind kind, uint source_id,
-            Geometry.Vec3 color, Geometry.MeshData mesh)
+            Geometry.Vec3 color, Geometry.MeshData mesh,
+            FinishPattern pattern = FinishPattern.PLAIN)
         {
-            Object (kind: kind, source_id: source_id, color: color);
+            Object (kind: kind, source_id: source_id, color: color,
+                pattern: pattern);
             this.mesh = mesh;
         }
     }
@@ -133,6 +138,7 @@ namespace Planly.Rendering3D {
         public const float FURNITURE_PAINTING_ELEVATION = 1.10f;
         public const float FURNITURE_SHELF_HEIGHT = 1.60f;
         public const float OPENING_PANEL_THICKNESS = 0.05f;
+        public const float TRIM_THICKNESS = 0.018f;
 
         public static SceneModel build (FloorPlan plan)
         {
@@ -147,15 +153,33 @@ namespace Planly.Rendering3D {
                 }
                 var mesh = PolygonMesh.extrude (room.polygon (),
                     -FLOOR_THICKNESS, 0.0f);
+                var floor_finish = plan.floor_material;
                 model.add (new ScenePart (ScenePartKind.FLOOR, 0,
-                    linear_color (0.74f, 0.64f, 0.51f), mesh));
+                    finish_color (floor_finish), mesh,
+                    floor_finish.pattern));
             }
 
+            var wall_finish = plan.wall_material;
             foreach (var wall in plan.walls.walls ()) {
                 var openings = plan.walls.openings_on (wall);
                 var mesh = WallGeometry.wall_mesh (wall, openings);
                 model.add (new ScenePart (ScenePartKind.WALL, wall.id,
-                    linear_color (0.87f, 0.85f, 0.81f), mesh));
+                    finish_color (wall_finish), mesh, wall_finish.pattern));
+
+                if (plan.skirting_enabled) {
+                    var skirting = trim_mesh (wall, plan.skirting_height,
+                        true, plan.walls.openings_on (wall));
+                    model.add (new ScenePart (ScenePartKind.SKIRTING, wall.id,
+                        finish_color (plan.skirting_material), skirting,
+                        plan.skirting_material.pattern));
+                }
+                if (plan.crown_enabled) {
+                    var crown = trim_mesh (wall, plan.crown_height,
+                        false, new Opening[0]);
+                    model.add (new ScenePart (ScenePartKind.CROWN, wall.id,
+                        finish_color (plan.crown_material), crown,
+                        plan.crown_material.pattern));
+                }
             }
 
             foreach (var opening in plan.walls.openings ()) {
@@ -195,6 +219,83 @@ namespace Planly.Rendering3D {
             }
 
             return model;
+        }
+
+        // Skirting or crown run along both wall faces as thin strips. The
+        // skirting is broken at door openings; the crown uses the full
+        // wall length. Openings passed for the crown are empty.
+        private static MeshData trim_mesh (WallSegment wall, double height,
+            bool cut_doors, Opening[] openings)
+        {
+            var mesh = new MeshData ();
+            double length = wall.length;
+            if (length <= 1e-6 || height <= 1e-6) {
+                return mesh;
+            }
+            double unit_x = (wall.end.x - wall.start.x) / length;
+            double unit_y = (wall.end.y - wall.start.y) / length;
+            double left_x = -unit_y;
+            double left_y = unit_x;
+
+            double[] spans_start = {};
+            double[] spans_end = {};
+            if (cut_doors) {
+                double cursor = 0.0;
+                foreach (var opening in openings) {
+                    if (opening.kind != OpeningKind.DOOR) {
+                        continue;
+                    }
+                    double start = opening.start_offset.clamp (0.0, length);
+                    double end = opening.end_offset.clamp (0.0, length);
+                    if (start > cursor + 1e-6) {
+                        spans_start += cursor;
+                        spans_end += start;
+                    }
+                    cursor = Math.fmax (cursor, end);
+                }
+                if (cursor < length - 1e-6) {
+                    spans_start += cursor;
+                    spans_end += length;
+                }
+            } else {
+                spans_start += 0.0;
+                spans_end += length;
+            }
+
+            for (int span = 0; span < spans_start.length; span++) {
+                double span_start = spans_start[span];
+                double span_end = spans_end[span];
+                double span_length = span_end - span_start;
+                if (span_length <= 1e-6) {
+                    continue;
+                }
+                double along = (span_start + span_end) / 2.0;
+                double bottom = cut_doors ? 0.0 : wall.height - height;
+                double center_y = bottom + height / 2.0;
+                for (int side = -1; side <= 1; side += 2) {
+                    double lateral = side * (wall.thickness / 2.0
+                        + TRIM_THICKNESS / 2.0);
+                    double center_x = wall.start.x + unit_x * along
+                        + left_x * lateral;
+                    double center_y_plan = wall.start.y + unit_y * along
+                        + left_y * lateral;
+                    var box = new SolidBox (
+                        Geometry.Vec3 ((float) center_x, (float) center_y,
+                            (float) center_y_plan),
+                        Geometry.Vec3 ((float) unit_x, 0.0f, (float) unit_y),
+                        Geometry.Vec3 ((float) left_x, 0.0f, (float) left_y),
+                        Geometry.Vec3 ((float) (span_length / 2.0),
+                            (float) (height / 2.0),
+                            TRIM_THICKNESS / 2.0f));
+                    mesh.append (WallGeometry.box_mesh (box));
+                }
+            }
+            return mesh;
+        }
+
+        private static Geometry.Vec3 finish_color (FinishMaterial material)
+        {
+            return linear_color (material.red, material.green, material.blue);
         }
 
         // Small oriented-solid marker for an installation point, centered on

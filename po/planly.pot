@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 20:23+0100\n"
+"POT-Creation-Date: 2026-12-21 20:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,7 +54,7 @@ msgstr ""
 msgid "Save As…"
 msgstr ""
 
-#: src/Window.vala:119 src/modules/Editor/Inspector.vala:689
+#: src/Window.vala:119 src/modules/Editor/Inspector.vala:703
 #: data/ui/shortcuts-dialog.ui:92
 msgid "Project"
 msgstr ""
@@ -318,6 +318,70 @@ msgstr ""
 msgid "Electrical"
 msgstr ""
 
+#: src/modules/Domain/Material.vala:176
+msgid "Oak"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:178
+msgid "Walnut"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:180
+msgid "Marble"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:182
+msgid "Porcelain"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:184
+msgid "Grey laminate"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:186
+msgid "White paint"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:188
+msgid "Warm paint"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:190
+msgid "Sage paint"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:192
+msgid "Linen wallpaper"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:194
+msgid "Striped wallpaper"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:196
+msgid "White wall tiles"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:198
+msgid "White skirting"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:200
+msgid "Oak skirting"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:202
+msgid "Grey skirting"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:204
+msgid "White crown moulding"
+msgstr ""
+
+#: src/modules/Domain/Material.vala:206
+msgid "Oak crown moulding"
+msgstr ""
+
 #: src/modules/Editor/EditorController.vala:1048
 msgid "The wall is too short for its openings."
 msgstr ""
@@ -383,63 +447,63 @@ msgstr ""
 msgid "Blocks the door swing"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2324
+#: src/modules/Editor/EditorController.vala:2465
 #, c-format
 msgid "Door · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2328
+#: src/modules/Editor/EditorController.vala:2469
 #, c-format
 msgid "Window · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2333
+#: src/modules/Editor/EditorController.vala:2474
 #, c-format
 msgid "Column · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2357
+#: src/modules/Editor/EditorController.vala:2498
 #, c-format
 msgid "Wall · %s · %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2362
+#: src/modules/Editor/EditorController.vala:2503
 #, c-format
 msgid "Vertex · %s, %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2368
+#: src/modules/Editor/EditorController.vala:2509
 msgid "No walls yet"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2370
+#: src/modules/Editor/EditorController.vala:2511
 #, c-format
 msgid "%d wall"
 msgid_plural "%d walls"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/EditorController.vala:2377
+#: src/modules/Editor/EditorController.vala:2518
 msgid "No closed rooms"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2379
+#: src/modules/Editor/EditorController.vala:2520
 #, c-format
 msgid "%d room · %s"
 msgid_plural "%d rooms · %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/PlanPainter.vala:568
+#: src/modules/Editor/PlanPainter.vala:571
 #, c-format
 msgid "Route · %s"
 msgstr ""
 
-#: src/modules/Editor/PlanPainter.vala:849
+#: src/modules/Editor/PlanPainter.vala:852
 msgid "Draw walls with the Wall tool"
 msgstr ""
 
-#: src/modules/Editor/PlanPainter.vala:851
+#: src/modules/Editor/PlanPainter.vala:854
 msgid "Click to place a vertex, double-click to finish"
 msgstr ""
 
@@ -468,236 +532,282 @@ msgstr ""
 msgid "Untitled plan"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:110
+#: src/modules/Editor/Inspector.vala:124
 msgid "Properties"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:136
+#: src/modules/Editor/Inspector.vala:150
 msgid "Warnings"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:138
+#: src/modules/Editor/Inspector.vala:152
 msgid "Installation warnings"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:172 src/modules/Editor/Inspector.vala:561
+#: src/modules/Editor/Inspector.vala:186 src/modules/Editor/Inspector.vala:575
 #: data/ui/shortcuts-dialog.ui:41
 msgid "Wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:175 src/modules/Editor/Inspector.vala:646
+#: src/modules/Editor/Inspector.vala:189 src/modules/Editor/Inspector.vala:660
 msgid "Length"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:181
+#: src/modules/Editor/Inspector.vala:195
 msgid "Angle"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:188
+#: src/modules/Editor/Inspector.vala:202
 msgid "Thickness"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:194 src/modules/Editor/Inspector.vala:253
-#: src/modules/Editor/Inspector.vala:333 src/modules/Editor/Inspector.vala:607
+#: src/modules/Editor/Inspector.vala:208 src/modules/Editor/Inspector.vala:267
+#: src/modules/Editor/Inspector.vala:347 src/modules/Editor/Inspector.vala:621
 msgid "Height"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:205
+#: src/modules/Editor/Inspector.vala:219
 msgid "Vertex"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:208 src/modules/Editor/Inspector.vala:285
-#: src/modules/Editor/Inspector.vala:357 src/modules/Editor/Inspector.vala:579
+#: src/modules/Editor/Inspector.vala:222 src/modules/Editor/Inspector.vala:299
+#: src/modules/Editor/Inspector.vala:371 src/modules/Editor/Inspector.vala:593
 msgid "X"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:214 src/modules/Editor/Inspector.vala:297
-#: src/modules/Editor/Inspector.vala:369 src/modules/Editor/Inspector.vala:593
+#: src/modules/Editor/Inspector.vala:228 src/modules/Editor/Inspector.vala:311
+#: src/modules/Editor/Inspector.vala:383 src/modules/Editor/Inspector.vala:607
 msgid "Y"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:225
+#: src/modules/Editor/Inspector.vala:239
 msgid "Opening"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:228
+#: src/modules/Editor/Inspector.vala:242
 msgid "Offset"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:229
+#: src/modules/Editor/Inspector.vala:243
 msgid "From wall start"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:241 src/modules/Editor/Inspector.vala:309
-#: src/modules/Editor/Inspector.vala:381
+#: src/modules/Editor/Inspector.vala:255 src/modules/Editor/Inspector.vala:323
+#: src/modules/Editor/Inspector.vala:395
 msgid "Width"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:265
+#: src/modules/Editor/Inspector.vala:279
 msgid "Sill"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:282 data/ui/shortcuts-dialog.ui:62
+#: src/modules/Editor/Inspector.vala:296 data/ui/shortcuts-dialog.ui:62
 msgid "Column"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:321 src/modules/Editor/Inspector.vala:393
+#: src/modules/Editor/Inspector.vala:335 src/modules/Editor/Inspector.vala:407
 msgid "Depth"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:350 src/modules/Editor/Inspector.vala:774
+#: src/modules/Editor/Inspector.vala:364 src/modules/Editor/Inspector.vala:950
 #: data/ui/shortcuts-dialog.ui:69
 msgid "Furniture"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:353 src/modules/Editor/Inspector.vala:448
-#: src/modules/Editor/Inspector.vala:496 src/modules/Editor/Inspector.vala:555
+#: src/modules/Editor/Inspector.vala:367 src/modules/Editor/Inspector.vala:462
+#: src/modules/Editor/Inspector.vala:510 src/modules/Editor/Inspector.vala:569
 msgid "Type"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:405
+#: src/modules/Editor/Inspector.vala:419
 msgid "Rotation"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:418 src/modules/Editor/Inspector.vala:621
-#: src/modules/Editor/Inspector.vala:664
+#: src/modules/Editor/Inspector.vala:432 src/modules/Editor/Inspector.vala:635
+#: src/modules/Editor/Inspector.vala:678
 msgid "Price"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:429
+#: src/modules/Editor/Inspector.vala:443
 msgid "Fit to nearest wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:445
+#: src/modules/Editor/Inspector.vala:459
 msgid "New furniture"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:477
+#: src/modules/Editor/Inspector.vala:491
 msgid "Snap to walls"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:478
+#: src/modules/Editor/Inspector.vala:492
 msgid "Place free-standing items against the nearest wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:493 data/ui/shortcuts-dialog.ui:76
+#: src/modules/Editor/Inspector.vala:507 data/ui/shortcuts-dialog.ui:76
 msgid "Installation points"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:522 data/ui/shortcuts-dialog.ui:83
+#: src/modules/Editor/Inspector.vala:536 data/ui/shortcuts-dialog.ui:83
 msgid "Installation routes"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:523
+#: src/modules/Editor/Inspector.vala:537
 msgid "Click to add waypoints, double-click or press Enter to finish."
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:526 src/modules/Editor/Inspector.vala:642
+#: src/modules/Editor/Inspector.vala:540 src/modules/Editor/Inspector.vala:656
 msgid "System"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:552 src/modules/Editor/Inspector.vala:968
+#: src/modules/Editor/Inspector.vala:566 src/modules/Editor/Inspector.vala:1156
 msgid "Installation point"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:559
+#: src/modules/Editor/Inspector.vala:573
 msgid "Mount"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:562
+#: src/modules/Editor/Inspector.vala:576
 msgid "Ceiling"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:563
+#: src/modules/Editor/Inspector.vala:577
 msgid "Floor"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:639
+#: src/modules/Editor/Inspector.vala:653
 msgid "Installation route"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:650
+#: src/modules/Editor/Inspector.vala:664
 msgid "Radius"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:678
+#: src/modules/Editor/Inspector.vala:692
 msgid "Route cost"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:692
+#: src/modules/Editor/Inspector.vala:706
 msgid "Project title"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:703
+#: src/modules/Editor/Inspector.vala:717
 msgid "Default thickness"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:715
+#: src/modules/Editor/Inspector.vala:729
 msgid "Default height"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:727
+#: src/modules/Editor/Inspector.vala:741
 msgid "Orientation"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:728
+#: src/modules/Editor/Inspector.vala:742
 msgid "Bearing of the top of the plan"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:740
+#: src/modules/Editor/Inspector.vala:754
 msgid "Floor finish price"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:753
+#: src/modules/Editor/Inspector.vala:767
 msgid "Wall finish price"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:771
+#: src/modules/Editor/Inspector.vala:780
+msgid "Floor material"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:794
+msgid "Wall finish"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:808
+msgid "Skirting board"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:818
+msgid "Skirting finish"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:832
+msgid "Skirting height"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:845
+msgid "Skirting price"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:858 src/modules/Editor/Inspector.vala:974
+msgid "Crown moulding"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:868
+msgid "Crown finish"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:882
+msgid "Crown height"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:895
+msgid "Crown price"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:947
 msgid "Cost estimate"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:780
+#: src/modules/Editor/Inspector.vala:956
 msgid "Floor finishes"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:786
+#: src/modules/Editor/Inspector.vala:962
 msgid "Wall finishes"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:792
+#: src/modules/Editor/Inspector.vala:968
+msgid "Skirting"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:980
 msgid "Installations"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:798
+#: src/modules/Editor/Inspector.vala:986
 msgid "Estimated total"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:810 data/ui/shortcuts-dialog.ui:166
+#: src/modules/Editor/Inspector.vala:998 data/ui/shortcuts-dialog.ui:166
 msgid "Delete selection"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:926 data/ui/shortcuts-dialog.ui:48
+#: src/modules/Editor/Inspector.vala:1114 data/ui/shortcuts-dialog.ui:48
 msgid "Door"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:926 data/ui/shortcuts-dialog.ui:55
+#: src/modules/Editor/Inspector.vala:1114 data/ui/shortcuts-dialog.ui:55
 msgid "Window"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:1029
+#: src/modules/Editor/Inspector.vala:1248
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/Inspector.vala:1032
-#: src/modules/Editor/Inspector.vala:1036
+#: src/modules/Editor/Inspector.vala:1251
+#: src/modules/Editor/Inspector.vala:1255
+#: src/modules/Editor/Inspector.vala:1260
+#: src/modules/Editor/Inspector.vala:1266
 #, c-format
 msgid "%s × %s"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:1040
+#: src/modules/Editor/Inspector.vala:1270
 #, c-format
 msgid "%d points · %d routes"
 msgstr ""
@@ -883,335 +993,377 @@ msgstr ""
 msgid "The entry name is too long."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:289
+#: src/modules/Project/ProjectSerializer.vala:311
 #, c-format
 msgid "The project manifest is not valid JSON: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:297
-#: src/modules/Project/ProjectSerializer.vala:302
+#: src/modules/Project/ProjectSerializer.vala:319
+#: src/modules/Project/ProjectSerializer.vala:324
 msgid "The project manifest is not a JSON object."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:311
+#: src/modules/Project/ProjectSerializer.vala:333
 msgid "The file is not a Planly project."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:320
+#: src/modules/Project/ProjectSerializer.vala:342
 #, c-format
 msgid "This project was created by a newer version of Planly (format %lld)."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:325
+#: src/modules/Project/ProjectSerializer.vala:347
 #, c-format
 msgid "This project uses an unsupported format version (%lld)."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:345
+#: src/modules/Project/ProjectSerializer.vala:367
 msgid "The drawing scale is outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:360
+#: src/modules/Project/ProjectSerializer.vala:382
 msgid "The default wall thickness is outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:370
+#: src/modules/Project/ProjectSerializer.vala:392
 msgid "The default wall height is outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:379
+#: src/modules/Project/ProjectSerializer.vala:401
 msgid "The floor finish price cannot be negative."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:388
+#: src/modules/Project/ProjectSerializer.vala:410
 msgid "The wall finish price cannot be negative."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:627
+#: src/modules/Project/ProjectSerializer.vala:422
+msgid "The project uses an unknown floor finish."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:434
+msgid "The project uses an unknown wall finish."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:452
+msgid "The project uses an unknown skirting finish."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:463
+msgid "The skirting height is outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:474
+msgid "The skirting price cannot be negative."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:492
+msgid "The project uses an unknown crown finish."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:503
+msgid "The crown moulding height is outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:514
+msgid "The crown moulding price cannot be negative."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:525
+msgid "The solar hour is outside the supported range."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:776
 #, c-format
 msgid "Node %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:631
+#: src/modules/Project/ProjectSerializer.vala:780
 #, c-format
 msgid "Duplicate node id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:666
+#: src/modules/Project/ProjectSerializer.vala:815
 #, c-format
 msgid "Wall %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:670
+#: src/modules/Project/ProjectSerializer.vala:819
 #, c-format
 msgid "Duplicate wall id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:675
+#: src/modules/Project/ProjectSerializer.vala:824
 #, c-format
 msgid "Wall %u references a node that does not exist."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:679
+#: src/modules/Project/ProjectSerializer.vala:828
 #, c-format
 msgid "Wall %u starts and ends at the same node."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:683
+#: src/modules/Project/ProjectSerializer.vala:832
 #, c-format
 msgid "Wall %u is thinner than the minimum."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:687
+#: src/modules/Project/ProjectSerializer.vala:836
 #, c-format
 msgid "Wall %u is lower than the minimum."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:695
+#: src/modules/Project/ProjectSerializer.vala:844
 #, c-format
 msgid "Wall %u is too short."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:742
+#: src/modules/Project/ProjectSerializer.vala:891
 #, c-format
 msgid "Opening %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:746
+#: src/modules/Project/ProjectSerializer.vala:895
 #, c-format
 msgid "Duplicate opening id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:755
+#: src/modules/Project/ProjectSerializer.vala:904
 #, c-format
 msgid "Opening %u has unknown kind \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:760
+#: src/modules/Project/ProjectSerializer.vala:909
 #, c-format
 msgid "Opening %u references a wall that does not exist."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:765
+#: src/modules/Project/ProjectSerializer.vala:914
 #, c-format
 msgid "Opening %u is too narrow."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:769
+#: src/modules/Project/ProjectSerializer.vala:918
 #, c-format
 msgid "Opening %u is too low."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:773
+#: src/modules/Project/ProjectSerializer.vala:922
 #, c-format
 msgid "Opening %u has a negative sill."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:778
+#: src/modules/Project/ProjectSerializer.vala:927
 #, c-format
 msgid "Door %u must start at the floor."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:785
+#: src/modules/Project/ProjectSerializer.vala:934
 #, c-format
 msgid "Opening %u does not fit along its wall."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:789
+#: src/modules/Project/ProjectSerializer.vala:938
 #, c-format
 msgid "Opening %u is taller than its wall."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:798
+#: src/modules/Project/ProjectSerializer.vala:947
 #, c-format
 msgid "Opening %u overlaps another opening on the same wall."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:844
+#: src/modules/Project/ProjectSerializer.vala:993
 #, c-format
 msgid "Column %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:848
+#: src/modules/Project/ProjectSerializer.vala:997
 #, c-format
 msgid "Duplicate column id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:855
+#: src/modules/Project/ProjectSerializer.vala:1004
 #, c-format
 msgid "Column %u has dimensions outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:900
+#: src/modules/Project/ProjectSerializer.vala:1049
 #, c-format
 msgid "Furniture %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:904
+#: src/modules/Project/ProjectSerializer.vala:1053
 #, c-format
 msgid "Duplicate furniture id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:917
+#: src/modules/Project/ProjectSerializer.vala:1066
 #, c-format
 msgid "Furniture %u has unknown kind \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:925
+#: src/modules/Project/ProjectSerializer.vala:1074
 #, c-format
 msgid "Furniture %u has dimensions outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:930
+#: src/modules/Project/ProjectSerializer.vala:1079
 #, c-format
 msgid "Furniture %u has a negative price."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:977
+#: src/modules/Project/ProjectSerializer.vala:1126
 #, c-format
 msgid "Installation point %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:982
+#: src/modules/Project/ProjectSerializer.vala:1131
 #, c-format
 msgid "Duplicate installation point id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:987
+#: src/modules/Project/ProjectSerializer.vala:1136
 #, c-format
 msgid "Installation point %u has unknown kind \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:993
+#: src/modules/Project/ProjectSerializer.vala:1142
 #, c-format
 msgid "Installation point %u has unknown mount \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:999
+#: src/modules/Project/ProjectSerializer.vala:1148
 #, c-format
 msgid "Installation point %u has a height outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1004
+#: src/modules/Project/ProjectSerializer.vala:1153
 #, c-format
 msgid "Installation point %u has a negative price."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1047
-#: src/modules/Project/ProjectSerializer.vala:1075
+#: src/modules/Project/ProjectSerializer.vala:1196
+#: src/modules/Project/ProjectSerializer.vala:1224
 #, c-format
 msgid "Installation route %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1052
+#: src/modules/Project/ProjectSerializer.vala:1201
 #, c-format
 msgid "Duplicate installation route id %u."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1057
+#: src/modules/Project/ProjectSerializer.vala:1206
 #, c-format
 msgid "Installation route %u has unknown system \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1063
+#: src/modules/Project/ProjectSerializer.vala:1212
 #, c-format
 msgid "Installation route %u has a radius outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1068
+#: src/modules/Project/ProjectSerializer.vala:1217
 #, c-format
 msgid "Installation route %u has a negative price."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1080
+#: src/modules/Project/ProjectSerializer.vala:1229
 #, c-format
 msgid "Installation route %u needs at least two vertices."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1101
+#: src/modules/Project/ProjectSerializer.vala:1250
 #, c-format
 msgid "Installation route %u vertex %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1107
+#: src/modules/Project/ProjectSerializer.vala:1256
 #, c-format
 msgid "Installation route %u has a vertex height outside the supported range."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1241
+#: src/modules/Project/ProjectSerializer.vala:1390
 #, c-format
 msgid "Asset %u: %s"
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1245
+#: src/modules/Project/ProjectSerializer.vala:1394
 #, c-format
 msgid "Asset %u has an invalid SHA-256 hash."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1249
+#: src/modules/Project/ProjectSerializer.vala:1398
 #, c-format
 msgid "Asset %u has an empty name."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1253
+#: src/modules/Project/ProjectSerializer.vala:1402
 #, c-format
 msgid "Asset %u has a negative size."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1257
+#: src/modules/Project/ProjectSerializer.vala:1406
 #, c-format
 msgid "Duplicate asset %s in the manifest."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1273
-#: src/modules/Project/ProjectSerializer.vala:1292
-#: src/modules/Project/ProjectSerializer.vala:1328
-#: src/modules/Project/ProjectSerializer.vala:1358
-#: src/modules/Project/ProjectSerializer.vala:1380
+#: src/modules/Project/ProjectSerializer.vala:1422
+#: src/modules/Project/ProjectSerializer.vala:1441
+#: src/modules/Project/ProjectSerializer.vala:1460
+#: src/modules/Project/ProjectSerializer.vala:1496
+#: src/modules/Project/ProjectSerializer.vala:1526
+#: src/modules/Project/ProjectSerializer.vala:1548
 #, c-format
 msgid "Missing field \"%s\"."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1279
+#: src/modules/Project/ProjectSerializer.vala:1428
 #, c-format
 msgid "Field \"%s\" must be a string."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1298
+#: src/modules/Project/ProjectSerializer.vala:1447
+#, c-format
+msgid "Field \"%s\" must be a boolean."
+msgstr ""
+
+#: src/modules/Project/ProjectSerializer.vala:1466
 #, c-format
 msgid "Field \"%s\" must be an integer."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1315
+#: src/modules/Project/ProjectSerializer.vala:1483
 #, c-format
 msgid "Field \"%s\" must be a positive id."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1333
-#: src/modules/Project/ProjectSerializer.vala:1342
+#: src/modules/Project/ProjectSerializer.vala:1501
+#: src/modules/Project/ProjectSerializer.vala:1510
 #, c-format
 msgid "Field \"%s\" must be a number."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1346
+#: src/modules/Project/ProjectSerializer.vala:1514
 #, c-format
 msgid "Field \"%s\" must be a finite number."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1363
-#: src/modules/Project/ProjectSerializer.vala:1368
+#: src/modules/Project/ProjectSerializer.vala:1531
+#: src/modules/Project/ProjectSerializer.vala:1536
 #, c-format
 msgid "Field \"%s\" must be an object."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1385
-#: src/modules/Project/ProjectSerializer.vala:1390
+#: src/modules/Project/ProjectSerializer.vala:1553
+#: src/modules/Project/ProjectSerializer.vala:1558
 #, c-format
 msgid "Field \"%s\" must be an array."
 msgstr ""
 
-#: src/modules/Project/ProjectSerializer.vala:1403
-#: src/modules/Project/ProjectSerializer.vala:1408
+#: src/modules/Project/ProjectSerializer.vala:1571
+#: src/modules/Project/ProjectSerializer.vala:1576
 #, c-format
 msgid "Each %s must be an object."
 msgstr ""

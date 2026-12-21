@@ -58,6 +58,28 @@ namespace Planly.Project {
             builder.add_double_value (plan.floor_price_per_square_meter);
             builder.set_member_name ("wall_price_per_square_meter");
             builder.add_double_value (plan.wall_price_per_square_meter);
+            builder.set_member_name ("floor_material_id");
+            builder.add_string_value (plan.floor_material_id);
+            builder.set_member_name ("wall_material_id");
+            builder.add_string_value (plan.wall_material_id);
+            builder.set_member_name ("skirting_enabled");
+            builder.add_boolean_value (plan.skirting_enabled);
+            builder.set_member_name ("skirting_material_id");
+            builder.add_string_value (plan.skirting_material_id);
+            builder.set_member_name ("skirting_height");
+            builder.add_double_value (plan.skirting_height);
+            builder.set_member_name ("skirting_price_per_meter");
+            builder.add_double_value (plan.skirting_price_per_meter);
+            builder.set_member_name ("crown_enabled");
+            builder.add_boolean_value (plan.crown_enabled);
+            builder.set_member_name ("crown_material_id");
+            builder.add_string_value (plan.crown_material_id);
+            builder.set_member_name ("crown_height");
+            builder.add_double_value (plan.crown_height);
+            builder.set_member_name ("crown_price_per_meter");
+            builder.add_double_value (plan.crown_price_per_meter);
+            builder.set_member_name ("sun_hour");
+            builder.add_double_value (plan.sun_hour);
             builder.end_object ();
 
             var state = plan.capture_state ();
@@ -389,6 +411,122 @@ namespace Planly.Project {
                 return false;
             }
 
+            string floor_material = FinishCatalog.DEFAULT_FLOOR;
+            if (plan_object.has_member ("floor_material_id")) {
+                if (!read_string (plan_object, "floor_material_id",
+                    out floor_material, out error)) {
+                    return false;
+                }
+                if (!FinishCatalog.is_valid_for (floor_material,
+                    FinishCategory.FLOOR)) {
+                    error = _("The project uses an unknown floor finish.");
+                    return false;
+                }
+            }
+            string wall_material = FinishCatalog.DEFAULT_WALL;
+            if (plan_object.has_member ("wall_material_id")) {
+                if (!read_string (plan_object, "wall_material_id",
+                    out wall_material, out error)) {
+                    return false;
+                }
+                if (!FinishCatalog.is_valid_for (wall_material,
+                    FinishCategory.WALL)) {
+                    error = _("The project uses an unknown wall finish.");
+                    return false;
+                }
+            }
+            bool skirting_enabled = false;
+            if (plan_object.has_member ("skirting_enabled")
+                && !read_bool (plan_object, "skirting_enabled",
+                    out skirting_enabled, out error)) {
+                return false;
+            }
+            string skirting_material = FinishCatalog.DEFAULT_SKIRTING;
+            if (plan_object.has_member ("skirting_material_id")) {
+                if (!read_string (plan_object, "skirting_material_id",
+                    out skirting_material, out error)) {
+                    return false;
+                }
+                if (!FinishCatalog.is_valid_for (skirting_material,
+                    FinishCategory.SKIRTING)) {
+                    error = _("The project uses an unknown skirting finish.");
+                    return false;
+                }
+            }
+            double skirting_height = 0.08;
+            if (plan_object.has_member ("skirting_height")) {
+                if (!read_number (plan_object, "skirting_height",
+                    out skirting_height, out error)) {
+                    return false;
+                }
+                if (skirting_height < 0.02 || skirting_height > 0.50) {
+                    error = _("The skirting height is outside the supported range.");
+                    return false;
+                }
+            }
+            double skirting_price = 0.0;
+            if (plan_object.has_member ("skirting_price_per_meter")) {
+                if (!read_number (plan_object, "skirting_price_per_meter",
+                    out skirting_price, out error)) {
+                    return false;
+                }
+                if (skirting_price < 0.0) {
+                    error = _("The skirting price cannot be negative.");
+                    return false;
+                }
+            }
+            bool crown_enabled = false;
+            if (plan_object.has_member ("crown_enabled")
+                && !read_bool (plan_object, "crown_enabled",
+                    out crown_enabled, out error)) {
+                return false;
+            }
+            string crown_material = FinishCatalog.DEFAULT_CROWN;
+            if (plan_object.has_member ("crown_material_id")) {
+                if (!read_string (plan_object, "crown_material_id",
+                    out crown_material, out error)) {
+                    return false;
+                }
+                if (!FinishCatalog.is_valid_for (crown_material,
+                    FinishCategory.CROWN)) {
+                    error = _("The project uses an unknown crown finish.");
+                    return false;
+                }
+            }
+            double crown_height = 0.06;
+            if (plan_object.has_member ("crown_height")) {
+                if (!read_number (plan_object, "crown_height",
+                    out crown_height, out error)) {
+                    return false;
+                }
+                if (crown_height < 0.02 || crown_height > 0.50) {
+                    error = _("The crown moulding height is outside the supported range.");
+                    return false;
+                }
+            }
+            double crown_price = 0.0;
+            if (plan_object.has_member ("crown_price_per_meter")) {
+                if (!read_number (plan_object, "crown_price_per_meter",
+                    out crown_price, out error)) {
+                    return false;
+                }
+                if (crown_price < 0.0) {
+                    error = _("The crown moulding price cannot be negative.");
+                    return false;
+                }
+            }
+            double sun_hour = 12.0;
+            if (plan_object.has_member ("sun_hour")) {
+                if (!read_number (plan_object, "sun_hour", out sun_hour,
+                    out error)) {
+                    return false;
+                }
+                if (sun_hour < 0.0 || sun_hour > 24.0) {
+                    error = _("The solar hour is outside the supported range.");
+                    return false;
+                }
+            }
+
             Json.Object state_object;
             if (!read_object (root, "state", out state_object, out error)) {
                 return false;
@@ -411,6 +549,17 @@ namespace Planly.Project {
             result.default_height = default_height;
             result.floor_price_per_square_meter = floor_price;
             result.wall_price_per_square_meter = wall_price;
+            result.floor_material_id = floor_material;
+            result.wall_material_id = wall_material;
+            result.skirting_enabled = skirting_enabled;
+            result.skirting_material_id = skirting_material;
+            result.skirting_height = skirting_height;
+            result.skirting_price_per_meter = skirting_price;
+            result.crown_enabled = crown_enabled;
+            result.crown_material_id = crown_material;
+            result.crown_height = crown_height;
+            result.crown_price_per_meter = crown_price;
+            result.sun_hour = sun_hour;
             result.restore_state (state);
 
             plan = result;
@@ -1280,6 +1429,25 @@ namespace Planly.Project {
                 return false;
             }
             value = node.get_string ();
+            return true;
+        }
+
+        private static bool read_bool (Json.Object obj, string name,
+            out bool value, out string error)
+        {
+            value = false;
+            error = "";
+            if (!obj.has_member (name)) {
+                error = _("Missing field \"%s\".").printf (name);
+                return false;
+            }
+            var node = obj.get_member (name);
+            if (node == null || node.get_node_type () != Json.NodeType.VALUE
+                || node.get_value_type () != typeof (bool)) {
+                error = _("Field \"%s\" must be a boolean.").printf (name);
+                return false;
+            }
+            value = node.get_boolean ();
             return true;
         }
 

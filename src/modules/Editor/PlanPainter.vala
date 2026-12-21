@@ -147,7 +147,10 @@ namespace Planly.Editor {
                         camera.to_screen_y (polygon[index].y));
                 }
                 cr.close_path ();
-                palette.room_fill.apply (cr);
+                var floor_finish = controller.plan.floor_material;
+                AppColor room_fill = { floor_finish.red, floor_finish.green,
+                    floor_finish.blue, 0.30 };
+                room_fill.apply (cr);
                 cr.fill ();
 
                 // Room area, only when the room is big enough on screen to

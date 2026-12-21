@@ -30,6 +30,7 @@ int main(string[] arguments)
     PlanlyTests.add_project_store_tests();
     PlanlyTests.add_scene_builder_tests();
     PlanlyTests.add_installation_tests();
+    PlanlyTests.add_material_tests();
 
     return GLib.Test.run();
 }

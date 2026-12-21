@@ -23,6 +23,17 @@ namespace Planly.Domain {
         private double default_height_value = WallSegment.DEFAULT_HEIGHT;
         private double floor_price_value = 0.0;
         private double wall_price_value = 0.0;
+        private string floor_material_value = FinishCatalog.DEFAULT_FLOOR;
+        private string wall_material_value = FinishCatalog.DEFAULT_WALL;
+        private bool skirting_enabled_value = false;
+        private string skirting_material_value = FinishCatalog.DEFAULT_SKIRTING;
+        private double skirting_height_value = 0.08;
+        private double skirting_price_value = 0.0;
+        private bool crown_enabled_value = false;
+        private string crown_material_value = FinishCatalog.DEFAULT_CROWN;
+        private double crown_height_value = 0.06;
+        private double crown_price_value = 0.0;
+        private double sun_hour_value = 12.0;
 
         private GLib.GenericArray<Column> column_list = new GLib.GenericArray<Column> ();
         private GLib.GenericArray<Furniture> furniture_list = new GLib.GenericArray<Furniture> ();
@@ -112,6 +123,156 @@ namespace Planly.Domain {
                     return;
                 }
                 wall_price_value = Math.fmax (0.0, value);
+            }
+        }
+
+        // Selected finishes. The ids are stored in the project so a plan
+        // reopened elsewhere keeps its materials; their unit prices are the
+        // separate project rates above.
+        public string floor_material_id {
+            get {
+                return floor_material_value;
+            }
+            set {
+                if (FinishCatalog.is_valid_for (value, FinishCategory.FLOOR)) {
+                    floor_material_value = value;
+                }
+            }
+        }
+
+        public string wall_material_id {
+            get {
+                return wall_material_value;
+            }
+            set {
+                if (FinishCatalog.is_valid_for (value, FinishCategory.WALL)) {
+                    wall_material_value = value;
+                }
+            }
+        }
+
+        public FinishMaterial floor_material {
+            owned get {
+                return FinishCatalog.material_or_default (floor_material_value,
+                    FinishCategory.FLOOR);
+            }
+        }
+
+        public FinishMaterial wall_material {
+            owned get {
+                return FinishCatalog.material_or_default (wall_material_value,
+                    FinishCategory.WALL);
+            }
+        }
+
+        public bool skirting_enabled {
+            get {
+                return skirting_enabled_value;
+            }
+            set {
+                skirting_enabled_value = value;
+            }
+        }
+
+        public string skirting_material_id {
+            get {
+                return skirting_material_value;
+            }
+            set {
+                if (FinishCatalog.is_valid_for (value, FinishCategory.SKIRTING)) {
+                    skirting_material_value = value;
+                }
+            }
+        }
+
+        public double skirting_height {
+            get {
+                return skirting_height_value;
+            }
+            set {
+                if (value == value) {
+                    skirting_height_value = value.clamp (0.02, 0.50);
+                }
+            }
+        }
+
+        public double skirting_price_per_meter {
+            get {
+                return skirting_price_value;
+            }
+            set {
+                if (value == value) {
+                    skirting_price_value = Math.fmax (0.0, value);
+                }
+            }
+        }
+
+        public bool crown_enabled {
+            get {
+                return crown_enabled_value;
+            }
+            set {
+                crown_enabled_value = value;
+            }
+        }
+
+        public string crown_material_id {
+            get {
+                return crown_material_value;
+            }
+            set {
+                if (FinishCatalog.is_valid_for (value, FinishCategory.CROWN)) {
+                    crown_material_value = value;
+                }
+            }
+        }
+
+        public double crown_height {
+            get {
+                return crown_height_value;
+            }
+            set {
+                if (value == value) {
+                    crown_height_value = value.clamp (0.02, 0.50);
+                }
+            }
+        }
+
+        public double crown_price_per_meter {
+            get {
+                return crown_price_value;
+            }
+            set {
+                if (value == value) {
+                    crown_price_value = Math.fmax (0.0, value);
+                }
+            }
+        }
+
+        // Local solar time used by the lighting simulation, in hours from
+        // 0 to 24. Noon is the reference used for the day path.
+        public double sun_hour {
+            get {
+                return sun_hour_value;
+            }
+            set {
+                if (value == value) {
+                    sun_hour_value = value.clamp (0.0, 24.0);
+                }
+            }
+        }
+
+        public FinishMaterial skirting_material {
+            owned get {
+                return FinishCatalog.material_or_default (skirting_material_value,
+                    FinishCategory.SKIRTING);
+            }
+        }
+
+        public FinishMaterial crown_material {
+            owned get {
+                return FinishCatalog.material_or_default (crown_material_value,
+                    FinishCategory.CROWN);
             }
         }
 
