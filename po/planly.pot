@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:54+0100\n"
+"POT-Creation-Date: 2026-12-21 20:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,7 @@ msgstr ""
 msgid "Imperial (ft, in)"
 msgstr ""
 
-#: src/Window.vala:113 data/ui/window.ui:56 data/ui/shortcuts-dialog.ui:81
+#: src/Window.vala:113 data/ui/window.ui:56 data/ui/shortcuts-dialog.ui:95
 msgid "New plan"
 msgstr ""
 
@@ -46,7 +46,7 @@ msgstr ""
 msgid "Open plan…"
 msgstr ""
 
-#: src/Window.vala:115 src/Window.vala:297
+#: src/Window.vala:115 src/Window.vala:299
 msgid "Save"
 msgstr ""
 
@@ -54,8 +54,8 @@ msgstr ""
 msgid "Save As…"
 msgstr ""
 
-#: src/Window.vala:119 src/modules/Editor/Inspector.vala:456
-#: data/ui/shortcuts-dialog.ui:78
+#: src/Window.vala:119 src/modules/Editor/Inspector.vala:689
+#: data/ui/shortcuts-dialog.ui:92
 msgid "Project"
 msgstr ""
 
@@ -79,7 +79,7 @@ msgstr ""
 msgid "About Planly"
 msgstr ""
 
-#: src/Window.vala:128 src/Window.vala:426 data/ui/window.ui:94
+#: src/Window.vala:128 src/Window.vala:428 data/ui/window.ui:94
 msgid "Export"
 msgstr ""
 
@@ -87,94 +87,94 @@ msgstr ""
 msgid "Render"
 msgstr ""
 
-#: src/Window.vala:225 src/Window.vala:246 src/Window.vala:373
+#: src/Window.vala:227 src/Window.vala:248 src/Window.vala:375
 msgid "Discard unsaved changes?"
 msgstr ""
 
-#: src/Window.vala:257 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:87
+#: src/Window.vala:259 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:101
 msgid "Open plan"
 msgstr ""
 
-#: src/Window.vala:258
+#: src/Window.vala:260
 msgid "Open"
 msgstr ""
 
-#: src/Window.vala:261 src/Window.vala:306
+#: src/Window.vala:263 src/Window.vala:308
 msgid "Planly project"
 msgstr ""
 
-#: src/Window.vala:273
+#: src/Window.vala:275
 msgid "Could not open the plan"
 msgstr ""
 
-#: src/Window.vala:296 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:93
+#: src/Window.vala:298 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:107
 msgid "Save plan"
 msgstr ""
 
-#: src/Window.vala:318
+#: src/Window.vala:320
 msgid "Could not save the plan"
 msgstr ""
 
-#: src/Window.vala:335
+#: src/Window.vala:337
 msgid "Plan saved"
 msgstr ""
 
-#: src/Window.vala:365
+#: src/Window.vala:367
 msgid "Plan opened"
 msgstr ""
 
-#: src/Window.vala:384
+#: src/Window.vala:386
 msgid "Your unsaved changes will be lost."
 msgstr ""
 
-#: src/Window.vala:385
+#: src/Window.vala:387
 msgid "Cancel"
 msgstr ""
 
-#: src/Window.vala:386
+#: src/Window.vala:388
 msgid "Discard"
 msgstr ""
 
-#: src/Window.vala:404
+#: src/Window.vala:406
 msgid "Untitled"
 msgstr ""
 
-#: src/Window.vala:406
+#: src/Window.vala:408
 #, c-format
 msgid "Project: %s"
 msgstr ""
 
-#: src/Window.vala:414
+#: src/Window.vala:416
 #, c-format
 msgid "%s (modified) — Planly"
 msgstr ""
 
-#: src/Window.vala:415
+#: src/Window.vala:417
 #, c-format
 msgid "%s — Planly"
 msgstr ""
 
-#: src/Window.vala:425 data/ui/shortcuts-dialog.ui:105
+#: src/Window.vala:427 data/ui/shortcuts-dialog.ui:119
 msgid "Export plan"
 msgstr ""
 
-#: src/Window.vala:431
+#: src/Window.vala:433
 msgid "PDF or JPG"
 msgstr ""
 
-#: src/Window.vala:451
+#: src/Window.vala:453
 msgid "Plan exported"
 msgstr ""
 
-#: src/Window.vala:457
+#: src/Window.vala:459
 msgid "Export failed"
 msgstr ""
 
-#: src/Window.vala:552
+#: src/Window.vala:565
 msgid "Units: Imperial"
 msgstr ""
 
-#: src/Window.vala:552 data/ui/window.ui:184
+#: src/Window.vala:565 data/ui/window.ui:184
 msgid "Units: Metric"
 msgstr ""
 
@@ -318,111 +318,128 @@ msgstr ""
 msgid "Electrical"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:832
+#: src/modules/Editor/EditorController.vala:1048
 msgid "The wall is too short for its openings."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:886
+#: src/modules/Editor/EditorController.vala:1102
 msgid "The wall is too low for its openings."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:930
+#: src/modules/Editor/EditorController.vala:1153
 msgid "Place doors and windows on a wall."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:937
+#: src/modules/Editor/EditorController.vala:1160
 msgid "The wall is too short for this opening."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1156
+#: src/modules/Editor/EditorController.vala:1379
 msgid "Paintings and shelves need a wall."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1331
+#: src/modules/Editor/EditorController.vala:1554
 msgid "There are no walls to fit this item against."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1374
+#: src/modules/Editor/EditorController.vala:1884
+msgid "Wall-mounted points must sit on a wall"
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:1886
+msgid "Point is above the top of its wall"
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:1888
+msgid "Add walls before routing cables or pipes"
+msgstr ""
+
+#: src/modules/Editor/EditorController.vala:1913
 msgid "Painting must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1377
+#: src/modules/Editor/EditorController.vala:1916
 msgid "Shelf must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1379
+#: src/modules/Editor/EditorController.vala:1918
 msgid "Must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1381
+#: src/modules/Editor/EditorController.vala:1920
 #, c-format
 msgid "Outside the room by %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1384
+#: src/modules/Editor/EditorController.vala:1923
 msgid "Blocks a door"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1386
+#: src/modules/Editor/EditorController.vala:1925
 msgid "Obstructs a window"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1388
+#: src/modules/Editor/EditorController.vala:1927
 msgid "Blocks the door swing"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1731
+#: src/modules/Editor/EditorController.vala:2324
 #, c-format
 msgid "Door · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1735
+#: src/modules/Editor/EditorController.vala:2328
 #, c-format
 msgid "Window · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1740
+#: src/modules/Editor/EditorController.vala:2333
 #, c-format
 msgid "Column · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1751
+#: src/modules/Editor/EditorController.vala:2357
 #, c-format
 msgid "Wall · %s · %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1756
+#: src/modules/Editor/EditorController.vala:2362
 #, c-format
 msgid "Vertex · %s, %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1762
+#: src/modules/Editor/EditorController.vala:2368
 msgid "No walls yet"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1764
+#: src/modules/Editor/EditorController.vala:2370
 #, c-format
 msgid "%d wall"
 msgid_plural "%d walls"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/EditorController.vala:1771
+#: src/modules/Editor/EditorController.vala:2377
 msgid "No closed rooms"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1773
+#: src/modules/Editor/EditorController.vala:2379
 #, c-format
 msgid "%d room · %s"
 msgid_plural "%d rooms · %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/PlanPainter.vala:666
+#: src/modules/Editor/PlanPainter.vala:568
+#, c-format
+msgid "Route · %s"
+msgstr ""
+
+#: src/modules/Editor/PlanPainter.vala:849
 msgid "Draw walls with the Wall tool"
 msgstr ""
 
-#: src/modules/Editor/PlanPainter.vala:668
+#: src/modules/Editor/PlanPainter.vala:851
 msgid "Click to place a vertex, double-click to finish"
 msgstr ""
 
@@ -451,177 +468,238 @@ msgstr ""
 msgid "Untitled plan"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:84
+#: src/modules/Editor/Inspector.vala:110
 msgid "Properties"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:106
+#: src/modules/Editor/Inspector.vala:136
 msgid "Warnings"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:135 data/ui/shortcuts-dialog.ui:41
+#: src/modules/Editor/Inspector.vala:138
+msgid "Installation warnings"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:172 src/modules/Editor/Inspector.vala:561
+#: data/ui/shortcuts-dialog.ui:41
 msgid "Wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:138
+#: src/modules/Editor/Inspector.vala:175 src/modules/Editor/Inspector.vala:646
 msgid "Length"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:144
+#: src/modules/Editor/Inspector.vala:181
 msgid "Angle"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:151
+#: src/modules/Editor/Inspector.vala:188
 msgid "Thickness"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:157 src/modules/Editor/Inspector.vala:216
-#: src/modules/Editor/Inspector.vala:296
+#: src/modules/Editor/Inspector.vala:194 src/modules/Editor/Inspector.vala:253
+#: src/modules/Editor/Inspector.vala:333 src/modules/Editor/Inspector.vala:607
 msgid "Height"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:168
+#: src/modules/Editor/Inspector.vala:205
 msgid "Vertex"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:171 src/modules/Editor/Inspector.vala:248
-#: src/modules/Editor/Inspector.vala:320
+#: src/modules/Editor/Inspector.vala:208 src/modules/Editor/Inspector.vala:285
+#: src/modules/Editor/Inspector.vala:357 src/modules/Editor/Inspector.vala:579
 msgid "X"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:177 src/modules/Editor/Inspector.vala:260
-#: src/modules/Editor/Inspector.vala:332
+#: src/modules/Editor/Inspector.vala:214 src/modules/Editor/Inspector.vala:297
+#: src/modules/Editor/Inspector.vala:369 src/modules/Editor/Inspector.vala:593
 msgid "Y"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:188
+#: src/modules/Editor/Inspector.vala:225
 msgid "Opening"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:191
+#: src/modules/Editor/Inspector.vala:228
 msgid "Offset"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:192
+#: src/modules/Editor/Inspector.vala:229
 msgid "From wall start"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:204 src/modules/Editor/Inspector.vala:272
-#: src/modules/Editor/Inspector.vala:344
+#: src/modules/Editor/Inspector.vala:241 src/modules/Editor/Inspector.vala:309
+#: src/modules/Editor/Inspector.vala:381
 msgid "Width"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:228
+#: src/modules/Editor/Inspector.vala:265
 msgid "Sill"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:245 data/ui/shortcuts-dialog.ui:62
+#: src/modules/Editor/Inspector.vala:282 data/ui/shortcuts-dialog.ui:62
 msgid "Column"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:284 src/modules/Editor/Inspector.vala:356
+#: src/modules/Editor/Inspector.vala:321 src/modules/Editor/Inspector.vala:393
 msgid "Depth"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:313 src/modules/Editor/Inspector.vala:541
+#: src/modules/Editor/Inspector.vala:350 src/modules/Editor/Inspector.vala:774
 #: data/ui/shortcuts-dialog.ui:69
 msgid "Furniture"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:316 src/modules/Editor/Inspector.vala:411
+#: src/modules/Editor/Inspector.vala:353 src/modules/Editor/Inspector.vala:448
+#: src/modules/Editor/Inspector.vala:496 src/modules/Editor/Inspector.vala:555
 msgid "Type"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:368
+#: src/modules/Editor/Inspector.vala:405
 msgid "Rotation"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:381
+#: src/modules/Editor/Inspector.vala:418 src/modules/Editor/Inspector.vala:621
+#: src/modules/Editor/Inspector.vala:664
 msgid "Price"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:392
+#: src/modules/Editor/Inspector.vala:429
 msgid "Fit to nearest wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:408
+#: src/modules/Editor/Inspector.vala:445
 msgid "New furniture"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:440
+#: src/modules/Editor/Inspector.vala:477
 msgid "Snap to walls"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:441
+#: src/modules/Editor/Inspector.vala:478
 msgid "Place free-standing items against the nearest wall"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:459
-msgid "Project title"
+#: src/modules/Editor/Inspector.vala:493 data/ui/shortcuts-dialog.ui:76
+msgid "Installation points"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:470
-msgid "Default thickness"
+#: src/modules/Editor/Inspector.vala:522 data/ui/shortcuts-dialog.ui:83
+msgid "Installation routes"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:482
-msgid "Default height"
+#: src/modules/Editor/Inspector.vala:523
+msgid "Click to add waypoints, double-click or press Enter to finish."
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:494
-msgid "Orientation"
+#: src/modules/Editor/Inspector.vala:526 src/modules/Editor/Inspector.vala:642
+msgid "System"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:495
-msgid "Bearing of the top of the plan"
-msgstr ""
-
-#: src/modules/Editor/Inspector.vala:507
-msgid "Floor finish price"
-msgstr ""
-
-#: src/modules/Editor/Inspector.vala:520
-msgid "Wall finish price"
-msgstr ""
-
-#: src/modules/Editor/Inspector.vala:538
-msgid "Cost estimate"
-msgstr ""
-
-#: src/modules/Editor/Inspector.vala:547
-msgid "Floor finishes"
-msgstr ""
-
-#: src/modules/Editor/Inspector.vala:553
-msgid "Wall finishes"
+#: src/modules/Editor/Inspector.vala:552 src/modules/Editor/Inspector.vala:968
+msgid "Installation point"
 msgstr ""
 
 #: src/modules/Editor/Inspector.vala:559
+msgid "Mount"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:562
+msgid "Ceiling"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:563
+msgid "Floor"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:639
+msgid "Installation route"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:650
+msgid "Radius"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:678
+msgid "Route cost"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:692
+msgid "Project title"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:703
+msgid "Default thickness"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:715
+msgid "Default height"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:727
+msgid "Orientation"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:728
+msgid "Bearing of the top of the plan"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:740
+msgid "Floor finish price"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:753
+msgid "Wall finish price"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:771
+msgid "Cost estimate"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:780
+msgid "Floor finishes"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:786
+msgid "Wall finishes"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:792
+msgid "Installations"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:798
 msgid "Estimated total"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:571 data/ui/shortcuts-dialog.ui:152
+#: src/modules/Editor/Inspector.vala:810 data/ui/shortcuts-dialog.ui:166
 msgid "Delete selection"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:674 data/ui/shortcuts-dialog.ui:48
+#: src/modules/Editor/Inspector.vala:926 data/ui/shortcuts-dialog.ui:48
 msgid "Door"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:674 data/ui/shortcuts-dialog.ui:55
+#: src/modules/Editor/Inspector.vala:926 data/ui/shortcuts-dialog.ui:55
 msgid "Window"
 msgstr ""
 
-#: src/modules/Editor/Inspector.vala:739
+#: src/modules/Editor/Inspector.vala:1029
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/Inspector.vala:742 src/modules/Editor/Inspector.vala:746
+#: src/modules/Editor/Inspector.vala:1032
+#: src/modules/Editor/Inspector.vala:1036
 #, c-format
 msgid "%s × %s"
+msgstr ""
+
+#: src/modules/Editor/Inspector.vala:1040
+#, c-format
+msgid "%d points · %d routes"
 msgstr ""
 
 #: src/modules/Editor/ui/tool-bar.ui:16
@@ -648,7 +726,15 @@ msgstr ""
 msgid "Place furniture (Alt+6)"
 msgstr ""
 
-#: src/modules/Editor/ui/tool-bar.ui:106
+#: src/modules/Editor/ui/tool-bar.ui:100
+msgid "Place installation points (P)"
+msgstr ""
+
+#: src/modules/Editor/ui/tool-bar.ui:114
+msgid "Draw installation routes (R)"
+msgstr ""
+
+#: src/modules/Editor/ui/tool-bar.ui:134
 msgid "Fit plan to window (F)"
 msgstr ""
 
@@ -1206,15 +1292,15 @@ msgstr ""
 msgid "Main menu"
 msgstr ""
 
-#: data/ui/window.ui:198 data/ui/shortcuts-dialog.ui:122
+#: data/ui/window.ui:198 data/ui/shortcuts-dialog.ui:136
 msgid "Zoom out"
 msgstr ""
 
-#: data/ui/window.ui:211 data/ui/shortcuts-dialog.ui:128
+#: data/ui/window.ui:211 data/ui/shortcuts-dialog.ui:142
 msgid "Reset zoom"
 msgstr ""
 
-#: data/ui/window.ui:224 data/ui/shortcuts-dialog.ui:116
+#: data/ui/window.ui:224 data/ui/shortcuts-dialog.ui:130
 msgid "Zoom in"
 msgstr ""
 
@@ -1250,32 +1336,32 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:99
+#: data/ui/shortcuts-dialog.ui:113
 msgid "Save plan as"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:113
+#: data/ui/shortcuts-dialog.ui:127
 msgid "Plan"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:134
+#: data/ui/shortcuts-dialog.ui:148
 msgid "Fit plan to window"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:140
+#: data/ui/shortcuts-dialog.ui:154
 msgid "Undo"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:146
+#: data/ui/shortcuts-dialog.ui:160
 msgid "Redo"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:158
-msgid "Finish wall chain"
+#: data/ui/shortcuts-dialog.ui:172
+msgid "Finish wall chain or route"
 msgstr ""
 
-#: data/ui/shortcuts-dialog.ui:164
-msgid "Cancel wall / clear selection"
+#: data/ui/shortcuts-dialog.ui:178
+msgid "Cancel drawing / clear selection"
 msgstr ""
 
 #: data/io.github.dprietob.planly.desktop.in:2

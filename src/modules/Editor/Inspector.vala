@@ -41,6 +41,27 @@ namespace Planly.Editor {
         private Adw.ComboRow furniture_kind_row;
         private Adw.SwitchRow auto_fit_row;
 
+        private Adw.PreferencesGroup installation_point_tool_group;
+        private Adw.ComboRow installation_point_kind_row;
+        private Adw.PreferencesGroup installation_route_tool_group;
+        private Adw.ComboRow installation_route_system_row;
+
+        private Adw.PreferencesGroup installation_point_group;
+        private Adw.ActionRow installation_point_kind_row_info;
+        private Adw.ComboRow installation_point_mount_row;
+        private Adw.SpinRow installation_point_x_row;
+        private Adw.SpinRow installation_point_y_row;
+        private Adw.SpinRow installation_point_height_row;
+        private Adw.SpinRow installation_point_price_row;
+
+        private Adw.PreferencesGroup installation_route_group;
+        private Adw.ActionRow installation_route_system_row_info;
+        private Adw.ActionRow installation_route_length_row;
+        private Adw.SpinRow installation_route_radius_row;
+        private Adw.SpinRow installation_route_price_row;
+        private Adw.ActionRow installation_route_total_row;
+        private Gtk.Label installation_route_total_value;
+
         private Adw.PreferencesGroup furniture_group;
         private Adw.ActionRow furniture_type_row;
         private Adw.SpinRow furniture_x_row;
@@ -53,6 +74,9 @@ namespace Planly.Editor {
 
         private Adw.PreferencesGroup warnings_group;
         private GLib.GenericArray<Gtk.Widget> warning_rows =
+            new GLib.GenericArray<Gtk.Widget> ();
+        private Adw.PreferencesGroup installation_warnings_group;
+        private GLib.GenericArray<Gtk.Widget> installation_warning_rows =
             new GLib.GenericArray<Gtk.Widget> ();
 
         private Adw.PreferencesGroup project_group;
@@ -70,6 +94,8 @@ namespace Planly.Editor {
         private Gtk.Label cost_floor_value;
         private Adw.ActionRow cost_wall_row;
         private Gtk.Label cost_wall_value;
+        private Adw.ActionRow cost_installation_row;
+        private Gtk.Label cost_installation_value;
         private Adw.ActionRow cost_total_row;
         private Gtk.Label cost_total_value;
 
@@ -102,18 +128,29 @@ namespace Planly.Editor {
             column_group = build_column_group ();
             furniture_group = build_furniture_group ();
             furniture_tool_group = build_furniture_tool_group ();
+            installation_point_tool_group = build_installation_point_tool_group ();
+            installation_route_tool_group = build_installation_route_tool_group ();
+            installation_point_group = build_installation_point_group ();
+            installation_route_group = build_installation_route_group ();
             warnings_group = new Adw.PreferencesGroup ();
             warnings_group.title = _("Warnings");
+            installation_warnings_group = new Adw.PreferencesGroup ();
+            installation_warnings_group.title = _("Installation warnings");
             project_group = build_project_group ();
             cost_group = build_cost_group ();
 
             content.append (furniture_tool_group);
+            content.append (installation_point_tool_group);
+            content.append (installation_route_tool_group);
             content.append (wall_group);
             content.append (node_group);
             content.append (opening_group);
             content.append (column_group);
             content.append (furniture_group);
+            content.append (installation_point_group);
+            content.append (installation_route_group);
             content.append (warnings_group);
+            content.append (installation_warnings_group);
             content.append (project_group);
             content.append (cost_group);
             content.append (build_actions ());
@@ -450,6 +487,202 @@ namespace Planly.Editor {
             return group;
         }
 
+        private Adw.PreferencesGroup build_installation_point_tool_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Installation points");
+
+            installation_point_kind_row = new Adw.ComboRow ();
+            installation_point_kind_row.title = _("Type");
+            var kinds = new Gtk.StringList (null);
+            for (int index = 0; index <= (int) InstallationPointKind.PLUMBING_FIXTURE;
+                index++) {
+                kinds.append (InstallationPoint.kind_label (
+                    (InstallationPointKind) index));
+            }
+            installation_point_kind_row.model = kinds;
+            installation_point_kind_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                uint selected = installation_point_kind_row.selected;
+                if (selected <= (uint) InstallationPointKind.PLUMBING_FIXTURE) {
+                    controller.installation_point_kind =
+                        (InstallationPointKind) selected;
+                }
+            });
+            group.add (installation_point_kind_row);
+
+            return group;
+        }
+
+        private Adw.PreferencesGroup build_installation_route_tool_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Installation routes");
+            group.description = _("Click to add waypoints, double-click or press Enter to finish.");
+
+            installation_route_system_row = new Adw.ComboRow ();
+            installation_route_system_row.title = _("System");
+            var systems = new Gtk.StringList (null);
+            for (int index = 0; index <= (int) InstallationSystem.DRAINAGE;
+                index++) {
+                systems.append (InstallationRoute.system_label (
+                    (InstallationSystem) index));
+            }
+            installation_route_system_row.model = systems;
+            installation_route_system_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                uint selected = installation_route_system_row.selected;
+                if (selected <= (uint) InstallationSystem.DRAINAGE) {
+                    controller.installation_route_system =
+                        (InstallationSystem) selected;
+                }
+            });
+            group.add (installation_route_system_row);
+
+            return group;
+        }
+
+        private Adw.PreferencesGroup build_installation_point_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Installation point");
+
+            installation_point_kind_row_info = new Adw.ActionRow ();
+            installation_point_kind_row_info.title = _("Type");
+            group.add (installation_point_kind_row_info);
+
+            installation_point_mount_row = new Adw.ComboRow ();
+            installation_point_mount_row.title = _("Mount");
+            var mounts = new Gtk.StringList (null);
+            mounts.append (_("Wall"));
+            mounts.append (_("Ceiling"));
+            mounts.append (_("Floor"));
+            installation_point_mount_row.model = mounts;
+            installation_point_mount_row.notify["selected"].connect (() => {
+                if (updating || controller.selected_installation_point == null) {
+                    return;
+                }
+                uint selected = installation_point_mount_row.selected;
+                if (selected <= (uint) InstallationMount.FLOOR) {
+                    controller.set_installation_point_mount (
+                        controller.selected_installation_point,
+                        (InstallationMount) selected);
+                }
+            });
+            group.add (installation_point_mount_row);
+
+            installation_point_x_row = new Adw.SpinRow.with_range (-1000.0, 1000.0, 0.01);
+            installation_point_x_row.title = _("X");
+            installation_point_x_row.digits = 2;
+            installation_point_x_row.notify["value"].connect (() => {
+                if (updating || controller.selected_installation_point == null) {
+                    return;
+                }
+                var point = controller.selected_installation_point;
+                controller.set_installation_point_position (point,
+                    controller.units.length_from_display (
+                        installation_point_x_row.value), point.y, point.height);
+            });
+            group.add (installation_point_x_row);
+
+            installation_point_y_row = new Adw.SpinRow.with_range (-1000.0, 1000.0, 0.01);
+            installation_point_y_row.title = _("Y");
+            installation_point_y_row.digits = 2;
+            installation_point_y_row.notify["value"].connect (() => {
+                if (updating || controller.selected_installation_point == null) {
+                    return;
+                }
+                var point = controller.selected_installation_point;
+                controller.set_installation_point_position (point, point.x,
+                    controller.units.length_from_display (
+                        installation_point_y_row.value), point.height);
+            });
+            group.add (installation_point_y_row);
+
+            installation_point_height_row = new Adw.SpinRow.with_range (0.0, 20.0, 0.05);
+            installation_point_height_row.title = _("Height");
+            installation_point_height_row.digits = 2;
+            installation_point_height_row.notify["value"].connect (() => {
+                if (updating || controller.selected_installation_point == null) {
+                    return;
+                }
+                controller.set_installation_point_height (
+                    controller.selected_installation_point,
+                    controller.units.length_from_display (
+                        installation_point_height_row.value));
+            });
+            group.add (installation_point_height_row);
+
+            installation_point_price_row = new Adw.SpinRow.with_range (0.0, 1000000.0, 1.0);
+            installation_point_price_row.title = _("Price");
+            installation_point_price_row.digits = 2;
+            installation_point_price_row.notify["value"].connect (() => {
+                if (updating || controller.selected_installation_point == null) {
+                    return;
+                }
+                controller.set_installation_point_price (
+                    controller.selected_installation_point,
+                    installation_point_price_row.value);
+            });
+            group.add (installation_point_price_row);
+
+            return group;
+        }
+
+        private Adw.PreferencesGroup build_installation_route_group ()
+        {
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Installation route");
+
+            installation_route_system_row_info = new Adw.ActionRow ();
+            installation_route_system_row_info.title = _("System");
+            group.add (installation_route_system_row_info);
+
+            installation_route_length_row = new Adw.ActionRow ();
+            installation_route_length_row.title = _("Length");
+            group.add (installation_route_length_row);
+
+            installation_route_radius_row = new Adw.SpinRow.with_range (0.3, 25.0, 0.1);
+            installation_route_radius_row.title = _("Radius");
+            installation_route_radius_row.digits = 2;
+            installation_route_radius_row.notify["value"].connect (() => {
+                if (updating || controller.selected_installation_route == null) {
+                    return;
+                }
+                controller.set_installation_route_radius (
+                    controller.selected_installation_route,
+                    controller.units.thickness_from_display (
+                        installation_route_radius_row.value));
+            });
+            group.add (installation_route_radius_row);
+
+            installation_route_price_row = new Adw.SpinRow.with_range (0.0, 100000.0, 0.5);
+            installation_route_price_row.title = _("Price");
+            installation_route_price_row.digits = 2;
+            installation_route_price_row.notify["value"].connect (() => {
+                if (updating || controller.selected_installation_route == null) {
+                    return;
+                }
+                controller.set_installation_route_price_per_meter (
+                    controller.selected_installation_route,
+                    controller.units.price_per_length_from_display (
+                        installation_route_price_row.value));
+            });
+            group.add (installation_route_price_row);
+
+            installation_route_total_row = new Adw.ActionRow ();
+            installation_route_total_row.title = _("Route cost");
+            installation_route_total_value = new Gtk.Label ("");
+            installation_route_total_row.add_suffix (installation_route_total_value);
+            group.add (installation_route_total_row);
+
+            return group;
+        }
+
         private Adw.PreferencesGroup build_project_group ()
         {
             var group = new Adw.PreferencesGroup ();
@@ -555,6 +788,12 @@ namespace Planly.Editor {
             cost_wall_row.add_suffix (cost_wall_value);
             group.add (cost_wall_row);
 
+            cost_installation_row = new Adw.ActionRow ();
+            cost_installation_row.title = _("Installations");
+            cost_installation_value = new Gtk.Label ("");
+            cost_installation_row.add_suffix (cost_installation_value);
+            group.add (cost_installation_row);
+
             cost_total_row = new Adw.ActionRow ();
             cost_total_row.title = _("Estimated total");
             cost_total_row.add_css_class ("heading");
@@ -639,6 +878,8 @@ namespace Planly.Editor {
             var opening = controller.selected_opening;
             var column = controller.selected_column;
             var furniture = controller.selected_furniture;
+            var installation_point = controller.selected_installation_point;
+            var installation_route = controller.selected_installation_route;
 
             wall_group.visible = wall != null;
             node_group.visible = node != null;
@@ -646,8 +887,19 @@ namespace Planly.Editor {
             column_group.visible = column != null;
             furniture_group.visible = furniture != null;
             furniture_tool_group.visible = controller.tool == EditorTool.FURNITURE;
+            installation_point_tool_group.visible = controller.tool
+                == EditorTool.INSTALLATION_POINT;
+            installation_route_tool_group.visible = controller.tool
+                == EditorTool.INSTALLATION_ROUTE;
+            installation_point_group.visible = installation_point != null;
+            installation_route_group.visible = installation_route != null;
             delete_button.sensitive = wall != null || node != null || opening != null
-                || column != null || furniture != null;
+                || column != null || furniture != null
+                || installation_point != null || installation_route != null;
+            installation_point_kind_row.selected =
+                (uint) controller.installation_point_kind;
+            installation_route_system_row.selected =
+                (uint) controller.installation_route_system;
 
             if (wall != null) {
                 length_row.subtitle = units.length_suffix ();
@@ -712,6 +964,43 @@ namespace Planly.Editor {
                 furniture_price_row.value = furniture.price;
             }
 
+            if (installation_point != null) {
+                installation_point_group.title = _("Installation point");
+                installation_point_kind_row_info.subtitle =
+                    InstallationPoint.kind_label (installation_point.kind);
+                installation_point_mount_row.selected =
+                    (uint) installation_point.mount;
+                installation_point_x_row.subtitle = units.length_suffix ();
+                installation_point_x_row.value = units.display_length (
+                    installation_point.x);
+                installation_point_y_row.subtitle = units.length_suffix ();
+                installation_point_y_row.value = units.display_length (
+                    installation_point.y);
+                installation_point_height_row.subtitle = units.length_suffix ();
+                installation_point_height_row.value = units.display_length (
+                    installation_point.height);
+                installation_point_price_row.subtitle = units.price_suffix ();
+                installation_point_price_row.value = installation_point.price;
+            }
+
+            if (installation_route != null) {
+                installation_route_system_row_info.subtitle =
+                    InstallationRoute.system_label (installation_route.system);
+                installation_route_length_row.subtitle =
+                    units.format_length (installation_route.length ());
+                installation_route_radius_row.subtitle =
+                    units.thickness_suffix ();
+                installation_route_radius_row.value = units.display_thickness (
+                    installation_route.radius);
+                installation_route_price_row.subtitle =
+                    units.length_rate_suffix ();
+                installation_route_price_row.value =
+                    units.display_price_per_length (
+                        installation_route.price_per_meter);
+                installation_route_total_value.label =
+                    units.format_price (installation_route.total_price);
+            }
+
             furniture_kind_row.selected = (uint) controller.furniture_kind;
             auto_fit_row.active = controller.auto_fit_furniture;
 
@@ -734,6 +1023,7 @@ namespace Planly.Editor {
                 controller.plan.wall_price_per_square_meter);
 
             update_warnings ();
+            update_installation_warnings ();
 
             var estimate = controller.cost_estimate ();
             cost_furniture_row.subtitle = ngettext ("%d item", "%d items",
@@ -747,6 +1037,11 @@ namespace Planly.Editor {
                 units.format_area (estimate.wall_area),
                 units.format_price_per_area (estimate.wall_unit_price));
             cost_wall_value.label = units.format_price (estimate.wall_total);
+            cost_installation_row.subtitle = _("%d points · %d routes").printf (
+                estimate.installation_point_count,
+                estimate.installation_route_count);
+            cost_installation_value.label = units.format_price (
+                estimate.installation_total);
             cost_total_value.label = units.format_price (estimate.total);
 
             updating = false;
@@ -776,6 +1071,43 @@ namespace Planly.Editor {
                 });
                 warnings_group.add (row);
                 warning_rows.add (row);
+            }
+        }
+
+        private void update_installation_warnings ()
+        {
+            while (installation_warning_rows.length > 0) {
+                installation_warnings_group.remove (
+                    installation_warning_rows[0]);
+                installation_warning_rows.remove_index (0);
+            }
+
+            var warnings = controller.installation_warnings ();
+            installation_warnings_group.visible = warnings.length > 0;
+            foreach (var warning in warnings) {
+                var row = new Adw.ActionRow ();
+                row.title = controller.installation_warning_text (warning);
+                row.title_lines = 2;
+                row.add_prefix (new Gtk.Image.from_icon_name (
+                    "dialog-warning-symbolic"));
+                row.activatable = true;
+                uint point_id = warning.point_id;
+                uint route_id = warning.route_id;
+                row.activated.connect (() => {
+                    if (point_id != 0) {
+                        var point = controller.installation_point_by_id (point_id);
+                        if (point != null) {
+                            controller.select_installation_point (point);
+                        }
+                    } else if (route_id != 0) {
+                        var route = controller.installation_route_by_id (route_id);
+                        if (route != null) {
+                            controller.select_installation_route (route);
+                        }
+                    }
+                });
+                installation_warnings_group.add (row);
+                installation_warning_rows.add (row);
             }
         }
     }

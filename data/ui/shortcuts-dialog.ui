@@ -71,6 +71,20 @@
             <property name="accelerator">&lt;Alt&gt;6</property>
           </object>
         </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Installation points</property>
+            <property name="action-name">win.active-tool::point</property>
+            <property name="accelerator">&lt;Alt&gt;7</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Installation routes</property>
+            <property name="action-name">win.active-tool::route</property>
+            <property name="accelerator">&lt;Alt&gt;8</property>
+          </object>
+        </child>
       </object>
     </child>
     <child>
@@ -155,13 +169,13 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Finish wall chain</property>
+            <property name="title" translatable="yes">Finish wall chain or route</property>
             <property name="accelerator">Return</property>
           </object>
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="title" translatable="yes">Cancel wall / clear selection</property>
+            <property name="title" translatable="yes">Cancel drawing / clear selection</property>
             <property name="accelerator">Escape</property>
           </object>
         </child>

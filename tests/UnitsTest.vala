@@ -84,6 +84,11 @@ namespace PlanlyTests {
                 imperial.price_per_area_from_display (
                     imperial.display_price_per_area (20.0)), 0.000001));
             GLib.assert_true (imperial.format_price_per_area (20.0).contains ("€/ft²"));
+            GLib.assert_true (doubles_close (
+                imperial.price_per_length_from_display (
+                    imperial.display_price_per_length (4.0)), 4.0, 0.000001));
+            GLib.assert_true (imperial.length_rate_suffix () == "€/ft");
+            GLib.assert_true (new Units ().length_rate_suffix () == "€/m");
         });
 
         GLib.Test.add_func ("/units/switching_system", () => {

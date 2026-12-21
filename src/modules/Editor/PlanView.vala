@@ -32,6 +32,7 @@ namespace Planly.Editor {
         private Opening? dragged_opening = null;
         private Column? dragged_column = null;
         private Furniture? dragged_furniture = null;
+        private InstallationPoint? dragged_installation_point = null;
         private double drag_origin_x = 0.0;
         private double drag_origin_y = 0.0;
         private double drag_applied_x = 0.0;
@@ -118,7 +119,11 @@ namespace Planly.Editor {
             var secondary = new Gtk.GestureClick ();
             secondary.set_button (Gdk.BUTTON_SECONDARY);
             secondary.pressed.connect (() => {
-                controller.end_wall_chain ();
+                if (controller.is_drawing_route) {
+                    controller.cancel_installation_route_draft ();
+                } else {
+                    controller.end_wall_chain ();
+                }
             });
             add_controller (secondary);
 
@@ -175,6 +180,8 @@ namespace Planly.Editor {
             paint_state.hover_opening = null;
             paint_state.hover_column = null;
             paint_state.hover_furniture = null;
+            paint_state.hover_installation_point = null;
+            paint_state.hover_installation_route = null;
             paint_state.hover_wall = null;
 
             var node = controller.node_at (world_x, world_y);
@@ -193,7 +200,20 @@ namespace Planly.Editor {
                         if (furniture != null) {
                             paint_state.hover_furniture = furniture;
                         } else {
-                            paint_state.hover_wall = controller.wall_at (world_x, world_y);
+                            var point = controller.installation_point_at (
+                                world_x, world_y);
+                            if (point != null) {
+                                paint_state.hover_installation_point = point;
+                            } else {
+                                var route = controller.installation_route_at (
+                                    world_x, world_y);
+                                if (route != null) {
+                                    paint_state.hover_installation_route = route;
+                                } else {
+                                    paint_state.hover_wall = controller.wall_at (
+                                        world_x, world_y);
+                                }
+                            }
                         }
                     }
                 }
@@ -214,7 +234,9 @@ namespace Planly.Editor {
             if (paint_state.hover_node != null || paint_state.hover_wall != null
                 || paint_state.hover_opening != null
                 || paint_state.hover_column != null
-                || paint_state.hover_furniture != null) {
+                || paint_state.hover_furniture != null
+                || paint_state.hover_installation_point != null
+                || paint_state.hover_installation_route != null) {
                 set_cursor_from_name ("pointer");
             } else {
                 set_cursor_from_name ("default");
@@ -269,6 +291,15 @@ namespace Planly.Editor {
                 return;
             }
 
+            if (controller.tool == EditorTool.INSTALLATION_ROUTE) {
+                if (press_count >= 2) {
+                    controller.finish_installation_route ();
+                } else {
+                    controller.place_at (world_x, world_y);
+                }
+                return;
+            }
+
             if (controller.tool != EditorTool.SELECT) {
                 controller.place_at (world_x, world_y);
                 return;
@@ -299,6 +330,10 @@ namespace Planly.Editor {
                 drag_furniture_offset_x = dragged_furniture.x - world_x;
                 drag_furniture_offset_y = dragged_furniture.y - world_y;
                 controller.begin_edit ();
+            } else if (controller.selected_installation_point != null) {
+                dragged_installation_point =
+                    controller.selected_installation_point;
+                controller.begin_edit ();
             }
         }
 
@@ -311,7 +346,8 @@ namespace Planly.Editor {
         {
             if (dragged_node == null && dragged_wall == null
                 && dragged_opening == null && dragged_column == null
-                && dragged_furniture == null) {
+                && dragged_furniture == null
+                && dragged_installation_point == null) {
                 return;
             }
             dragged_node = null;
@@ -319,6 +355,7 @@ namespace Planly.Editor {
             dragged_opening = null;
             dragged_column = null;
             dragged_furniture = null;
+            dragged_installation_point = null;
             controller.finish_edit ();
             update_paint_state (cursor_world_x, cursor_world_y);
         }
@@ -370,6 +407,8 @@ namespace Planly.Editor {
                 paint_state.hover_opening = null;
                 paint_state.hover_column = null;
                 paint_state.hover_furniture = null;
+                paint_state.hover_installation_point = null;
+                paint_state.hover_installation_route = null;
             } else if (dragged_wall != null) {
                 double raw_delta_x = world_x - drag_origin_x;
                 double raw_delta_y = world_y - drag_origin_y;
@@ -405,6 +444,13 @@ namespace Planly.Editor {
                     target_x, target_y)) {
                     controller.move_furniture (dragged_furniture, target_x, target_y);
                 }
+                paint_state.show_snap = false;
+            } else if (dragged_installation_point != null) {
+                double target_x = EditorController.snap_to_grid (world_x);
+                double target_y = EditorController.snap_to_grid (world_y);
+                controller.move_installation_point (
+                    dragged_installation_point, target_x, target_y,
+                    dragged_installation_point.height);
                 paint_state.show_snap = false;
             } else if (controller.tool == EditorTool.WALL && controller.draft != null) {
                 controller.update_draft (world_x, world_y,
@@ -443,6 +489,8 @@ namespace Planly.Editor {
             paint_state.hover_opening = null;
             paint_state.hover_column = null;
             paint_state.hover_furniture = null;
+            paint_state.hover_installation_point = null;
+            paint_state.hover_installation_route = null;
         }
 
         private void on_leave ()
@@ -453,6 +501,8 @@ namespace Planly.Editor {
             paint_state.hover_opening = null;
             paint_state.hover_column = null;
             paint_state.hover_furniture = null;
+            paint_state.hover_installation_point = null;
+            paint_state.hover_installation_route = null;
             paint_state.show_snap = false;
             paint_state.snap = null;
             queue_draw ();
@@ -493,11 +543,19 @@ namespace Planly.Editor {
 
             switch (keyval) {
             case Gdk.Key.Delete:
+                controller.delete_selection ();
+                return true;
             case Gdk.Key.BackSpace:
+                if (controller.is_drawing_route) {
+                    controller.remove_last_installation_route_vertex ();
+                    return true;
+                }
                 controller.delete_selection ();
                 return true;
             case Gdk.Key.Escape:
-                if (controller.draft != null) {
+                if (controller.is_drawing_route) {
+                    controller.cancel_installation_route_draft ();
+                } else if (controller.draft != null) {
                     controller.end_wall_chain ();
                 } else {
                     controller.clear_selection ();
@@ -505,6 +563,10 @@ namespace Planly.Editor {
                 return true;
             case Gdk.Key.Return:
             case Gdk.Key.KP_Enter:
+                if (controller.is_drawing_route) {
+                    controller.finish_installation_route ();
+                    return true;
+                }
                 if (controller.draft != null) {
                     controller.commit_draft ();
                     controller.end_wall_chain ();
@@ -562,6 +624,20 @@ namespace Planly.Editor {
                     return true;
                 }
                 break;
+            case Gdk.Key.p:
+            case Gdk.Key.P:
+                if (!control) {
+                    controller.tool = EditorTool.INSTALLATION_POINT;
+                    return true;
+                }
+                break;
+            case Gdk.Key.r:
+            case Gdk.Key.R:
+                if (!control) {
+                    controller.tool = EditorTool.INSTALLATION_ROUTE;
+                    return true;
+                }
+                break;
             case Gdk.Key.f:
             case Gdk.Key.F:
                 if (!control) {
@@ -603,6 +679,14 @@ namespace Planly.Editor {
                 var item = controller.selected_furniture;
                 controller.begin_edit ();
                 controller.move_furniture (item, item.x + delta_x, item.y + delta_y);
+                controller.finish_edit ();
+                return true;
+            }
+            if (controller.selected_installation_point != null) {
+                var point = controller.selected_installation_point;
+                controller.begin_edit ();
+                controller.move_installation_point (point,
+                    point.x + delta_x, point.y + delta_y, point.height);
                 controller.finish_edit ();
                 return true;
             }

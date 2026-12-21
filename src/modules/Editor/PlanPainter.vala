@@ -12,6 +12,8 @@ namespace Planly.Editor {
         public Opening? hover_opening { get; set; default = null; }
         public Column? hover_column { get; set; default = null; }
         public Furniture? hover_furniture { get; set; default = null; }
+        public InstallationPoint? hover_installation_point { get; set; default = null; }
+        public InstallationRoute? hover_installation_route { get; set; default = null; }
         public SnapResult? snap { get; set; default = null; }
         public bool show_snap { get; set; default = false; }
         public double cursor_x { get; set; default = 0.0; }
@@ -68,6 +70,8 @@ namespace Planly.Editor {
             paint_walls (cr, controller, state, camera, palette, interactive);
             paint_openings (cr, controller, state, camera, palette, interactive);
             paint_columns (cr, controller, state, camera, palette, interactive);
+            paint_installations (cr, controller, state, camera, palette,
+                interactive);
             paint_dimensions (cr, controller, camera, palette, interactive);
             paint_angles (cr, controller, camera, palette);
             paint_nodes (cr, controller, state, camera, palette, interactive);
@@ -75,6 +79,7 @@ namespace Planly.Editor {
             if (interactive) {
                 paint_draft (cr, controller, camera, palette);
                 if (state != null) {
+                    paint_route_draft (cr, controller, state, camera, palette);
                     paint_snap (cr, state, camera, palette);
                 }
                 paint_north (cr, width, controller, palette);
@@ -388,6 +393,184 @@ namespace Planly.Editor {
                     cr.set_line_width (2.0);
                     cr.stroke ();
                 }
+            }
+        }
+
+        private static AppColor route_system_color (InstallationSystem system)
+        {
+            switch (system) {
+            case InstallationSystem.NETWORK:
+                return { 0.24, 0.53, 0.86, 0.90 };
+            case InstallationSystem.PLUMBING:
+                return { 0.80, 0.29, 0.24, 0.90 };
+            case InstallationSystem.DRAINAGE:
+                return { 0.44, 0.46, 0.48, 0.90 };
+            default:
+                return { 0.91, 0.52, 0.16, 0.90 };
+            }
+        }
+
+        private static AppColor installation_point_color (
+            InstallationPointKind kind)
+        {
+            switch (kind) {
+            case InstallationPointKind.NETWORK_OUTLET:
+                return { 0.27, 0.56, 0.86, 0.95 };
+            case InstallationPointKind.WATER_INLET:
+            case InstallationPointKind.VALVE:
+                return { 0.80, 0.28, 0.24, 0.95 };
+            case InstallationPointKind.CEILING_LAMP:
+                return { 0.95, 0.78, 0.25, 0.95 };
+            case InstallationPointKind.JUNCTION_BOX:
+                return { 0.91, 0.55, 0.22, 0.95 };
+            case InstallationPointKind.FAUCET:
+            case InstallationPointKind.DRAIN:
+            case InstallationPointKind.PLUMBING_FIXTURE:
+                return { 0.62, 0.66, 0.70, 0.95 };
+            default:
+                return { 0.55, 0.58, 0.62, 0.95 };
+            }
+        }
+
+        private void paint_installations (Cairo.Context cr,
+            EditorController controller, PlanPaintState? state,
+            PlanCamera camera, ThemeColorSet palette, bool interactive)
+        {
+            var selected_route = controller.selected_installation_route;
+            var selected_point = controller.selected_installation_point;
+
+            foreach (var route in controller.plan.installation_routes ()) {
+                var vertices = route.vertices ();
+                if (vertices.length == 0) {
+                    continue;
+                }
+                bool is_selected = interactive && route == selected_route;
+                bool is_hovered = state != null
+                    && route == state.hover_installation_route && !is_selected;
+                if (is_selected || is_hovered) {
+                    var highlight = is_selected ? palette.furniture_selected
+                        : palette.wall_hover;
+                    highlight.with_alpha (0.28).apply (cr);
+                    cr.set_line_width (Math.fmax (8.0,
+                        route.radius * 2.0 * camera.pixels_per_meter + 5.0));
+                    cr.set_line_cap (Cairo.LineCap.ROUND);
+                    cr.move_to (camera.to_screen_x (vertices[0].x),
+                        camera.to_screen_y (vertices[0].y));
+                    for (int index = 1; index < vertices.length; index++) {
+                        cr.line_to (camera.to_screen_x (vertices[index].x),
+                            camera.to_screen_y (vertices[index].y));
+                    }
+                    cr.stroke ();
+                }
+
+                route_system_color (route.system).apply (cr);
+                cr.set_line_width (Math.fmax (2.0,
+                    route.radius * 2.0 * camera.pixels_per_meter));
+                cr.set_line_cap (Cairo.LineCap.ROUND);
+                cr.move_to (camera.to_screen_x (vertices[0].x),
+                    camera.to_screen_y (vertices[0].y));
+                for (int index = 1; index < vertices.length; index++) {
+                    cr.line_to (camera.to_screen_x (vertices[index].x),
+                        camera.to_screen_y (vertices[index].y));
+                }
+                cr.stroke ();
+
+                for (int index = 0; index < vertices.length; index++) {
+                    double x = camera.to_screen_x (vertices[index].x);
+                    double y = camera.to_screen_y (vertices[index].y);
+                    cr.arc (x, y, is_selected ? 4.0 : 3.0, 0.0, 2.0 * Math.PI);
+                    route_system_color (route.system).apply (cr);
+                    cr.fill_preserve ();
+                    palette.label_background.apply (cr);
+                    cr.set_line_width (1.0);
+                    cr.stroke ();
+                }
+            }
+
+            foreach (var point in controller.plan.installation_points ()) {
+                bool is_selected = interactive && point == selected_point;
+                bool is_hovered = state != null
+                    && point == state.hover_installation_point && !is_selected;
+                double x = camera.to_screen_x (point.x);
+                double y = camera.to_screen_y (point.y);
+                double radius = is_selected ? 8.0 : (is_hovered ? 7.0 : 5.5);
+
+                if (is_selected) {
+                    palette.furniture_selected.with_alpha (0.28).apply (cr);
+                    cr.arc (x, y, radius + 4.0, 0.0, 2.0 * Math.PI);
+                    cr.fill ();
+                }
+
+                installation_point_color (point.kind).apply (cr);
+                cr.arc (x, y, radius, 0.0, 2.0 * Math.PI);
+                cr.fill_preserve ();
+                palette.wall_stroke.apply (cr);
+                cr.set_line_width (is_selected ? 1.8 : 1.1);
+                cr.stroke ();
+
+                // A small inner dot distinguishes mounted markers from the
+                // node circles used for wall vertices.
+                cr.arc (x, y, radius * 0.35, 0.0, 2.0 * Math.PI);
+                palette.label_background.apply (cr);
+                cr.fill ();
+            }
+        }
+
+        private void paint_route_draft (Cairo.Context cr,
+            EditorController controller, PlanPaintState state,
+            PlanCamera camera, ThemeColorSet palette)
+        {
+            if (!controller.is_drawing_route) {
+                return;
+            }
+            var vertices = controller.route_draft_vertices ();
+            var color = route_system_color (
+                controller.installation_route_system);
+            color.with_alpha (0.85).apply (cr);
+            cr.set_line_width (2.5);
+            cr.set_line_cap (Cairo.LineCap.ROUND);
+            cr.move_to (camera.to_screen_x (vertices[0].x),
+                camera.to_screen_y (vertices[0].y));
+            for (int index = 1; index < vertices.length; index++) {
+                cr.line_to (camera.to_screen_x (vertices[index].x),
+                    camera.to_screen_y (vertices[index].y));
+            }
+            if (state.show_cursor) {
+                cr.line_to (camera.to_screen_x (state.cursor_x),
+                    camera.to_screen_y (state.cursor_y));
+            }
+            cr.stroke ();
+
+            for (int index = 0; index < vertices.length; index++) {
+                double x = camera.to_screen_x (vertices[index].x);
+                double y = camera.to_screen_y (vertices[index].y);
+                cr.arc (x, y, 4.0, 0.0, 2.0 * Math.PI);
+                color.apply (cr);
+                cr.fill_preserve ();
+                palette.label_background.apply (cr);
+                cr.set_line_width (1.2);
+                cr.stroke ();
+            }
+
+            if (vertices.length >= 1) {
+                double total = 0.0;
+                for (int index = 1; index < vertices.length; index++) {
+                    double dx = vertices[index].x - vertices[index - 1].x;
+                    double dy = vertices[index].y - vertices[index - 1].y;
+                    total += Math.sqrt (dx * dx + dy * dy);
+                }
+                if (state.show_cursor) {
+                    double dx = state.cursor_x - vertices[vertices.length - 1].x;
+                    double dy = state.cursor_y - vertices[vertices.length - 1].y;
+                    total += Math.sqrt (dx * dx + dy * dy);
+                }
+                draw_text (cr,
+                    _("Route · %s").printf (
+                        controller.units.format_length (total)),
+                    camera.to_screen_x (vertices[vertices.length - 1].x)
+                        + 70.0,
+                    camera.to_screen_y (vertices[vertices.length - 1].y) - 16.0,
+                    palette.label_text, false, 11.0);
             }
         }
 

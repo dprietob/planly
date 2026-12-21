@@ -466,6 +466,54 @@ namespace PlanlyTests {
             }
             GLib.assert_true (duplicate_id != "" && second_point != "");
         });
+
+        GLib.Test.add_func ("/scene/surface_picker_maps_walls_floor_ceiling", () => {
+            var plan = new FloorPlan ();
+            var wall = installation_add_wall (plan);
+            GLib.assert_true (wall != null);
+            var scene = SceneBuilder.build (plan);
+
+            double x;
+            double y;
+            double height;
+            InstallationMount mount;
+
+            // Horizontal ray from in front of the wall hits its near face.
+            var wall_ray = new Ray (Vec3 (2.0f, 1.0f, -2.0f),
+                Vec3 (0.0f, 0.0f, 1.0f));
+            GLib.assert_true (SurfacePicker.pick (scene, wall_ray, 2.5f,
+                out x, out y, out height, out mount));
+            GLib.assert_true (mount == InstallationMount.WALL);
+            GLib.assert_true (doubles_close (2.0, x));
+            GLib.assert_true (doubles_close (-0.1, y));
+            GLib.assert_true (doubles_close (1.0, height));
+
+            // Upward ray resolves against the ceiling plane at wall height.
+            var ceiling_ray = new Ray (Vec3 (2.0f, 1.0f, 2.0f),
+                Vec3 (0.0f, 1.0f, 0.0f));
+            GLib.assert_true (SurfacePicker.pick (scene, ceiling_ray, 2.5f,
+                out x, out y, out height, out mount));
+            GLib.assert_true (mount == InstallationMount.CEILING);
+            GLib.assert_true (doubles_close (2.0, x));
+            GLib.assert_true (doubles_close (2.0, y));
+            GLib.assert_true (doubles_close (2.5, height));
+
+            // Downward ray away from walls lands on the fallback floor.
+            var floor_ray = new Ray (Vec3 (2.0f, 2.0f, 2.0f),
+                Vec3 (0.0f, -1.0f, 0.0f));
+            GLib.assert_true (SurfacePicker.pick (scene, floor_ray, 2.5f,
+                out x, out y, out height, out mount));
+            GLib.assert_true (mount == InstallationMount.FLOOR);
+            GLib.assert_true (doubles_close (2.0, x));
+            GLib.assert_true (doubles_close (2.0, y));
+            GLib.assert_true (doubles_close (0.0, height));
+
+            // A ray pointing away from everything misses.
+            var sky_ray = new Ray (Vec3 (2.0f, 1.0f, 2.0f),
+                Vec3 (0.0f, 1.0f, 0.0f));
+            GLib.assert_false (SurfacePicker.pick (scene, sky_ray, 0.0f,
+                out x, out y, out height, out mount));
+        });
     }
 
     // Creates a 4 m long wall from (0,0) to (4,0) with height 2.5 m.

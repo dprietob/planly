@@ -209,6 +209,8 @@ namespace Planly {
             application.set_accels_for_action ("win.active-tool('window')", { "<Alt>4" });
             application.set_accels_for_action ("win.active-tool('column')", { "<Alt>5" });
             application.set_accels_for_action ("win.active-tool('furniture')", { "<Alt>6" });
+            application.set_accels_for_action ("win.active-tool('point')", { "<Alt>7" });
+            application.set_accels_for_action ("win.active-tool('route')", { "<Alt>8" });
             application.set_accels_for_action ("win.zoom-in", { "<Control>plus" });
             application.set_accels_for_action ("win.zoom-out", { "<Control>minus" });
             application.set_accels_for_action ("win.zoom-reset", { "<Control>0" });
@@ -481,6 +483,10 @@ namespace Planly {
                 return Editor.EditorTool.COLUMN;
             case "furniture":
                 return Editor.EditorTool.FURNITURE;
+            case "point":
+                return Editor.EditorTool.INSTALLATION_POINT;
+            case "route":
+                return Editor.EditorTool.INSTALLATION_ROUTE;
             default:
                 return Editor.EditorTool.SELECT;
             }
@@ -499,6 +505,10 @@ namespace Planly {
                 return "column";
             case Editor.EditorTool.FURNITURE:
                 return "furniture";
+            case Editor.EditorTool.INSTALLATION_POINT:
+                return "point";
+            case Editor.EditorTool.INSTALLATION_ROUTE:
+                return "route";
             default:
                 return "select";
             }
@@ -512,6 +522,9 @@ namespace Planly {
             controller.error_reported.connect (report);
             controller.tool_changed.connect ((tool) => {
                 tool_action.set_state (new GLib.Variant.string (tool_key (tool)));
+                if (viewport != null) {
+                    viewport.set_pick_enabled (is_installation_tool (tool));
+                }
             });
             controller.history_changed.connect (update_history_actions);
             controller.modified_changed.connect (update_document_title);
@@ -573,6 +586,23 @@ namespace Planly {
                 var created = new Rendering3D.Viewport3D ();
                 created.set_dark (color_theme.is_dark);
                 created.set_plan (controller.plan, true);
+                created.set_pick_enabled (is_installation_tool (controller.tool));
+                created.surface_clicked.connect (on_viewport_surface_clicked);
+                created.finish_requested.connect (() => {
+                    if (controller.is_drawing_route) {
+                        controller.finish_installation_route ();
+                    }
+                });
+                created.cancel_requested.connect (() => {
+                    if (controller.is_drawing_route) {
+                        controller.cancel_installation_route_draft ();
+                    } else {
+                        controller.clear_selection ();
+                    }
+                });
+                created.delete_requested.connect (() => {
+                    controller.delete_selection ();
+                });
                 created.context_failed.connect ((message) => {
                     GLib.Idle.add (() => {
                         report (message);
@@ -584,6 +614,25 @@ namespace Planly {
                 viewport = created;
             } else {
                 viewport.queue_render ();
+            }
+        }
+
+        private static bool is_installation_tool (Editor.EditorTool tool)
+        {
+            return tool == Editor.EditorTool.INSTALLATION_POINT
+                || tool == Editor.EditorTool.INSTALLATION_ROUTE;
+        }
+
+        // Places or routes at the picked surface point, converting world
+        // coordinates back to plan coordinates in the domain layer.
+        private void on_viewport_surface_clicked (double x, double y,
+            double height, Domain.InstallationMount mount)
+        {
+            if (controller.tool == Editor.EditorTool.INSTALLATION_POINT) {
+                controller.add_installation_point_with_mount (
+                    controller.installation_point_kind, mount, x, y, height);
+            } else if (controller.tool == Editor.EditorTool.INSTALLATION_ROUTE) {
+                controller.add_route_draft_vertex (x, y, height);
             }
         }
 

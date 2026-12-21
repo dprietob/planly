@@ -13,7 +13,9 @@ namespace Planly.Editor {
         DOOR = 2,
         WINDOW = 3,
         COLUMN = 4,
-        FURNITURE = 5
+        FURNITURE = 5,
+        INSTALLATION_POINT = 6,
+        INSTALLATION_ROUTE = 7
     }
 
     // What the pointer latched onto while snapping.
@@ -106,9 +108,12 @@ namespace Planly.Editor {
             public uint opening_id;
             public uint column_id;
             public uint furniture_id;
+            public uint installation_point_id;
+            public uint installation_route_id;
 
             public HistoryEntry (PlanState state, uint wall_id, uint node_id,
-                uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
+                uint opening_id = 0, uint column_id = 0, uint furniture_id = 0,
+                uint installation_point_id = 0, uint installation_route_id = 0)
             {
                 this.state = state;
                 this.wall_id = wall_id;
@@ -116,6 +121,8 @@ namespace Planly.Editor {
                 this.opening_id = opening_id;
                 this.column_id = column_id;
                 this.furniture_id = furniture_id;
+                this.installation_point_id = installation_point_id;
+                this.installation_route_id = installation_route_id;
             }
         }
 
@@ -125,6 +132,13 @@ namespace Planly.Editor {
         private Opening? selected_opening_value = null;
         private Column? selected_column_value = null;
         private Furniture? selected_furniture_value = null;
+        private InstallationPoint? selected_installation_point_value = null;
+        private InstallationRoute? selected_installation_route_value = null;
+        private InstallationPointKind installation_point_kind_value =
+            InstallationPointKind.SOCKET;
+        private InstallationSystem installation_route_system_value =
+            InstallationSystem.ELECTRICAL;
+        private InstallationVertex[] route_draft = {};
         private FurnitureKind furniture_kind_value = FurnitureKind.RECTANGLE;
         private bool auto_fit_furniture_value = true;
         private WallDraft? draft_value = null;
@@ -144,6 +158,8 @@ namespace Planly.Editor {
         private uint pending_opening_id = 0;
         private uint pending_column_id = 0;
         private uint pending_furniture_id = 0;
+        private uint pending_installation_point_id = 0;
+        private uint pending_installation_route_id = 0;
 
         private int viewport_width = 800;
         private int viewport_height = 600;
@@ -180,6 +196,7 @@ namespace Planly.Editor {
             draft_value = null;
             draft_baseline = null;
             pending_edit_state = null;
+            route_draft = {};
             undo_entries = new GLib.GenericArray<HistoryEntry> ();
             redo_entries = new GLib.GenericArray<HistoryEntry> ();
             clear_selection_values ();
@@ -279,6 +296,7 @@ namespace Planly.Editor {
                     return;
                 }
                 discard_draft ();
+                route_draft = {};
                 tool_value = value;
                 tool_changed (value);
                 changed ();
@@ -313,6 +331,60 @@ namespace Planly.Editor {
             get {
                 return selected_furniture_value;
             }
+        }
+
+        public InstallationPoint? selected_installation_point {
+            get {
+                return selected_installation_point_value;
+            }
+        }
+
+        public InstallationRoute? selected_installation_route {
+            get {
+                return selected_installation_route_value;
+            }
+        }
+
+        public InstallationPointKind installation_point_kind {
+            get {
+                return installation_point_kind_value;
+            }
+            set {
+                if (installation_point_kind_value == value) {
+                    return;
+                }
+                installation_point_kind_value = value;
+                changed ();
+            }
+        }
+
+        public InstallationSystem installation_route_system {
+            get {
+                return installation_route_system_value;
+            }
+            set {
+                if (installation_route_system_value == value) {
+                    return;
+                }
+                installation_route_system_value = value;
+                route_draft = {};
+                changed ();
+            }
+        }
+
+        public bool is_drawing_route {
+            get {
+                return route_draft.length > 0;
+            }
+        }
+
+        public InstallationVertex[] route_draft_vertices ()
+        {
+            InstallationVertex[] copy = new InstallationVertex[route_draft.length];
+            for (int index = 0; index < route_draft.length; index++) {
+                copy[index] = route_draft[index];
+            }
+            return copy;
         }
 
         public FurnitureKind furniture_kind {
@@ -388,7 +460,9 @@ namespace Planly.Editor {
         {
             if (selected_wall_value == wall && selected_node_value == null
                 && selected_opening_value == null && selected_column_value == null
-                && selected_furniture_value == null) {
+                && selected_furniture_value == null
+                && selected_installation_point_value == null
+                && selected_installation_route_value == null) {
                 return;
             }
             selected_wall_value = wall;
@@ -396,6 +470,8 @@ namespace Planly.Editor {
             selected_opening_value = null;
             selected_column_value = null;
             selected_furniture_value = null;
+            selected_installation_point_value = null;
+            selected_installation_route_value = null;
             selection_changed ();
             changed ();
         }
@@ -404,7 +480,9 @@ namespace Planly.Editor {
         {
             if (selected_node_value == node && selected_wall_value == null
                 && selected_opening_value == null && selected_column_value == null
-                && selected_furniture_value == null) {
+                && selected_furniture_value == null
+                && selected_installation_point_value == null
+                && selected_installation_route_value == null) {
                 return;
             }
             selected_node_value = node;
@@ -412,6 +490,8 @@ namespace Planly.Editor {
             selected_opening_value = null;
             selected_column_value = null;
             selected_furniture_value = null;
+            selected_installation_point_value = null;
+            selected_installation_route_value = null;
             selection_changed ();
             changed ();
         }
@@ -420,7 +500,9 @@ namespace Planly.Editor {
         {
             if (selected_opening_value == opening && selected_wall_value == null
                 && selected_node_value == null && selected_column_value == null
-                && selected_furniture_value == null) {
+                && selected_furniture_value == null
+                && selected_installation_point_value == null
+                && selected_installation_route_value == null) {
                 return;
             }
             selected_opening_value = opening;
@@ -428,6 +510,8 @@ namespace Planly.Editor {
             selected_node_value = null;
             selected_column_value = null;
             selected_furniture_value = null;
+            selected_installation_point_value = null;
+            selected_installation_route_value = null;
             selection_changed ();
             changed ();
         }
@@ -436,7 +520,9 @@ namespace Planly.Editor {
         {
             if (selected_column_value == column && selected_wall_value == null
                 && selected_node_value == null && selected_opening_value == null
-                && selected_furniture_value == null) {
+                && selected_furniture_value == null
+                && selected_installation_point_value == null
+                && selected_installation_route_value == null) {
                 return;
             }
             selected_column_value = column;
@@ -444,6 +530,8 @@ namespace Planly.Editor {
             selected_node_value = null;
             selected_opening_value = null;
             selected_furniture_value = null;
+            selected_installation_point_value = null;
+            selected_installation_route_value = null;
             selection_changed ();
             changed ();
         }
@@ -452,7 +540,9 @@ namespace Planly.Editor {
         {
             if (selected_furniture_value == item && selected_wall_value == null
                 && selected_node_value == null && selected_opening_value == null
-                && selected_column_value == null) {
+                && selected_column_value == null
+                && selected_installation_point_value == null
+                && selected_installation_route_value == null) {
                 return;
             }
             selected_furniture_value = item;
@@ -460,6 +550,46 @@ namespace Planly.Editor {
             selected_node_value = null;
             selected_opening_value = null;
             selected_column_value = null;
+            selected_installation_point_value = null;
+            selected_installation_route_value = null;
+            selection_changed ();
+            changed ();
+        }
+
+        public void select_installation_point (InstallationPoint? point)
+        {
+            if (selected_installation_point_value == point && selected_wall_value == null
+                && selected_node_value == null && selected_opening_value == null
+                && selected_column_value == null && selected_furniture_value == null
+                && selected_installation_route_value == null) {
+                return;
+            }
+            selected_installation_point_value = point;
+            selected_wall_value = null;
+            selected_node_value = null;
+            selected_opening_value = null;
+            selected_column_value = null;
+            selected_furniture_value = null;
+            selected_installation_route_value = null;
+            selection_changed ();
+            changed ();
+        }
+
+        public void select_installation_route (InstallationRoute? route)
+        {
+            if (selected_installation_route_value == route && selected_wall_value == null
+                && selected_node_value == null && selected_opening_value == null
+                && selected_column_value == null && selected_furniture_value == null
+                && selected_installation_point_value == null) {
+                return;
+            }
+            selected_installation_route_value = route;
+            selected_wall_value = null;
+            selected_node_value = null;
+            selected_opening_value = null;
+            selected_column_value = null;
+            selected_furniture_value = null;
+            selected_installation_point_value = null;
             selection_changed ();
             changed ();
         }
@@ -468,7 +598,9 @@ namespace Planly.Editor {
         {
             if (selected_wall_value == null && selected_node_value == null
                 && selected_opening_value == null && selected_column_value == null
-                && selected_furniture_value == null) {
+                && selected_furniture_value == null
+                && selected_installation_point_value == null
+                && selected_installation_route_value == null) {
                 return;
             }
             clear_selection_values ();
@@ -477,8 +609,8 @@ namespace Planly.Editor {
         }
 
         // Selects the nearest node, then an opening, then a column, then
-        // the nearest wall, or clears the selection when nothing is under
-        // the point.
+        // furniture, then an installation point or route, then the nearest
+        // wall, or clears the selection when nothing is under the point.
         public bool select_at (double x, double y)
         {
             double tolerance = hit_tolerance;
@@ -500,6 +632,16 @@ namespace Planly.Editor {
             var furniture = plan.furniture_at (x, y, tolerance);
             if (furniture != null) {
                 select_furniture (furniture);
+                return true;
+            }
+            var point = installation_point_at (x, y);
+            if (point != null) {
+                select_installation_point (point);
+                return true;
+            }
+            var route = installation_route_at (x, y);
+            if (route != null) {
+                select_installation_route (route);
                 return true;
             }
             var wall = plan.walls.wall_at (x, y, tolerance);
@@ -534,6 +676,74 @@ namespace Planly.Editor {
         public Furniture? furniture_at (double x, double y)
         {
             return plan.furniture_at (x, y, hit_tolerance);
+        }
+
+        public InstallationPoint? installation_point_at (double x, double y)
+        {
+            double tolerance = hit_tolerance + 0.05;
+            InstallationPoint? best = null;
+            double best_distance = tolerance;
+            foreach (var point in plan.installation_points ()) {
+                double delta_x = point.x - x;
+                double delta_y = point.y - y;
+                double distance = Math.sqrt (delta_x * delta_x + delta_y * delta_y);
+                if (distance <= best_distance) {
+                    best_distance = distance;
+                    best = point;
+                }
+            }
+            return best;
+        }
+
+        public InstallationRoute? installation_route_at (double x, double y)
+        {
+            double tolerance = hit_tolerance + 0.03;
+            InstallationRoute? best = null;
+            double best_distance = tolerance;
+            foreach (var route in plan.installation_routes ()) {
+                var vertices = route.vertices ();
+                double distance = double.MAX;
+                if (vertices.length == 1) {
+                    distance = point_distance (vertices[0].x, vertices[0].y, x, y);
+                }
+                for (int index = 1; index < vertices.length; index++) {
+                    distance = Math.fmin (distance,
+                        point_segment_distance (x, y, vertices[index - 1].x,
+                            vertices[index - 1].y, vertices[index].x,
+                            vertices[index].y));
+                }
+                double reach = tolerance + route.radius;
+                if (distance <= reach && distance < best_distance) {
+                    best_distance = distance;
+                    best = route;
+                }
+            }
+            return best;
+        }
+
+        private static double point_distance (double ax, double ay,
+            double bx, double by)
+        {
+            double delta_x = ax - bx;
+            double delta_y = ay - by;
+            return Math.sqrt (delta_x * delta_x + delta_y * delta_y);
+        }
+
+        private static double point_segment_distance (double px, double py,
+            double ax, double ay, double bx, double by)
+        {
+            double direction_x = bx - ax;
+            double direction_y = by - ay;
+            double length_squared = direction_x * direction_x
+                + direction_y * direction_y;
+            if (length_squared <= 1e-12) {
+                return point_distance (px, py, ax, ay);
+            }
+            double factor = ((px - ax) * direction_x
+                + (py - ay) * direction_y) / length_squared;
+            factor = factor.clamp (0.0, 1.0);
+            return point_distance (px, py, ax + direction_x * factor,
+                ay + direction_y * factor);
         }
 
         // ---- Snapping --------------------------------------------------
@@ -729,6 +939,8 @@ namespace Planly.Editor {
             pending_opening_id = selected_opening_id ();
             pending_column_id = selected_column_id ();
             pending_furniture_id = selected_furniture_id ();
+            pending_installation_point_id = selected_installation_point_id ();
+            pending_installation_route_id = selected_installation_route_id ();
         }
 
         public void finish_edit ()
@@ -741,10 +953,13 @@ namespace Planly.Editor {
 
             plan.walls.normalize (WELD_TOLERANCE);
             resolve_selection (pending_wall_id, pending_node_id, pending_opening_id,
-                pending_column_id, pending_furniture_id);
+                pending_column_id, pending_furniture_id,
+                pending_installation_point_id, pending_installation_route_id);
             if (!before.equals (plan.capture_state ())) {
                 push_history (before, pending_wall_id, pending_node_id,
-                    pending_opening_id, pending_column_id, pending_furniture_id);
+                    pending_opening_id, pending_column_id, pending_furniture_id,
+                    pending_installation_point_id,
+                    pending_installation_route_id);
             }
             changed ();
         }
@@ -757,7 +972,8 @@ namespace Planly.Editor {
             plan.restore_state (pending_edit_state);
             pending_edit_state = null;
             resolve_selection (pending_wall_id, pending_node_id, pending_opening_id,
-                pending_column_id, pending_furniture_id);
+                pending_column_id, pending_furniture_id,
+                pending_installation_point_id, pending_installation_route_id);
             changed ();
         }
 
@@ -917,6 +1133,13 @@ namespace Planly.Editor {
             }
             if (tool_value == EditorTool.FURNITURE) {
                 return add_furniture_at (furniture_kind_value, x, y) != null;
+            }
+            if (tool_value == EditorTool.INSTALLATION_POINT) {
+                return add_installation_point_at (installation_point_kind_value,
+                    x, y) != null;
+            }
+            if (tool_value == EditorTool.INSTALLATION_ROUTE) {
+                return add_route_draft_vertex (x, y, default_route_height ());
             }
             return false;
         }
@@ -1352,6 +1575,322 @@ namespace Planly.Editor {
             return null;
         }
 
+        // ---- Installations ---------------------------------------------
+
+        // Adds an installation point with the defaults of its kind. In 2D
+        // wall-mounted points snap onto a nearby wall body; other mounts
+        // land on the one-centimetre grid.
+        public InstallationPoint? add_installation_point_at (
+            InstallationPointKind kind, double x, double y)
+        {
+            return add_installation_point_with_mount (kind,
+                InstallationPoint.default_mount (kind), x, y,
+                InstallationPoint.default_height (kind));
+        }
+
+        public InstallationPoint? add_installation_point_with_mount (
+            InstallationPointKind kind, InstallationMount mount, double x,
+            double y, double height)
+        {
+            double point_x = snap_to_grid (x);
+            double point_y = snap_to_grid (y);
+            if (mount == InstallationMount.WALL) {
+                var result = snap (x, y);
+                if (result.kind == SnapKind.WALL || result.kind == SnapKind.NODE) {
+                    point_x = result.x;
+                    point_y = result.y;
+                }
+            }
+
+            var before = plan.capture_state ();
+            var point = plan.add_installation_point (kind, mount, point_x,
+                point_y, height);
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            clear_selection_values ();
+            selected_installation_point_value = point;
+            selection_changed ();
+            changed ();
+            return point;
+        }
+
+        // Raw point move used while dragging in 2D or placing in 3D,
+        // without recording history.
+        public bool move_installation_point (InstallationPoint point, double x,
+            double y, double height)
+        {
+            if (point == null) {
+                return false;
+            }
+            bool moved = plan.move_installation_point (point, x, y, height);
+            if (moved) {
+                changed ();
+            }
+            return moved;
+        }
+
+        public bool set_installation_point_position (InstallationPoint point,
+            double x, double y, double height)
+        {
+            if (point == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.move_installation_point (point, x, y, height)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_installation_point_height (InstallationPoint point,
+            double height)
+        {
+            return point != null && set_installation_point_position (point,
+                point.x, point.y, height);
+        }
+
+        public bool set_installation_point_mount (InstallationPoint point,
+            InstallationMount mount)
+        {
+            if (point == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_installation_point_mount (point, mount)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_installation_point_price (InstallationPoint point,
+            double price)
+        {
+            if (point == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_installation_point_price (point, price)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public InstallationPoint? installation_point_by_id (uint id)
+        {
+            return plan.installation_point_by_id (id);
+        }
+
+        public InstallationRoute? installation_route_by_id (uint id)
+        {
+            return plan.installation_route_by_id (id);
+        }
+
+        // Height used for route waypoints placed from the 2D view. Ceiling
+        // and wall conduits run near the top of the default storey, plumbing
+        // sits low on the wall and drains follow the floor.
+        public double default_route_height ()
+        {
+            switch (installation_route_system_value) {
+            case InstallationSystem.DRAINAGE:
+                return 0.0;
+            case InstallationSystem.PLUMBING:
+                return 0.4;
+            default:
+                return plan.default_height;
+            }
+        }
+
+        // Appends a waypoint to the route draft. A route is committed with
+        // finish_installation_route() once it has at least two vertices.
+        public bool add_route_draft_vertex (double x, double y, double height)
+        {
+            var vertex = InstallationVertex () {
+                x = snap_to_grid (x),
+                y = snap_to_grid (y),
+                height = height.clamp (InstallationPoint.MINIMUM_HEIGHT,
+                    InstallationPoint.MAXIMUM_HEIGHT)
+            };
+            route_draft += vertex;
+            changed ();
+            return true;
+        }
+
+        public bool remove_last_installation_route_vertex ()
+        {
+            if (route_draft.length == 0) {
+                return false;
+            }
+            InstallationVertex[] updated =
+                new InstallationVertex[route_draft.length - 1];
+            for (int index = 0; index < updated.length; index++) {
+                updated[index] = route_draft[index];
+            }
+            route_draft = updated;
+            changed ();
+            return true;
+        }
+
+        public void cancel_installation_route_draft ()
+        {
+            if (route_draft.length == 0) {
+                return;
+            }
+            route_draft = {};
+            changed ();
+        }
+
+        public InstallationRoute? finish_installation_route ()
+        {
+            if (route_draft.length < InstallationRoute.MINIMUM_VERTICES) {
+                cancel_installation_route_draft ();
+                return null;
+            }
+
+            var before = plan.capture_state ();
+            var route = plan.add_installation_route (
+                installation_route_system_value, route_draft, 0.0, 0.0);
+            route_draft = {};
+            if (route == null) {
+                return null;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            clear_selection_values ();
+            selected_installation_route_value = route;
+            selection_changed ();
+            changed ();
+            return route;
+        }
+
+        public bool set_installation_route_radius (InstallationRoute route,
+            double radius)
+        {
+            if (route == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_installation_route_radius (route, radius)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_installation_route_price_per_meter (
+            InstallationRoute route, double price)
+        {
+            if (route == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_installation_route_price_per_meter (route, price)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_installation_route_vertex (InstallationRoute route,
+            int index, double x, double y, double height)
+        {
+            if (route == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_installation_route_vertex (route, index, x, y,
+                height)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public bool add_installation_route_vertex (InstallationRoute route,
+            double x, double y, double height)
+        {
+            if (route == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.add_installation_route_vertex (route, x, y, height)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public bool remove_installation_route_vertex (
+            InstallationRoute route, int index)
+        {
+            if (route == null) {
+                return false;
+            }
+            var before = plan.capture_state ();
+            if (!plan.remove_installation_route_vertex (route, index)) {
+                return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public InstallationWarning[] installation_warnings ()
+        {
+            return InstallationValidator.validate (plan);
+        }
+
+        public string installation_warning_text (InstallationWarning warning)
+        {
+            switch (warning.kind) {
+            case InstallationWarningKind.POINT_NEEDS_WALL:
+                return _("Wall-mounted points must sit on a wall");
+            case InstallationWarningKind.POINT_TOO_HIGH:
+                return _("Point is above the top of its wall");
+            case InstallationWarningKind.ROUTE_NEEDS_WALLS:
+                return _("Add walls before routing cables or pipes");
+            default:
+                return "";
+            }
+        }
+
         // ---- Warnings and cost estimate --------------------------------
 
         public PlanWarning[] warnings ()
@@ -1416,6 +1955,28 @@ namespace Planly.Editor {
 
         public bool delete_selection ()
         {
+            if (selected_installation_point_value != null) {
+                var point = selected_installation_point_value;
+                var before = plan.capture_state ();
+                uint point_id = point.id;
+                plan.remove_installation_point (point);
+                clear_selection_values ();
+                record_change (before, 0, 0, 0, 0, 0, point_id);
+                selection_changed ();
+                return true;
+            }
+
+            if (selected_installation_route_value != null) {
+                var route = selected_installation_route_value;
+                var before = plan.capture_state ();
+                uint route_id = route.id;
+                plan.remove_installation_route (route);
+                clear_selection_values ();
+                record_change (before, 0, 0, 0, 0, 0, 0, route_id);
+                selection_changed ();
+                return true;
+            }
+
             if (selected_furniture_value != null) {
                 var item = selected_furniture_value;
                 var before = plan.capture_state ();
@@ -1480,6 +2041,8 @@ namespace Planly.Editor {
             selected_opening_value = null;
             selected_column_value = null;
             selected_furniture_value = null;
+            selected_installation_point_value = null;
+            selected_installation_route_value = null;
         }
 
         // ---- History ---------------------------------------------------
@@ -1494,14 +2057,17 @@ namespace Planly.Editor {
             redo_entries.add (new HistoryEntry (plan.capture_state (),
                 selected_wall_id (), selected_node_id (),
                 selected_opening_id (), selected_column_id (),
-                selected_furniture_id ()));
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ()));
 
             draft_value = null;
             draft_baseline = null;
             pending_edit_state = null;
+            route_draft = {};
             plan.restore_state (entry.state);
             resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
-                entry.column_id, entry.furniture_id);
+                entry.column_id, entry.furniture_id,
+                entry.installation_point_id, entry.installation_route_id);
             mark_modified ();
             changed ();
             history_changed ();
@@ -1517,32 +2083,38 @@ namespace Planly.Editor {
             undo_entries.add (new HistoryEntry (plan.capture_state (),
                 selected_wall_id (), selected_node_id (),
                 selected_opening_id (), selected_column_id (),
-                selected_furniture_id ()));
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ()));
 
             draft_value = null;
             draft_baseline = null;
             pending_edit_state = null;
+            route_draft = {};
             plan.restore_state (entry.state);
             resolve_selection (entry.wall_id, entry.node_id, entry.opening_id,
-                entry.column_id, entry.furniture_id);
+                entry.column_id, entry.furniture_id,
+                entry.installation_point_id, entry.installation_route_id);
             mark_modified ();
             changed ();
             history_changed ();
         }
 
         private void record_change (PlanState before, uint wall_id, uint node_id,
-            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
+            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0,
+            uint installation_point_id = 0, uint installation_route_id = 0)
         {
             push_history (before, wall_id, node_id, opening_id, column_id,
-                furniture_id);
+                furniture_id, installation_point_id, installation_route_id);
             changed ();
         }
 
         private void push_history (PlanState state, uint wall_id, uint node_id,
-            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
+            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0,
+            uint installation_point_id = 0, uint installation_route_id = 0)
         {
             undo_entries.add (new HistoryEntry (state, wall_id, node_id,
-                opening_id, column_id, furniture_id));
+                opening_id, column_id, furniture_id,
+                installation_point_id, installation_route_id));
             while (undo_entries.length > HISTORY_LIMIT) {
                 undo_entries.remove_index (0);
             }
@@ -1576,8 +2148,21 @@ namespace Planly.Editor {
             return selected_furniture_value != null ? selected_furniture_value.id : 0;
         }
 
+        private uint selected_installation_point_id ()
+        {
+            return selected_installation_point_value != null
+                ? selected_installation_point_value.id : 0;
+        }
+
+        private uint selected_installation_route_id ()
+        {
+            return selected_installation_route_value != null
+                ? selected_installation_route_value.id : 0;
+        }
+
         private void resolve_selection (uint wall_id, uint node_id,
-            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0)
+            uint opening_id = 0, uint column_id = 0, uint furniture_id = 0,
+            uint installation_point_id = 0, uint installation_route_id = 0)
         {
             clear_selection_values ();
 
@@ -1620,6 +2205,14 @@ namespace Planly.Editor {
                         break;
                     }
                 }
+            }
+            if (installation_point_id != 0) {
+                selected_installation_point_value =
+                    plan.installation_point_by_id (installation_point_id);
+            }
+            if (installation_route_id != 0) {
+                selected_installation_route_value =
+                    plan.installation_route_by_id (installation_route_id);
             }
             selection_changed ();
         }
@@ -1746,6 +2339,19 @@ namespace Planly.Editor {
                     Furniture.kind_label (selected_furniture_value.kind),
                     units.format_length (selected_furniture_value.width),
                     units.format_length (selected_furniture_value.depth));
+            }
+            if (selected_installation_point_value != null) {
+                return "%s · %s".printf (
+                    InstallationPoint.kind_label (
+                        selected_installation_point_value.kind),
+                    units.format_length (selected_installation_point_value.height));
+            }
+            if (selected_installation_route_value != null) {
+                return "%s · %s".printf (
+                    InstallationRoute.system_label (
+                        selected_installation_route_value.system),
+                    units.format_length (
+                        selected_installation_route_value.length ()));
             }
             if (selected_wall_value != null) {
                 return _("Wall · %s · %s").printf (

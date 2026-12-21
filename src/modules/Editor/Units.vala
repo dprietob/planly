@@ -104,6 +104,25 @@ namespace Planly.Editor {
                 : displayed_price;
         }
 
+        // Prices per running meter, shown per foot in imperial mode while the
+        // model keeps euros per meter.
+        public double display_price_per_length (double price_per_meter)
+        {
+            return system == UnitSystem.IMPERIAL
+                ? price_per_meter * METERS_PER_FOOT : price_per_meter;
+        }
+
+        public double price_per_length_from_display (double displayed_price)
+        {
+            return system == UnitSystem.IMPERIAL
+                ? displayed_price / METERS_PER_FOOT : displayed_price;
+        }
+
+        public string length_rate_suffix ()
+        {
+            return system == UnitSystem.IMPERIAL ? "€/ft" : "€/m";
+        }
+
         // "20 €/m²" or "1.86 €/ft²" from a per-square-meter model value.
         public string format_price_per_area (double price_per_square_meter)
         {

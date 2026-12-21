@@ -13,6 +13,11 @@ namespace Planly.Rendering3D {
 
         public signal void context_failed (string message);
         public signal void frame_rendered (double milliseconds, int draw_calls, int triangles);
+        public signal void surface_clicked (double x, double y, double height,
+            InstallationMount mount);
+        public signal void finish_requested ();
+        public signal void cancel_requested ();
+        public signal void delete_requested ();
 
         private SceneRenderer? renderer = null;
         private OrbitCamera camera;
@@ -26,6 +31,11 @@ namespace Planly.Rendering3D {
         private double orbit_last_y = 0.0;
         private double pan_last_x = 0.0;
         private double pan_last_y = 0.0;
+        private bool orbit_moved = false;
+        private double orbit_start_x = 0.0;
+        private double orbit_start_y = 0.0;
+        private bool pick_enabled = false;
+        private float ceiling_height = 2.5f;
 
         construct {
             set_required_version (3, 3);
@@ -49,14 +59,26 @@ namespace Planly.Rendering3D {
             orbit_gesture.drag_begin.connect ((start_x, start_y) => {
                 orbit_last_x = 0.0;
                 orbit_last_y = 0.0;
+                orbit_moved = false;
+                orbit_start_x = start_x;
+                orbit_start_y = start_y;
             });
             orbit_gesture.drag_update.connect ((offset_x, offset_y) => {
                 double delta_x = offset_x - orbit_last_x;
                 double delta_y = offset_y - orbit_last_y;
                 orbit_last_x = offset_x;
                 orbit_last_y = offset_y;
+                if (Math.fabs (offset_x) + Math.fabs (offset_y) > 4.0) {
+                    orbit_moved = true;
+                }
                 camera.orbit ((float) (delta_x * 0.008), (float) (-delta_y * 0.008));
                 queue_render ();
+            });
+            orbit_gesture.drag_end.connect ((offset_x, offset_y) => {
+                if (pick_enabled && !orbit_moved) {
+                    grab_focus ();
+                    pick_at (orbit_start_x, orbit_start_y);
+                }
             });
             add_controller (orbit_gesture);
 
@@ -84,6 +106,54 @@ namespace Planly.Rendering3D {
                 return true;
             });
             add_controller (scroll_controller);
+
+            var keys = new Gtk.EventControllerKey ();
+            keys.key_pressed.connect ((keyval, keycode, state) => {
+                switch (keyval) {
+                case Gdk.Key.Return:
+                case Gdk.Key.KP_Enter:
+                    finish_requested ();
+                    return true;
+                case Gdk.Key.Escape:
+                    cancel_requested ();
+                    return true;
+                case Gdk.Key.Delete:
+                case Gdk.Key.BackSpace:
+                    delete_requested ();
+                    return true;
+                default:
+                    return false;
+                }
+            });
+            add_controller (keys);
+        }
+
+        // Enables pointer picking while an installation tool is active, so
+        // a plain click places a point or route waypoint on the surface
+        // under the cursor while dragging still orbits the camera.
+        public void set_pick_enabled (bool enabled)
+        {
+            pick_enabled = enabled;
+        }
+
+        private void pick_at (double screen_x, double screen_y)
+        {
+            int width = get_width ();
+            int height = get_height ();
+            if (width <= 0 || height <= 0) {
+                return;
+            }
+            var ray = camera.screen_point_to_ray ((float) screen_x,
+                (float) screen_y, (float) width, (float) height);
+            double x;
+            double y;
+            double world_height;
+            InstallationMount mount;
+            if (!SurfacePicker.pick (scene, ray, ceiling_height, out x, out y,
+                out world_height, out mount)) {
+                return;
+            }
+            surface_clicked (x, y, world_height, mount);
         }
 
         public void set_dark (bool use_dark)
@@ -104,6 +174,10 @@ namespace Planly.Rendering3D {
         {
             if (plan == null) {
                 return;
+            }
+            ceiling_height = (float) plan.default_height;
+            foreach (var wall in plan.walls.walls ()) {
+                ceiling_height = Math.fmaxf (ceiling_height, (float) wall.height);
             }
             var state = plan.capture_state ();
             bool changed = scene == null || last_plan_state == null
