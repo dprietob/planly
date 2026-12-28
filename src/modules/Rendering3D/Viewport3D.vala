@@ -30,6 +30,10 @@ namespace Planly.Rendering3D {
         private SceneRenderer? renderer = null;
         private OrbitCamera camera;
         private SceneModel? scene = null;
+        private SceneModel? render_scene = null;
+        private InstallationVertex[] route_draft = {};
+        private InstallationSystem route_draft_system =
+            InstallationSystem.ELECTRICAL;
         private PlanState? last_plan_state = null;
         private Planly.Domain.FloorPlan? plan = null;
         private SunPosition sun = SolarLighting.compute (
@@ -327,6 +331,7 @@ namespace Planly.Rendering3D {
                 last_plan_state = state;
                 last_appearance_key = appearance_key;
                 scene = SceneBuilder.build (plan);
+                rebuild_render_scene ();
             }
             if (reframe) {
                 frame_scene ();
@@ -334,6 +339,47 @@ namespace Planly.Rendering3D {
             if (geometry_changed || appearance_changed || reframe) {
                 queue_render ();
             }
+        }
+
+        // Updates the temporary route preview shown while drawing a conduit
+        // or pipe in 3D. Empty vertices clear it.
+        public void set_route_draft (InstallationVertex[] vertices,
+            InstallationSystem system)
+        {
+            if (same_route_draft (route_draft, vertices)
+                && route_draft_system == system) {
+                return;
+            }
+            route_draft = new InstallationVertex[vertices.length];
+            for (int index = 0; index < vertices.length; index++) {
+                route_draft[index] = vertices[index];
+            }
+            route_draft_system = system;
+            rebuild_render_scene ();
+            queue_render ();
+        }
+
+        private static bool same_route_draft (InstallationVertex[] first,
+            InstallationVertex[] second)
+        {
+            if (first.length != second.length) {
+                return false;
+            }
+            for (int index = 0; index < first.length; index++) {
+                if (Math.fabs (first[index].x - second[index].x) > 1e-9
+                    || Math.fabs (first[index].y - second[index].y) > 1e-9
+                    || Math.fabs (first[index].height - second[index].height)
+                        > 1e-9) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private void rebuild_render_scene ()
+        {
+            render_scene = SceneBuilder.with_route_draft (scene,
+                route_draft, route_draft_system);
         }
 
         public void zoom_in ()
@@ -441,7 +487,7 @@ namespace Planly.Rendering3D {
             }
 
             renderer.set_selection (has_selection, selected_kind, selected_id);
-            renderer.render (width, height, camera, dark, scene, sun);
+            renderer.render (width, height, camera, dark, render_scene, sun);
             if (photo_pending && renderer != null) {
                 photo_pending = false;
                 string path = photo_path;

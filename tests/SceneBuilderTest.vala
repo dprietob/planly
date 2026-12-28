@@ -351,6 +351,68 @@ namespace PlanlyTests {
             GLib.assert_true (plan.column_by_id (column.id + 100) == null);
         });
 
+        GLib.Test.add_func ("/scene/route_draft_preview_overlay", () => {
+            var plan = new FloorPlan ();
+            string? error = null;
+            var graph = plan.walls;
+            var n0 = graph.add_node (0.0, 0.0);
+            var n1 = graph.add_node (4.0, 0.0);
+            graph.add_wall (n0, n1, 0.2, 2.5, out error);
+            var base_model = SceneBuilder.build (plan);
+            int base_parts = base_model.part_count;
+            var base_bounds_min = Vec3.zero ();
+            var base_bounds_max = Vec3.zero ();
+            GLib.assert_true (base_model.bounds (out base_bounds_min,
+                out base_bounds_max));
+
+            InstallationVertex[] single = {
+                InstallationVertex () { x = 1.0, y = 2.0, height = 2.5 }
+            };
+            var one_model = SceneBuilder.with_route_draft (base_model, single,
+                InstallationSystem.ELECTRICAL);
+            GLib.assert_cmpint (base_parts + 1, GLib.CompareOperator.EQ,
+                one_model.part_count);
+            var marker = scene_part_for (one_model,
+                ScenePartKind.INSTALLATION_ROUTE, 0);
+            GLib.assert_true (marker != null);
+            if (marker != null) {
+                GLib.assert_true (marker.unlit);
+                Vec3 minimum;
+                Vec3 maximum;
+                marker.mesh.bounds (out minimum, out maximum);
+                GLib.assert_true (minimum.x < 1.0f && maximum.x > 1.0f);
+                GLib.assert_true (minimum.y < 2.5f && maximum.y > 2.5f);
+                GLib.assert_true (minimum.z < 2.0f && maximum.z > 2.0f);
+            }
+
+            InstallationVertex[] route = {
+                InstallationVertex () { x = 1.0, y = 1.0, height = 1.0 },
+                InstallationVertex () { x = 3.0, y = 1.0, height = 1.0 },
+                InstallationVertex () { x = 3.0, y = 2.0, height = 2.0 }
+            };
+            var draft_model = SceneBuilder.with_route_draft (base_model, route,
+                InstallationSystem.PLUMBING);
+            var draft = scene_part_for (draft_model,
+                ScenePartKind.INSTALLATION_ROUTE, 0);
+            GLib.assert_true (draft != null);
+            if (draft != null) {
+                Vec3 minimum;
+                Vec3 maximum;
+                draft.mesh.bounds (out minimum, out maximum);
+                GLib.assert_true (minimum.x <= 1.0f && maximum.x >= 3.0f);
+                GLib.assert_true (minimum.y <= 1.0f && maximum.y >= 2.0f);
+                GLib.assert_true (minimum.z <= 1.0f && maximum.z >= 2.0f);
+                GLib.assert_true (draft.mesh.triangle_count > 0);
+            }
+
+            var cleared = SceneBuilder.with_route_draft (base_model,
+                new InstallationVertex[0], InstallationSystem.ELECTRICAL);
+            GLib.assert_cmpint (base_parts, GLib.CompareOperator.EQ,
+                cleared.part_count);
+            GLib.assert_true (scene_part_for (cleared,
+                ScenePartKind.INSTALLATION_ROUTE, 0) == null);
+        });
+
         GLib.Test.add_func ("/scene/rotated_furniture_footprint", () => {
             var plan = new FloorPlan ();
             var item = plan.add_furniture_with_dimensions (

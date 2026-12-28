@@ -243,7 +243,7 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkLabel">
+                  <object class="GtkLabel" id="lbl_save_status">
                     <property name="label" translatable="yes">Not saved yet</property>
                     <property name="css-classes">caption dim-label</property>
                     <property name="valign">center</property>

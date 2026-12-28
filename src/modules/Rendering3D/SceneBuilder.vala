@@ -293,6 +293,47 @@ namespace Planly.Rendering3D {
             return model;
         }
 
+        // Returns a render scene combining the plan with a temporary preview
+        // of the conduit or pipe being drawn. The preview is kept out of the
+        // plan scene used for picking and photo renders, so it never blocks
+        // clicks or leaks into exported images.
+        public static SceneModel with_route_draft (SceneModel? base_scene,
+            InstallationVertex[] vertices, InstallationSystem system)
+        {
+            var model = new SceneModel ();
+            if (base_scene != null) {
+                foreach (var part in base_scene.parts ()) {
+                    model.add (part);
+                }
+            }
+            if (vertices.length == 0) {
+                return model;
+            }
+
+            float radius = (float) InstallationRoute.default_radius (system);
+            var mesh = new MeshData ();
+            if (vertices.length >= 2) {
+                mesh.append (route_mesh (vertices, radius));
+            }
+            // A small bead at every waypoint keeps single-vertex drafts and
+            // sharp bends visible before the route is committed.
+            float marker = Math.fmaxf (radius * 2.0f, 0.025f);
+            foreach (var vertex in vertices) {
+                var center = Geometry.Vec3 ((float) vertex.x,
+                    (float) vertex.height, (float) vertex.y);
+                mesh.append (BoxBuilder.create_box (
+                    Geometry.Vec3 (center.x - marker,
+                        center.y - marker, center.z - marker),
+                    Geometry.Vec3 (center.x + marker,
+                        center.y + marker, center.z + marker)));
+            }
+            if (mesh.index_count > 0) {
+                model.add (new ScenePart (ScenePartKind.INSTALLATION_ROUTE,
+                    0, route_color (system), mesh, FinishPattern.PLAIN, true));
+            }
+            return model;
+        }
+
         // Floor patch of sunlight entering through an opening. Each corner
         // of the opening rectangle is projected along the sunlight travel
         // direction (opposite to the direction towards the sun) until it
@@ -509,9 +550,13 @@ namespace Planly.Rendering3D {
 
         private static MeshData installation_route_mesh (InstallationRoute route)
         {
+            return route_mesh (route.vertices (), (float) route.radius);
+        }
+
+        private static MeshData route_mesh (InstallationVertex[] vertices,
+            float radius)
+        {
             var mesh = new MeshData ();
-            var vertices = route.vertices ();
-            float radius = (float) route.radius;
             for (int index = 1; index < vertices.length; index++) {
                 var previous = vertices[index - 1];
                 var current = vertices[index];

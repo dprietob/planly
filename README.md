@@ -21,7 +21,8 @@ renovators can draw a home and estimate its space and renovation cost.
   resize them. The shared tool palette and inspector place or fine-tune items
   without leaving the 3D view.
 - **Installations**: electrical, network, plumbing and drainage points and
-  routes with mounting surfaces, warnings and per-point/route pricing.
+  routes with mounting surfaces, warnings and per-point/route pricing. Routes
+  being drawn preview their conduit live in both 2D and 3D.
 - **Furniture**: plain 2D shapes extruded into simple 3D solids or imported
   OBJ/MTL models. Furniture that extends beyond a room is highlighted in red
   in both views with the overhang shown in the configured units. Wall-mounted

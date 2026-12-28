@@ -36,6 +36,7 @@ namespace Planly {
         private unowned Gtk.Label lbl_plan;
         [GtkChild]
         private unowned Gtk.Label lbl_cursor;
+        [GtkChild]
         private unowned Gtk.Label lbl_save_status;
         [GtkChild]
         private unowned Gtk.Label lbl_units;
@@ -888,6 +889,9 @@ namespace Planly {
             controller.changed.connect (() => {
                 if (viewport != null) {
                     viewport.set_plan (controller.plan);
+                    viewport.set_route_draft (
+                        controller.route_draft_vertices (),
+                        controller.installation_route_system);
                 }
             });
             settings.changed["unit-system"].connect (apply_unit_system);
@@ -954,6 +958,8 @@ namespace Planly {
                 var created = new Rendering3D.Viewport3D ();
                 created.set_dark (color_theme.is_dark);
                 created.set_plan (controller.plan, true);
+                created.set_route_draft (controller.route_draft_vertices (),
+                    controller.installation_route_system);
                 created.set_pick_enabled (
                     controller.tool != Editor.EditorTool.SELECT);
                 created.surface_clicked.connect (on_viewport_surface_clicked);
