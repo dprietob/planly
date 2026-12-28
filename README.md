@@ -15,7 +15,9 @@ renovators can draw a home and estimate its space and renovation cost.
 - **3D view**: real-time OpenGL 3.3 rendering with a free orbit camera,
   skirting boards, crown moulding, procedural floor/wall finishes, solar
   orientation and a time-of-day sunlight simulation, and supersampled PNG/JPEG
-  rendering.
+  rendering. Click solids to select them, drag furniture, openings, columns
+  and installation points directly in 3D, and use the shared tool palette and
+  inspector to place or fine-tune items without leaving the 3D view.
 - **Installations**: electrical, network, plumbing and drainage points and
   routes with mounting surfaces, warnings and per-point/route pricing.
 - **Furniture**: plain 2D shapes extruded into simple 3D solids or imported

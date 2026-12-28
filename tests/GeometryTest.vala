@@ -71,6 +71,21 @@ namespace PlanlyTests {
             GLib.assert_true(parallel.intersect_horizontal_plane(0.0f) < 0.0f);
         });
 
+        GLib.Test.add_func("/geometry/ray_vertical_plane", () => {
+            var wall_origin = Vec3(0.0f, 0.0f, 0.0f);
+            var wall_normal = Vec3(0.0f, 0.0f, 1.0f);
+            var ray = new Ray(Vec3(3.0f, 2.0f, -4.0f), Vec3(0.0f, 0.0f, 1.0f));
+            float distance = ray.intersect_plane(wall_origin, wall_normal);
+            GLib.assert_true(floats_close_f(4.0f, distance));
+            assert_vec3_close(Vec3(3.0f, 2.0f, 0.0f), ray.point_at(distance));
+
+            var parallel = new Ray(Vec3(3.0f, 2.0f, 1.0f), Vec3(1.0f, 0.0f, 0.0f));
+            GLib.assert_true(parallel.intersect_plane(wall_origin, wall_normal) < 0.0f);
+
+            var behind = new Ray(Vec3(3.0f, 2.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f));
+            GLib.assert_true(behind.intersect_plane(wall_origin, wall_normal) < 0.0f);
+        });
+
         GLib.Test.add_func("/geometry/box_counts", () => {
             var box = BoxBuilder.create_box(Vec3(0.0f, 0.0f, 0.0f), Vec3(1.0f, 2.0f, 3.0f));
             GLib.assert_cmpint(24, GLib.CompareOperator.EQ, box.vertex_count);

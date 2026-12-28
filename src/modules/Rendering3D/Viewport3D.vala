@@ -16,6 +16,10 @@ namespace Planly.Rendering3D {
         public signal void surface_clicked (double x, double y, double height,
             InstallationMount mount);
         public signal void part_clicked (ScenePartKind kind, uint source_id);
+        public signal void part_drag_started (ScenePartKind kind,
+            uint source_id, Geometry.Ray ray);
+        public signal void part_dragged (Geometry.Ray ray);
+        public signal void part_drag_ended ();
         public signal void selection_cleared ();
         public signal void finish_requested ();
         public signal void cancel_requested ();
@@ -47,7 +51,12 @@ namespace Planly.Rendering3D {
         private double orbit_start_x = 0.0;
         private double orbit_start_y = 0.0;
         private bool pick_enabled = false;
+        private bool dragging_part = false;
+        private bool drag_moved = false;
         private float ceiling_height = 2.5f;
+        private bool has_selection = false;
+        private ScenePartKind selected_kind = ScenePartKind.FLOOR;
+        private uint selected_id = 0;
 
         construct {
             set_required_version (3, 3);
@@ -72,10 +81,37 @@ namespace Planly.Rendering3D {
                 orbit_last_x = 0.0;
                 orbit_last_y = 0.0;
                 orbit_moved = false;
+                dragging_part = false;
+                drag_moved = false;
                 orbit_start_x = start_x;
                 orbit_start_y = start_y;
+                if (!pick_enabled) {
+                    var ray = ray_at (start_x, start_y);
+                    if (ray != null) {
+                        ScenePartKind kind;
+                        uint source_id;
+                        if (ScenePicker.pick (scene, ray, out kind,
+                            out source_id) && is_draggable (kind)) {
+                            dragging_part = true;
+                            part_drag_started (kind, source_id, ray);
+                        }
+                    }
+                }
             });
             orbit_gesture.drag_update.connect ((offset_x, offset_y) => {
+                if (dragging_part) {
+                    if (Math.fabs (offset_x) + Math.fabs (offset_y) > 4.0) {
+                        drag_moved = true;
+                    }
+                    if (drag_moved) {
+                        var ray = ray_at (orbit_start_x + offset_x,
+                            orbit_start_y + offset_y);
+                        if (ray != null) {
+                            part_dragged (ray);
+                        }
+                    }
+                    return;
+                }
                 double delta_x = offset_x - orbit_last_x;
                 double delta_y = offset_y - orbit_last_y;
                 orbit_last_x = offset_x;
@@ -87,6 +123,13 @@ namespace Planly.Rendering3D {
                 queue_render ();
             });
             orbit_gesture.drag_end.connect ((offset_x, offset_y) => {
+                if (dragging_part) {
+                    dragging_part = false;
+                    drag_moved = false;
+                    grab_focus ();
+                    part_drag_ended ();
+                    return;
+                }
                 if (!orbit_moved) {
                     grab_focus ();
                     if (pick_enabled) {
@@ -153,15 +196,39 @@ namespace Planly.Rendering3D {
             pick_enabled = enabled;
         }
 
-        private void pick_at (double screen_x, double screen_y)
+        // Objects that support direct 3D dragging. Walls and routes remain
+        // selection-only because their shapes are edited in 2D or the panel.
+        private static bool is_draggable (ScenePartKind kind)
+        {
+            switch (kind) {
+            case ScenePartKind.DOOR:
+            case ScenePartKind.WINDOW:
+            case ScenePartKind.COLUMN:
+            case ScenePartKind.FURNITURE:
+            case ScenePartKind.INSTALLATION_POINT:
+                return true;
+            default:
+                return false;
+            }
+        }
+
+        private Geometry.Ray? ray_at (double screen_x, double screen_y)
         {
             int width = get_width ();
             int height = get_height ();
             if (width <= 0 || height <= 0) {
+                return null;
+            }
+            return camera.screen_point_to_ray ((float) screen_x,
+                (float) screen_y, (float) width, (float) height);
+        }
+
+        private void pick_at (double screen_x, double screen_y)
+        {
+            var ray = ray_at (screen_x, screen_y);
+            if (ray == null) {
                 return;
             }
-            var ray = camera.screen_point_to_ray ((float) screen_x,
-                (float) screen_y, (float) width, (float) height);
             double x;
             double y;
             double world_height;
@@ -175,19 +242,32 @@ namespace Planly.Rendering3D {
 
         private void pick_part_at (double screen_x, double screen_y)
         {
-            int width = get_width ();
-            int height = get_height ();
-            if (width <= 0 || height <= 0) {
+            var ray = ray_at (screen_x, screen_y);
+            if (ray == null) {
                 return;
             }
-            var ray = camera.screen_point_to_ray ((float) screen_x,
-                (float) screen_y, (float) width, (float) height);
             ScenePartKind kind;
             uint source_id;
             if (ScenePicker.pick (scene, ray, out kind, out source_id)) {
                 part_clicked (kind, source_id);
             } else {
                 selection_cleared ();
+            }
+        }
+
+        // Highlights the selected part in the real-time 3D view. The photo
+        // renderer ignores this state so exported images stay clean.
+        public void set_selection (bool active, ScenePartKind kind, uint source_id)
+        {
+            if (has_selection == active && selected_kind == kind
+                && selected_id == source_id) {
+                return;
+            }
+            has_selection = active;
+            selected_kind = kind;
+            selected_id = source_id;
+            if (renderer != null) {
+                queue_render ();
             }
         }
 
@@ -247,6 +327,18 @@ namespace Planly.Rendering3D {
             if (geometry_changed || appearance_changed || reframe) {
                 queue_render ();
             }
+        }
+
+        public void zoom_in ()
+        {
+            camera.dolly (1.0f);
+            queue_render ();
+        }
+
+        public void zoom_out ()
+        {
+            camera.dolly (-1.0f);
+            queue_render ();
         }
 
         public void reset_view ()
@@ -341,6 +433,7 @@ namespace Planly.Rendering3D {
                 camera.aspect_ratio = (float) width / (float) height;
             }
 
+            renderer.set_selection (has_selection, selected_kind, selected_id);
             renderer.render (width, height, camera, dark, scene, sun);
             if (photo_pending && renderer != null) {
                 photo_pending = false;

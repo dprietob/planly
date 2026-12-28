@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:31+0100\n"
+"POT-Creation-Date: 2026-12-28 20:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,284 +18,300 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/Window.vala:116
+#: src/Window.vala:119
 msgid "Follow System"
 msgstr ""
 
-#: src/Window.vala:117 src/Window.vala:599
+#: src/Window.vala:120 src/Window.vala:640
 msgid "Light"
 msgstr ""
 
-#: src/Window.vala:118 src/Window.vala:600
+#: src/Window.vala:121 src/Window.vala:641
 msgid "Dark"
 msgstr ""
 
-#: src/Window.vala:121 src/Window.vala:581
+#: src/Window.vala:124 src/Window.vala:622
 msgid "Metric (m)"
 msgstr ""
 
-#: src/Window.vala:122 src/Window.vala:582
+#: src/Window.vala:125 src/Window.vala:623
 msgid "Imperial (ft, in)"
 msgstr ""
 
-#: src/Window.vala:125 data/ui/window.ui:56 data/ui/shortcuts-dialog.ui:95
+#: src/Window.vala:128 data/ui/window.ui:56 data/ui/shortcuts-dialog.ui:95
 msgid "New plan"
 msgstr ""
 
-#: src/Window.vala:126
+#: src/Window.vala:129
 msgid "Open plan…"
 msgstr ""
 
-#: src/Window.vala:127 src/Window.vala:351
+#: src/Window.vala:130 src/Window.vala:386
 msgid "Save"
 msgstr ""
 
-#: src/Window.vala:128
+#: src/Window.vala:131
 msgid "Save As…"
 msgstr ""
 
-#: src/Window.vala:132 src/modules/Editor/Inspector.vala:578
+#: src/Window.vala:135 src/modules/Editor/Inspector.vala:578
 msgid "Import 3D model…"
 msgstr ""
 
-#: src/Window.vala:134
+#: src/Window.vala:137
 msgid "Import finish…"
 msgstr ""
 
-#: src/Window.vala:137 src/modules/Editor/Inspector.vala:828
+#: src/Window.vala:140 src/modules/Editor/Inspector.vala:828
 #: data/ui/shortcuts-dialog.ui:92
 msgid "Project"
 msgstr ""
 
-#: src/Window.vala:138 src/Window.vala:596
+#: src/Window.vala:141 src/Window.vala:637
 msgid "Appearance"
 msgstr ""
 
-#: src/Window.vala:139
+#: src/Window.vala:142
 msgid "Units"
 msgstr ""
 
-#: src/Window.vala:140
+#: src/Window.vala:143
 msgid "Library"
 msgstr ""
 
-#: src/Window.vala:141 src/Window.vala:573
+#: src/Window.vala:144 src/Window.vala:614
 msgid "Settings"
 msgstr ""
 
-#: src/Window.vala:142 data/ui/shortcuts-dialog.ui:11
+#: src/Window.vala:145 data/ui/shortcuts-dialog.ui:11
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: src/Window.vala:143
+#: src/Window.vala:146
 msgid "About Planly"
 msgstr ""
 
-#: src/Window.vala:147 src/Window.vala:481 data/ui/window.ui:94
+#: src/Window.vala:150 src/Window.vala:522 data/ui/window.ui:94
 msgid "Export"
 msgstr ""
 
-#: src/Window.vala:148 src/Window.vala:522
+#: src/Window.vala:151 src/Window.vala:563
 msgid "Render"
 msgstr ""
 
-#: src/Window.vala:266
+#: src/Window.vala:301
 msgid "Close Planly?"
 msgstr ""
 
-#: src/Window.vala:278 src/Window.vala:300 src/Window.vala:428
+#: src/Window.vala:313 src/Window.vala:335 src/Window.vala:463
 msgid "Discard unsaved changes?"
 msgstr ""
 
-#: src/Window.vala:311 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:101
+#: src/Window.vala:346 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:101
 msgid "Open plan"
 msgstr ""
 
-#: src/Window.vala:312
+#: src/Window.vala:347
 msgid "Open"
 msgstr ""
 
-#: src/Window.vala:315 src/Window.vala:360
+#: src/Window.vala:350 src/Window.vala:395
 msgid "Planly project"
 msgstr ""
 
-#: src/Window.vala:327
+#: src/Window.vala:362
 msgid "Could not open the plan"
 msgstr ""
 
-#: src/Window.vala:350 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:107
+#: src/Window.vala:385 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:107
 msgid "Save plan"
 msgstr ""
 
-#: src/Window.vala:372
+#: src/Window.vala:407
 msgid "Could not save the plan"
 msgstr ""
 
-#: src/Window.vala:389
+#: src/Window.vala:424
 msgid "Plan saved"
 msgstr ""
 
-#: src/Window.vala:420
+#: src/Window.vala:455
 msgid "Plan opened"
 msgstr ""
 
-#: src/Window.vala:439
+#: src/Window.vala:474
 msgid "Your unsaved changes will be lost."
 msgstr ""
 
-#: src/Window.vala:440 src/Window.vala:702
+#: src/Window.vala:475 src/Window.vala:743
 msgid "Cancel"
 msgstr ""
 
-#: src/Window.vala:441
+#: src/Window.vala:476
 msgid "Discard"
 msgstr ""
 
-#: src/Window.vala:459
+#: src/Window.vala:494
 msgid "Untitled"
 msgstr ""
 
-#: src/Window.vala:461
+#: src/Window.vala:496
 #, c-format
 msgid "Project: %s"
 msgstr ""
 
-#: src/Window.vala:469
+#: src/Window.vala:504
+msgid "Unsaved changes"
+msgstr ""
+
+#: src/Window.vala:505
+msgid "Saved"
+msgstr ""
+
+#: src/Window.vala:505 data/ui/window.ui:247
+msgid "Not saved yet"
+msgstr ""
+
+#: src/Window.vala:510
 #, c-format
 msgid "%s (modified) — Planly"
 msgstr ""
 
-#: src/Window.vala:470
+#: src/Window.vala:511
 #, c-format
 msgid "%s — Planly"
 msgstr ""
 
-#: src/Window.vala:480 data/ui/shortcuts-dialog.ui:119
+#: src/Window.vala:521 data/ui/shortcuts-dialog.ui:119
 msgid "Export plan"
 msgstr ""
 
-#: src/Window.vala:486
+#: src/Window.vala:527
 msgid "PDF or JPG"
 msgstr ""
 
-#: src/Window.vala:506
+#: src/Window.vala:547
 msgid "Plan exported"
 msgstr ""
 
-#: src/Window.vala:512
+#: src/Window.vala:553
 msgid "Export failed"
 msgstr ""
 
-#: src/Window.vala:521
+#: src/Window.vala:562
 msgid "Render 3D view"
 msgstr ""
 
-#: src/Window.vala:526
+#: src/Window.vala:567
 msgid "PNG or JPG image"
 msgstr ""
 
-#: src/Window.vala:546 src/modules/Rendering3D/SceneRenderer.vala:257
+#: src/Window.vala:587 src/modules/Rendering3D/SceneRenderer.vala:277
 msgid "The 3D view is not ready to render."
 msgstr ""
 
-#: src/Window.vala:552
+#: src/Window.vala:593
 msgid "Render failed"
 msgstr ""
 
-#: src/Window.vala:576 data/ui/shortcuts-dialog.ui:8
+#: src/Window.vala:617 data/ui/shortcuts-dialog.ui:8
 msgid "General"
 msgstr ""
 
-#: src/Window.vala:579
+#: src/Window.vala:620
 msgid "Measurement system"
 msgstr ""
 
-#: src/Window.vala:598
+#: src/Window.vala:639
 msgid "Follow system"
 msgstr ""
 
-#: src/Window.vala:628 src/Window.vala:658
+#: src/Window.vala:669 src/Window.vala:699
 msgid "Import 3D model"
 msgstr ""
 
-#: src/Window.vala:629
+#: src/Window.vala:670
 msgid "Choose"
 msgstr ""
 
-#: src/Window.vala:631
+#: src/Window.vala:672
 msgid "Wavefront OBJ model"
 msgstr ""
 
-#: src/Window.vala:643
+#: src/Window.vala:684
 msgid "Could not import the model"
 msgstr ""
 
-#: src/Window.vala:665
+#: src/Window.vala:706
 msgid "Model details"
 msgstr ""
 
-#: src/Window.vala:667
+#: src/Window.vala:708
 msgid ""
 "The OBJ file and its referenced MTL files are installed in the shared "
 "library and embedded in projects that use them."
 msgstr ""
 
-#: src/Window.vala:670
+#: src/Window.vala:711
 msgid "Name"
 msgstr ""
 
-#: src/Window.vala:676
+#: src/Window.vala:717
 msgid "Category"
 msgstr ""
 
-#: src/Window.vala:688 src/modules/Editor/Inspector.vala:502
+#: src/Window.vala:729 src/modules/Editor/Inspector.vala:502
 #: src/modules/Editor/Inspector.vala:760 src/modules/Editor/Inspector.vala:803
 msgid "Price"
 msgstr ""
 
-#: src/Window.vala:705 src/Window.vala:754
+#: src/Window.vala:746 src/Window.vala:795
 msgid "Import"
 msgstr ""
 
-#: src/Window.vala:721 src/modules/Project/ProjectStore.vala:44
+#: src/Window.vala:762 src/modules/Project/ProjectStore.vala:44
 msgid "The model could not be imported."
 msgstr ""
 
-#: src/Window.vala:741
+#: src/Window.vala:782
 #, c-format
 msgid "Imported model: %s"
 msgstr ""
 
-#: src/Window.vala:753
+#: src/Window.vala:794
 msgid "Import finish"
 msgstr ""
 
-#: src/Window.vala:756
+#: src/Window.vala:797
 msgid "Planly finish"
 msgstr ""
 
-#: src/Window.vala:769 src/modules/Project/ProjectStore.vala:135
+#: src/Window.vala:810 src/modules/Project/ProjectStore.vala:135
 msgid "The finish could not be imported."
 msgstr ""
 
-#: src/Window.vala:774
+#: src/Window.vala:815
 #, c-format
 msgid "Imported finish: %s"
 msgstr ""
 
-#: src/Window.vala:777
+#: src/Window.vala:818
 msgid "Could not import the finish"
 msgstr ""
 
-#: src/Window.vala:875
+#: src/Window.vala:917 data/ui/window.ui:283
+msgid "3D"
+msgstr ""
+
+#: src/Window.vala:927
 msgid "Units: Imperial"
 msgstr ""
 
-#: src/Window.vala:875 data/ui/window.ui:184
+#: src/Window.vala:927 data/ui/window.ui:184
 msgid "Units: Metric"
 msgstr ""
 
-#: src/Window.vala:922
+#: src/Window.vala:984
 #, c-format
 msgid "Render saved: %s"
 msgstr ""
@@ -1754,16 +1770,8 @@ msgstr ""
 msgid "Zoom in"
 msgstr ""
 
-#: data/ui/window.ui:247
-msgid "Not saved yet"
-msgstr ""
-
-#: data/ui/window.ui:264
+#: data/ui/window.ui:271
 msgid "2D"
-msgstr ""
-
-#: data/ui/window.ui:294
-msgid "3D"
 msgstr ""
 
 #: data/ui/shortcuts-dialog.ui:17
@@ -1870,11 +1878,11 @@ msgstr ""
 msgid "Could not write the rendered image: %s"
 msgstr ""
 
-#: src/modules/Rendering3D/SceneRenderer.vala:292
+#: src/modules/Rendering3D/SceneRenderer.vala:312
 msgid "The GPU could not create an offscreen render target."
 msgstr ""
 
-#: src/modules/Rendering3D/SceneRenderer.vala:327
+#: src/modules/Rendering3D/SceneRenderer.vala:347
 msgid "The GPU returned no image for the render."
 msgstr ""
 

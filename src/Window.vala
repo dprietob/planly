@@ -36,6 +36,7 @@ namespace Planly {
         private unowned Gtk.Label lbl_plan;
         [GtkChild]
         private unowned Gtk.Label lbl_cursor;
+        private unowned Gtk.Label lbl_save_status;
         [GtkChild]
         private unowned Gtk.Label lbl_units;
         [GtkChild]
@@ -49,8 +50,10 @@ namespace Planly {
         private Editor.ColorTheme color_theme;
         private Settings settings;
         private Editor.PlanView plan_view;
+        private Editor.ToolBar tool_bar;
         private Editor.Inspector inspector;
         private Rendering3D.Viewport3D? viewport = null;
+        private Editor.ObjectDrag? object_drag = null;
         private Project.ProjectStore store;
         private string? current_path = null;
         private bool closing_after_confirm = false;
@@ -75,7 +78,7 @@ namespace Planly {
             // Custom widgets are created in code and plugged into the slots
             // declared in window.ui: GtkBuilder cannot instantiate
             // unregistered custom types from the template.
-            var tool_bar = new Editor.ToolBar ();
+            tool_bar = new Editor.ToolBar ();
             tool_bar_slot.append (tool_bar);
 
             plan_view = new Editor.PlanView (controller, color_theme);
@@ -199,19 +202,51 @@ namespace Planly {
             add_action (tool_action);
 
             var zoom_in_action = new GLib.SimpleAction ("zoom-in", null);
-            zoom_in_action.activate.connect (() => controller.zoom_in ());
+            zoom_in_action.activate.connect (() => {
+                if (is_3d_view ()) {
+                    if (viewport != null) {
+                        viewport.zoom_in ();
+                    }
+                } else {
+                    controller.zoom_in ();
+                }
+            });
             add_action (zoom_in_action);
 
             var zoom_out_action = new GLib.SimpleAction ("zoom-out", null);
-            zoom_out_action.activate.connect (() => controller.zoom_out ());
+            zoom_out_action.activate.connect (() => {
+                if (is_3d_view ()) {
+                    if (viewport != null) {
+                        viewport.zoom_out ();
+                    }
+                } else {
+                    controller.zoom_out ();
+                }
+            });
             add_action (zoom_out_action);
 
             var zoom_reset_action = new GLib.SimpleAction ("zoom-reset", null);
-            zoom_reset_action.activate.connect (() => controller.zoom_reset ());
+            zoom_reset_action.activate.connect (() => {
+                if (is_3d_view ()) {
+                    if (viewport != null) {
+                        viewport.reset_view ();
+                    }
+                } else {
+                    controller.zoom_reset ();
+                }
+            });
             add_action (zoom_reset_action);
 
             var zoom_fit_action = new GLib.SimpleAction ("zoom-fit", null);
-            zoom_fit_action.activate.connect (() => controller.zoom_to_fit ());
+            zoom_fit_action.activate.connect (() => {
+                if (is_3d_view ()) {
+                    if (viewport != null) {
+                        viewport.reset_view ();
+                    }
+                } else {
+                    controller.zoom_to_fit ();
+                }
+            });
             add_action (zoom_fit_action);
 
             undo_action = new GLib.SimpleAction ("undo", null);
@@ -464,6 +499,12 @@ namespace Planly {
             }
             if (lbl_project.label != project_label) {
                 lbl_project.label = project_label;
+            }
+            string save_status = controller.modified
+                ? _("Unsaved changes")
+                : current_path != null ? _("Saved") : _("Not saved yet");
+            if (lbl_save_status.label != save_status) {
+                lbl_save_status.label = save_status;
             }
             string window_title = controller.modified
                 ? _("%s (modified) — Planly").printf (name)
@@ -831,6 +872,10 @@ namespace Planly {
             controller.camera_changed.connect (update_zoom);
             controller.error_reported.connect (report);
             controller.tool_changed.connect ((tool) => {
+                if (is_3d_view () && tool == Editor.EditorTool.WALL) {
+                    controller.tool = Editor.EditorTool.SELECT;
+                    return;
+                }
                 tool_action.set_state (new GLib.Variant.string (tool_key (tool)));
                 if (viewport != null) {
                     viewport.set_pick_enabled (tool != Editor.EditorTool.SELECT);
@@ -838,6 +883,7 @@ namespace Planly {
             });
             controller.history_changed.connect (update_history_actions);
             controller.modified_changed.connect (update_document_title);
+            controller.selection_changed.connect (update_viewport_selection);
             controller.changed.connect (update_document_title);
             controller.changed.connect (() => {
                 if (viewport != null) {
@@ -860,9 +906,15 @@ namespace Planly {
             lbl_cursor.label = plan_view.cursor_text ();
         }
 
+        private bool is_3d_view ()
+        {
+            return view_stack.visible_child_name == "view3d";
+        }
+
         private void update_zoom ()
         {
-            lbl_zoom.label = "%.0f%%".printf (controller.camera.zoom * 100.0);
+            lbl_zoom.label = is_3d_view ()
+                ? _("3D") : "%.0f%%".printf (controller.camera.zoom * 100.0);
         }
 
         // Applies the metric/imperial preference everywhere it is shown.
@@ -888,7 +940,13 @@ namespace Planly {
         // cannot provide OpenGL 3.3, the view falls back to 2D with a toast.
         private void on_view_changed ()
         {
-            if (view_stack.visible_child_name != "view3d") {
+            bool in_3d = is_3d_view ();
+            tool_bar.set_3d_mode (in_3d);
+            if (in_3d && controller.tool == Editor.EditorTool.WALL) {
+                controller.tool = Editor.EditorTool.SELECT;
+            }
+            update_zoom ();
+            if (!in_3d) {
                 return;
             }
 
@@ -900,6 +958,10 @@ namespace Planly {
                     controller.tool != Editor.EditorTool.SELECT);
                 created.surface_clicked.connect (on_viewport_surface_clicked);
                 created.part_clicked.connect (on_viewport_part_clicked);
+                created.part_drag_started.connect (
+                    on_viewport_part_drag_started);
+                created.part_dragged.connect (on_viewport_part_dragged);
+                created.part_drag_ended.connect (on_viewport_part_drag_ended);
                 created.selection_cleared.connect (() => {
                     controller.clear_selection ();
                 });
@@ -934,6 +996,7 @@ namespace Planly {
                 });
                 viewport_slot.append (created);
                 viewport = created;
+                update_viewport_selection ();
             } else {
                 viewport.queue_render ();
             }
@@ -958,6 +1021,12 @@ namespace Planly {
         // the 3D view; the inspector then edits position, size and rotation.
         private void on_viewport_part_clicked(
             Rendering3D.ScenePartKind kind, uint source_id)
+        {
+            select_scene_part (kind, source_id);
+        }
+
+        private void select_scene_part (Rendering3D.ScenePartKind kind,
+            uint source_id)
         {
             switch (kind) {
             case Rendering3D.ScenePartKind.WALL:
@@ -986,6 +1055,97 @@ namespace Planly {
             default:
                 break;
             }
+        }
+
+        private static Editor.ObjectDragKind drag_kind_for (
+            Rendering3D.ScenePartKind kind)
+        {
+            switch (kind) {
+            case Rendering3D.ScenePartKind.DOOR:
+            case Rendering3D.ScenePartKind.WINDOW:
+                return Editor.ObjectDragKind.OPENING;
+            case Rendering3D.ScenePartKind.COLUMN:
+                return Editor.ObjectDragKind.COLUMN;
+            case Rendering3D.ScenePartKind.FURNITURE:
+                return Editor.ObjectDragKind.FURNITURE;
+            case Rendering3D.ScenePartKind.INSTALLATION_POINT:
+                return Editor.ObjectDragKind.INSTALLATION_POINT;
+            default:
+                return Editor.ObjectDragKind.NONE;
+            }
+        }
+
+        // Pressing a 3D object selects it and starts a single undoable drag
+        // transaction; the viewport streams the pointer ray while dragging.
+        private void on_viewport_part_drag_started (
+            Rendering3D.ScenePartKind kind, uint source_id,
+            Geometry.Ray ray)
+        {
+            select_scene_part (kind, source_id);
+            var drag_kind = drag_kind_for (kind);
+            if (drag_kind == Editor.ObjectDragKind.NONE) {
+                return;
+            }
+            controller.begin_edit ();
+            object_drag = new Editor.ObjectDrag (controller);
+            if (!object_drag.begin (drag_kind, source_id, ray)) {
+                object_drag = null;
+                controller.finish_edit ();
+            }
+        }
+
+        private void on_viewport_part_dragged (Geometry.Ray ray)
+        {
+            if (object_drag != null) {
+                object_drag.drag_to (ray);
+            }
+        }
+
+        private void on_viewport_part_drag_ended ()
+        {
+            if (object_drag == null) {
+                return;
+            }
+            object_drag.end ();
+            object_drag = null;
+            controller.finish_edit ();
+        }
+
+        // Mirrors the controller selection into the 3D scene so the selected
+        // object is highlighted regardless of whether it was picked in 2D
+        // or in 3D.
+        private void update_viewport_selection ()
+        {
+            if (viewport == null) {
+                return;
+            }
+            Rendering3D.ScenePartKind kind = Rendering3D.ScenePartKind.FLOOR;
+            uint source_id = 0;
+            bool active = true;
+            if (controller.selected_opening != null) {
+                var opening = controller.selected_opening;
+                kind = opening.is_door ? Rendering3D.ScenePartKind.DOOR
+                    : Rendering3D.ScenePartKind.WINDOW;
+                source_id = opening.id;
+            } else if (controller.selected_column != null) {
+                kind = Rendering3D.ScenePartKind.COLUMN;
+                source_id = controller.selected_column.id;
+            } else if (controller.selected_furniture != null) {
+                kind = Rendering3D.ScenePartKind.FURNITURE;
+                source_id = controller.selected_furniture.id;
+            } else if (controller.selected_installation_point != null) {
+                kind = Rendering3D.ScenePartKind.INSTALLATION_POINT;
+                source_id = controller.selected_installation_point.id;
+            } else if (controller.selected_wall != null) {
+                kind = Rendering3D.ScenePartKind.WALL;
+                source_id = controller.selected_wall.id;
+            } else if (controller.selected_installation_route != null) {
+                kind = Rendering3D.ScenePartKind.INSTALLATION_ROUTE;
+                source_id = controller.selected_installation_route.id;
+            } else {
+                active = false;
+            }
+            viewport.set_selection (active, kind, source_id);
         }
 
         // Redraws the views with the new palette after a theme change.

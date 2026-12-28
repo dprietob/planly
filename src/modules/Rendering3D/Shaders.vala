@@ -47,6 +47,7 @@ namespace Planly.Rendering3D {
             uniform vec3 u_light_color;
             uniform vec3 u_ambient_color;
             uniform float u_alpha;
+            uniform float u_highlight;
             uniform int u_use_texture;
             uniform int u_unlit;
             uniform sampler2D u_texture;
@@ -65,12 +66,17 @@ namespace Planly.Rendering3D {
                 if (u_use_texture == 1) {
                     albedo *= texture (u_texture, v_uv).rgb;
                 }
+                if (u_highlight > 0.0) {
+                    albedo = mix (albedo, vec3 (0.10, 0.42, 0.95),
+                        0.45 * u_highlight);
+                }
                 if (u_unlit == 1) {
                     fragment_color = vec4 (pow (albedo, vec3 (1.0 / 2.2)), u_alpha);
                     return;
                 }
 
                 vec3 lit = albedo * (u_ambient_color + u_light_color * incidence);
+                lit += vec3 (0.02, 0.10, 0.24) * u_highlight;
                 fragment_color = vec4 (pow (lit, vec3 (1.0 / 2.2)), u_alpha);
             }
             """;

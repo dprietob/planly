@@ -7,12 +7,17 @@ namespace Planly.Rendering3D {
         public GpuMesh mesh;
         public Geometry.Vec3 color;
         public bool unlit;
+        public ScenePartKind kind;
+        public uint source_id;
 
-        public GpuPart (GpuMesh mesh, Geometry.Vec3 color, bool unlit = false)
+        public GpuPart (GpuMesh mesh, Geometry.Vec3 color, bool unlit,
+            ScenePartKind kind, uint source_id)
         {
             this.mesh = mesh;
             this.color = color;
             this.unlit = unlit;
+            this.kind = kind;
+            this.source_id = source_id;
         }
     }
 
@@ -33,6 +38,9 @@ namespace Planly.Rendering3D {
             new GLib.GenericArray<GpuPart> ();
         private GpuMesh? grid_mesh = null;
         private SceneModel? active_scene = null;
+        private bool has_selection = false;
+        private ScenePartKind selected_kind = ScenePartKind.FLOOR;
+        private uint selected_id = 0;
 
         public string backend_info { get; private set; default = ""; }
         public double last_frame_ms { get; private set; default = 0.0; }
@@ -82,7 +90,7 @@ namespace Planly.Rendering3D {
                     }
                     var mesh = new GpuMesh (part.mesh);
                     gpu_parts.add (new GpuPart (mesh, part.color,
-                        part.unlit));
+                        part.unlit, part.kind, part.source_id));
                 }
             }
 
@@ -149,6 +157,14 @@ namespace Planly.Rendering3D {
             uint second = mesh.add_vertex (to, Geometry.Vec3.up (), 0.0f, 0.0f);
             mesh.add_index (first);
             mesh.add_index (second);
+        }
+
+        public void set_selection (bool active, ScenePartKind kind,
+            uint source_id)
+        {
+            has_selection = active;
+            selected_kind = kind;
+            selected_id = source_id;
         }
 
         public void render (int width, int height, OrbitCamera camera, bool dark,
@@ -218,8 +234,12 @@ namespace Planly.Rendering3D {
 
             for (uint index = 0; index < gpu_parts.length; index++) {
                 var part = gpu_parts[index];
+                bool selected = include_grid && has_selection
+                    && part.kind == selected_kind
+                    && part.source_id == selected_id;
                 surface_shader.set_vec3 ("u_base_color", part.color);
                 surface_shader.set_int ("u_unlit", part.unlit ? 1 : 0);
+                surface_shader.set_float ("u_highlight", selected ? 1.0f : 0.0f);
                 part.mesh.draw ();
                 draw_calls++;
                 triangles += part.mesh.triangle_count;

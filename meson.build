@@ -34,6 +34,7 @@ planly_sources = files(
   'src/modules/Editor/EditorController.vala',
   'src/modules/Editor/PlanPainter.vala',
   'src/modules/Editor/PlanExporter.vala',
+  'src/modules/Editor/ObjectDrag.vala',
   'src/modules/Editor/PlanView.vala',
   'src/modules/Editor/Inspector.vala',
   'src/modules/Editor/ToolBar.vala',
@@ -117,6 +118,7 @@ planly_test_sources = files(
   'src/modules/Editor/EditorController.vala',
   'src/modules/Editor/PlanPainter.vala',
   'src/modules/Editor/PlanExporter.vala',
+  'src/modules/Editor/ObjectDrag.vala',
   'src/modules/Geometry/Vec3.vala',
   'src/modules/Geometry/Vec2.vala',
   'src/modules/Geometry/Mat4.vala',
@@ -188,6 +190,7 @@ planly_test_sources = files(
   'tests/ModelDefinitionTest.vala',
   'tests/FinishDefinitionTest.vala',
   'tests/PhotoExportTest.vala',
+  'tests/ObjectDragTest.vala',
 )
 
 planly_test_executable = executable(

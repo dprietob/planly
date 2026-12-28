@@ -48,6 +48,13 @@ namespace Planly.Editor {
             zoom_fit_button.action_name = "win.zoom-fit";
         }
 
+        // Wall drawing is a 2D-only interaction; the rest of the tools also
+        // place items against the 3D scene under the pointer.
+        public void set_3d_mode (bool in_3d)
+        {
+            tool_wall_button.sensitive = !in_3d;
+        }
+
         private void wire_tool_button (Gtk.ToggleButton button, string tool_key)
         {
             button.action_name = "win.active-tool";

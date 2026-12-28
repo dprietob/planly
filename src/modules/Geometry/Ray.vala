@@ -31,6 +31,19 @@ namespace Planly.Geometry {
             return distance >= 0.0f ? distance : -1.0f;
         }
 
+        // Distance along the ray to an arbitrary plane defined by a point
+        // and a normal, or a negative value when parallel or behind it.
+        public float intersect_plane (Vec3 plane_point, Vec3 plane_normal)
+        {
+            float denominator = direction.dot (plane_normal);
+            if (Math.fabsf (denominator) < 1e-6f) {
+                return -1.0f;
+            }
+            float distance = plane_point.subtract (origin).dot (plane_normal)
+                / denominator;
+            return distance >= 0.0f ? distance : -1.0f;
+        }
+
         // Two-sided Moller-Trumbore intersection with one triangle. Returns
         // true and the ray parameter when the ray hits the triangle in front
         // of the origin.

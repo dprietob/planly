@@ -35,6 +35,7 @@ int main(string[] arguments)
     PlanlyTests.add_model_definition_tests();
     PlanlyTests.add_finish_definition_tests();
     PlanlyTests.add_photo_export_tests();
+    PlanlyTests.add_object_drag_tests();
 
     return GLib.Test.run();
 }
