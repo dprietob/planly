@@ -6,9 +6,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 00:44+0100\n"
-"PO-Revision-Date: 2026-04-12 00:00+0000\n"
-"Last-Translator: Daniel Prieto\n"
+"POT-Creation-Date: 2026-12-28 20:31+0100\n"
+"PO-Revision-Date: 2026-12-28 21:00+0100\n"
+"Last-Translator: Daniel Prieto <dprietob@protonmail.com>\n"
 "Language-Team: Spanish <es@li.org>\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -16,179 +16,1814 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/Window.vala:74
-#, fuzzy
+#: src/Window.vala:116
 msgid "Follow System"
-msgstr "Sistema"
+msgstr "Seguir el sistema"
 
-#: src/Window.vala:75
+#: src/Window.vala:117 src/Window.vala:599
 msgid "Light"
 msgstr "Claro"
 
-#: src/Window.vala:76
+#: src/Window.vala:118 src/Window.vala:600
 msgid "Dark"
 msgstr "Oscuro"
 
-#: src/Window.vala:79
+#: src/Window.vala:121 src/Window.vala:581
+msgid "Metric (m)"
+msgstr "Métrico (m)"
+
+#: src/Window.vala:122 src/Window.vala:582
+msgid "Imperial (ft, in)"
+msgstr "Imperial (ft, in)"
+
+#: src/Window.vala:125 data/ui/window.ui:56 data/ui/shortcuts-dialog.ui:95
+msgid "New plan"
+msgstr "Nuevo plano"
+
+#: src/Window.vala:126
+msgid "Open plan…"
+msgstr "Abrir plano…"
+
+#: src/Window.vala:127 src/Window.vala:351
+msgid "Save"
+msgstr "Guardar"
+
+#: src/Window.vala:128
+msgid "Save As…"
+msgstr "Guardar como…"
+
+#: src/Window.vala:132 src/modules/Editor/Inspector.vala:578
+msgid "Import 3D model…"
+msgstr "Importar modelo 3D…"
+
+#: src/Window.vala:134
+msgid "Import finish…"
+msgstr "Importar acabado…"
+
+#: src/Window.vala:137 src/modules/Editor/Inspector.vala:828
+#: data/ui/shortcuts-dialog.ui:92
+msgid "Project"
+msgstr "Proyecto"
+
+#: src/Window.vala:138 src/Window.vala:596
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: src/Window.vala:80
+#: src/Window.vala:139
+msgid "Units"
+msgstr "Unidades"
+
+#: src/Window.vala:140
+msgid "Library"
+msgstr "Biblioteca"
+
+#: src/Window.vala:141 src/Window.vala:573
 msgid "Settings"
-msgstr ""
+msgstr "Ajustes"
 
-#: src/Window.vala:81 data/ui/shortcuts-dialog.ui:11
+#: src/Window.vala:142 data/ui/shortcuts-dialog.ui:11
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Atajos de teclado"
 
-#: src/Window.vala:82
+#: src/Window.vala:143
 msgid "About Planly"
-msgstr ""
+msgstr "Acerca de Planly"
 
-#: src/Window.vala:86 data/ui/window.ui:89
+#: src/Window.vala:147 src/Window.vala:481 data/ui/window.ui:94
 msgid "Export"
-msgstr ""
+msgstr "Exportar"
 
-#: src/Window.vala:87
+#: src/Window.vala:148 src/Window.vala:522
 msgid "Render"
-msgstr ""
+msgstr "Renderizar"
 
-#: src/modules/Canvas/models/Wall.vala:747
-msgid "Total length"
-msgstr ""
+#: src/Window.vala:266
+msgid "Close Planly?"
+msgstr "¿Cerrar Planly?"
 
-#: src/modules/Canvas/models/Wall.vala:749
-msgid "Area"
-msgstr ""
+#: src/Window.vala:278 src/Window.vala:300 src/Window.vala:428
+msgid "Discard unsaved changes?"
+msgstr "¿Descartar los cambios sin guardar?"
 
-#: src/modules/Canvas/validators/WallStoreValidator.vala:24
-msgid "The wall segment is too short."
-msgstr ""
-
-#: src/modules/Canvas/validators/WallStoreValidator.vala:26
-msgid "A closed wall needs at least three vertices."
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:16 data/ui/shortcuts-dialog.ui:34
-msgid "Select"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:30 data/ui/shortcuts-dialog.ui:40
-msgid "Wall"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:44 data/ui/shortcuts-dialog.ui:46
-msgid "Column"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:58 data/ui/shortcuts-dialog.ui:52
-msgid "Bulb"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:72 data/ui/shortcuts-dialog.ui:58
-msgid "Outlet"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:86 data/ui/shortcuts-dialog.ui:64
-msgid "Door"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:100 data/ui/shortcuts-dialog.ui:70
-msgid "Window"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:114 data/ui/shortcuts-dialog.ui:76
-msgid "Faucet"
-msgstr ""
-
-#: src/modules/Canvas/ui/tool-bar.ui:128 data/ui/shortcuts-dialog.ui:82
-msgid "Furniture"
-msgstr ""
-
-#: data/ui/window.ui:43
-msgid "Project: Untitled"
-msgstr ""
-
-#: data/ui/window.ui:51
-msgid "New plan"
-msgstr ""
-
-#: data/ui/window.ui:64
+#: src/Window.vala:311 data/ui/window.ui:69 data/ui/shortcuts-dialog.ui:101
 msgid "Open plan"
-msgstr ""
+msgstr "Abrir plano"
 
-#: data/ui/window.ui:77
+#: src/Window.vala:312
+msgid "Open"
+msgstr "Abrir"
+
+#: src/Window.vala:315 src/Window.vala:360
+msgid "Planly project"
+msgstr "Proyecto de Planly"
+
+#: src/Window.vala:327
+msgid "Could not open the plan"
+msgstr "No se pudo abrir el plano"
+
+#: src/Window.vala:350 data/ui/window.ui:82 data/ui/shortcuts-dialog.ui:107
 msgid "Save plan"
-msgstr ""
+msgstr "Guardar plano"
 
-#: data/ui/window.ui:110
+#: src/Window.vala:372
+msgid "Could not save the plan"
+msgstr "No se pudo guardar el plano"
+
+#: src/Window.vala:389
+msgid "Plan saved"
+msgstr "Plano guardado"
+
+#: src/Window.vala:420
+msgid "Plan opened"
+msgstr "Plano abierto"
+
+#: src/Window.vala:439
+msgid "Your unsaved changes will be lost."
+msgstr "Se perderán los cambios sin guardar."
+
+#: src/Window.vala:440 src/Window.vala:702
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/Window.vala:441
+msgid "Discard"
+msgstr "Descartar"
+
+#: src/Window.vala:459
+msgid "Untitled"
+msgstr "Sin título"
+
+#: src/Window.vala:461
+#, c-format
+msgid "Project: %s"
+msgstr "Proyecto: %s"
+
+#: src/Window.vala:469
+#, c-format
+msgid "%s (modified) — Planly"
+msgstr "%s (modificado) — Planly"
+
+#: src/Window.vala:470
+#, c-format
+msgid "%s — Planly"
+msgstr "%s — Planly"
+
+#: src/Window.vala:480 data/ui/shortcuts-dialog.ui:119
+msgid "Export plan"
+msgstr "Exportar plano"
+
+#: src/Window.vala:486
+msgid "PDF or JPG"
+msgstr "PDF o JPG"
+
+#: src/Window.vala:506
+msgid "Plan exported"
+msgstr "Plano exportado"
+
+#: src/Window.vala:512
+msgid "Export failed"
+msgstr "Error al exportar"
+
+#: src/Window.vala:521
+msgid "Render 3D view"
+msgstr "Renderizar vista 3D"
+
+#: src/Window.vala:526
+msgid "PNG or JPG image"
+msgstr "Imagen PNG o JPG"
+
+#: src/Window.vala:546 src/modules/Rendering3D/SceneRenderer.vala:257
+msgid "The 3D view is not ready to render."
+msgstr "La vista 3D aún no está lista para renderizar."
+
+#: src/Window.vala:552
+msgid "Render failed"
+msgstr "Error al renderizar"
+
+#: src/Window.vala:576 data/ui/shortcuts-dialog.ui:8
+msgid "General"
+msgstr "General"
+
+#: src/Window.vala:579
+msgid "Measurement system"
+msgstr "Sistema de medidas"
+
+#: src/Window.vala:598
+msgid "Follow system"
+msgstr "Seguir el sistema"
+
+#: src/Window.vala:628 src/Window.vala:658
+msgid "Import 3D model"
+msgstr "Importar modelo 3D"
+
+#: src/Window.vala:629
+msgid "Choose"
+msgstr "Elegir"
+
+#: src/Window.vala:631
+msgid "Wavefront OBJ model"
+msgstr "Modelo Wavefront OBJ"
+
+#: src/Window.vala:643
+msgid "Could not import the model"
+msgstr "No se pudo importar el modelo"
+
+#: src/Window.vala:665
+msgid "Model details"
+msgstr "Datos del modelo"
+
+#: src/Window.vala:667
+msgid ""
+"The OBJ file and its referenced MTL files are installed in the shared "
+"library and embedded in projects that use them."
+msgstr ""
+"El archivo OBJ y sus archivos MTL referenciados se instalan en la biblioteca "
+"compartida y se incrustan en los proyectos que los usan."
+
+#: src/Window.vala:670
+msgid "Name"
+msgstr "Nombre"
+
+#: src/Window.vala:676
+msgid "Category"
+msgstr "Categoría"
+
+#: src/Window.vala:688 src/modules/Editor/Inspector.vala:502
+#: src/modules/Editor/Inspector.vala:760 src/modules/Editor/Inspector.vala:803
+msgid "Price"
+msgstr "Precio"
+
+#: src/Window.vala:705 src/Window.vala:754
+msgid "Import"
+msgstr "Importar"
+
+#: src/Window.vala:721 src/modules/Project/ProjectStore.vala:44
+msgid "The model could not be imported."
+msgstr "No se pudo importar el modelo."
+
+#: src/Window.vala:741
+#, c-format
+msgid "Imported model: %s"
+msgstr "Modelo importado: %s"
+
+#: src/Window.vala:753
+msgid "Import finish"
+msgstr "Importar acabado"
+
+#: src/Window.vala:756
+msgid "Planly finish"
+msgstr "Acabado de Planly"
+
+#: src/Window.vala:769 src/modules/Project/ProjectStore.vala:135
+msgid "The finish could not be imported."
+msgstr "No se pudo importar el acabado."
+
+#: src/Window.vala:774
+#, c-format
+msgid "Imported finish: %s"
+msgstr "Acabado importado: %s"
+
+#: src/Window.vala:777
+msgid "Could not import the finish"
+msgstr "No se pudo importar el acabado"
+
+#: src/Window.vala:875
+msgid "Units: Imperial"
+msgstr "Unidades: imperiales"
+
+#: src/Window.vala:875 data/ui/window.ui:184
+msgid "Units: Metric"
+msgstr "Unidades: métricas"
+
+#: src/Window.vala:922
+#, c-format
+msgid "Render saved: %s"
+msgstr "Render guardado: %s"
+
+#: src/modules/Domain/WallGraph.vala:320
+msgid "Both ends of the wall must belong to the plan."
+msgstr "Ambos extremos del muro deben pertenecer al plano."
+
+#: src/modules/Domain/WallGraph.vala:324
+msgid "A wall needs two different ends."
+msgstr "Un muro necesita dos extremos distintos."
+
+#: src/modules/Domain/WallGraph.vala:328
+msgid "The wall thickness is too small."
+msgstr "El grosor del muro es demasiado pequeño."
+
+#: src/modules/Domain/WallGraph.vala:332
+msgid "The wall height is too small."
+msgstr "La altura del muro es demasiado pequeña."
+
+#: src/modules/Domain/WallGraph.vala:336
+msgid "The wall is too short."
+msgstr "El muro es demasiado corto."
+
+#: src/modules/Domain/WallGraph.vala:340
+msgid "There is already a wall between these points."
+msgstr "Ya existe un muro entre estos puntos."
+
+#: src/modules/Domain/WallGraph.vala:582 src/modules/Domain/WallGraph.vala:599
+msgid "The opening does not belong to the plan."
+msgstr "La abertura no pertenece al plano."
+
+#: src/modules/Domain/WallGraph.vala:677
+msgid "The opening must be hosted by a wall of the plan."
+msgstr "La abertura debe estar alojada en un muro del plano."
+
+#: src/modules/Domain/WallGraph.vala:682
+msgid "The opening has an invalid size."
+msgstr "La abertura tiene un tamaño no válido."
+
+#: src/modules/Domain/WallGraph.vala:686
+msgid "The opening is too narrow."
+msgstr "La abertura es demasiado estrecha."
+
+#: src/modules/Domain/WallGraph.vala:690
+msgid "The opening is too low."
+msgstr "La abertura es demasiado baja."
+
+#: src/modules/Domain/WallGraph.vala:694
+msgid "The opening sill cannot be negative."
+msgstr "El alféizar de la abertura no puede ser negativo."
+
+#: src/modules/Domain/WallGraph.vala:700
+msgid "The opening does not fit along the wall."
+msgstr "La abertura no cabe a lo largo del muro."
+
+#: src/modules/Domain/WallGraph.vala:704
+msgid "The opening is taller than the wall."
+msgstr "La abertura es más alta que el muro."
+
+#: src/modules/Domain/WallGraph.vala:713
+msgid "The opening overlaps another opening on this wall."
+msgstr "La abertura se solapa con otra abertura de este muro."
+
+#: src/modules/Domain/Furniture.vala:105
+msgid "Polygon"
+msgstr "Polígono"
+
+#: src/modules/Domain/Furniture.vala:107
+msgid "Painting"
+msgstr "Cuadro"
+
+#: src/modules/Domain/Furniture.vala:109
+msgid "Shelf"
+msgstr "Estante"
+
+#: src/modules/Domain/Furniture.vala:111
+msgid "Rectangle"
+msgstr "Rectángulo"
+
+#: src/modules/Domain/Installation.vala:191
+msgid "Electrical panel"
+msgstr "Cuadro eléctrico"
+
+#: src/modules/Domain/Installation.vala:193
+msgid "Ceiling lamp"
+msgstr "Lámpara de techo"
+
+#: src/modules/Domain/Installation.vala:195
+#: src/modules/Domain/ModelDefinition.vala:122
+msgid "Socket"
+msgstr "Enchufe"
+
+#: src/modules/Domain/Installation.vala:197
+#: src/modules/Domain/ModelDefinition.vala:124
+msgid "Switch"
+msgstr "Interruptor"
+
+#: src/modules/Domain/Installation.vala:199
+msgid "Junction box"
+msgstr "Caja de derivación"
+
+#: src/modules/Domain/Installation.vala:201
+msgid "Network outlet"
+msgstr "Toma de red"
+
+#: src/modules/Domain/Installation.vala:203
+msgid "Water inlet"
+msgstr "Toma de agua"
+
+#: src/modules/Domain/Installation.vala:205
+msgid "Shut-off valve"
+msgstr "Llave de paso"
+
+#: src/modules/Domain/Installation.vala:207
+#: src/modules/Domain/ModelDefinition.vala:126
+msgid "Faucet"
+msgstr "Grifo"
+
+#: src/modules/Domain/Installation.vala:209
+msgid "Drain"
+msgstr "Desagüe"
+
+#: src/modules/Domain/Installation.vala:211
+msgid "Plumbing fixture"
+msgstr "Elemento de fontanería"
+
+#: src/modules/Domain/Installation.vala:213
+msgid "Point"
+msgstr "Punto"
+
+#: src/modules/Domain/Installation.vala:405
+msgid "Network"
+msgstr "Red"
+
+#: src/modules/Domain/Installation.vala:407
+msgid "Plumbing"
+msgstr "Fontanería"
+
+#: src/modules/Domain/Installation.vala:409
+msgid "Drainage"
+msgstr "Saneamiento"
+
+#: src/modules/Domain/Installation.vala:411
+msgid "Electrical"
+msgstr "Electricidad"
+
+#: src/modules/Domain/Material.vala:181
+msgid "Oak"
+msgstr "Roble"
+
+#: src/modules/Domain/Material.vala:183
+msgid "Walnut"
+msgstr "Nogal"
+
+#: src/modules/Domain/Material.vala:185
+msgid "Marble"
+msgstr "Mármol"
+
+#: src/modules/Domain/Material.vala:187
+msgid "Porcelain"
+msgstr "Porcelánico"
+
+#: src/modules/Domain/Material.vala:189
+msgid "Grey laminate"
+msgstr "Laminado gris"
+
+#: src/modules/Domain/Material.vala:191
+msgid "White paint"
+msgstr "Pintura blanca"
+
+#: src/modules/Domain/Material.vala:193
+msgid "Warm paint"
+msgstr "Pintura cálida"
+
+#: src/modules/Domain/Material.vala:195
+msgid "Sage paint"
+msgstr "Pintura verde salvia"
+
+#: src/modules/Domain/Material.vala:197
+msgid "Linen wallpaper"
+msgstr "Papel pintado lino"
+
+#: src/modules/Domain/Material.vala:199
+msgid "Striped wallpaper"
+msgstr "Papel pintado a rayas"
+
+#: src/modules/Domain/Material.vala:201
+msgid "White wall tiles"
+msgstr "Azulejo blanco"
+
+#: src/modules/Domain/Material.vala:203
+msgid "White skirting"
+msgstr "Rodapié blanco"
+
+#: src/modules/Domain/Material.vala:205
+msgid "Oak skirting"
+msgstr "Rodapié de roble"
+
+#: src/modules/Domain/Material.vala:207
+msgid "Grey skirting"
+msgstr "Rodapié gris"
+
+#: src/modules/Domain/Material.vala:209
+msgid "White crown moulding"
+msgstr "Cornisa blanca"
+
+#: src/modules/Domain/Material.vala:211
+msgid "Oak crown moulding"
+msgstr "Cornisa de roble"
+
+#: src/modules/Editor/EditorController.vala:1204
+msgid "The wall is too short for its openings."
+msgstr "El muro es demasiado corto para sus aberturas."
+
+#: src/modules/Editor/EditorController.vala:1258
+msgid "The wall is too low for its openings."
+msgstr "El muro es demasiado bajo para sus aberturas."
+
+#: src/modules/Editor/EditorController.vala:1309
+msgid "Place doors and windows on a wall."
+msgstr "Coloca las puertas y ventanas sobre un muro."
+
+#: src/modules/Editor/EditorController.vala:1316
+msgid "The wall is too short for this opening."
+msgstr "El muro es demasiado corto para esta abertura."
+
+#: src/modules/Editor/EditorController.vala:1564
+msgid "Paintings and shelves need a wall."
+msgstr "Los cuadros y estantes necesitan un muro."
+
+#: src/modules/Editor/EditorController.vala:1577
+msgid "The selected model is not available."
+msgstr "El modelo seleccionado no está disponible."
+
+#: src/modules/Editor/EditorController.vala:1583
+msgid "The selected model cannot be placed as furniture."
+msgstr "El modelo seleccionado no se puede colocar como mobiliario."
+
+#: src/modules/Editor/EditorController.vala:1782
+msgid "There are no walls to fit this item against."
+msgstr "No hay muros para ajustar este elemento."
+
+#: src/modules/Editor/EditorController.vala:2142
+msgid "Wall-mounted points must sit on a wall"
+msgstr "Los puntos de pared deben situarse sobre un muro"
+
+#: src/modules/Editor/EditorController.vala:2144
+msgid "Point is above the top of its wall"
+msgstr "El punto está por encima de la parte superior de su muro"
+
+#: src/modules/Editor/EditorController.vala:2146
+msgid "Add walls before routing cables or pipes"
+msgstr "Añade muros antes de trazar cables o tuberías"
+
+#: src/modules/Editor/EditorController.vala:2171
+msgid "Painting must be placed against a wall"
+msgstr "El cuadro debe colocarse contra un muro"
+
+#: src/modules/Editor/EditorController.vala:2174
+msgid "Shelf must be placed against a wall"
+msgstr "El estante debe colocarse contra un muro"
+
+#: src/modules/Editor/EditorController.vala:2176
+msgid "Must be placed against a wall"
+msgstr "Debe colocarse contra un muro"
+
+#: src/modules/Editor/EditorController.vala:2178
+#, c-format
+msgid "Outside the room by %s"
+msgstr "Fuera de la estancia por %s"
+
+#: src/modules/Editor/EditorController.vala:2181
+msgid "Blocks a door"
+msgstr "Bloquea una puerta"
+
+#: src/modules/Editor/EditorController.vala:2183
+msgid "Obstructs a window"
+msgstr "Obstruye una ventana"
+
+#: src/modules/Editor/EditorController.vala:2185
+msgid "Blocks the door swing"
+msgstr "Bloquea el giro de la puerta"
+
+#: src/modules/Editor/EditorController.vala:2189
+msgid "Blocks a socket"
+msgstr "Bloquea un enchufe"
+
+#: src/modules/Editor/EditorController.vala:2191
+msgid "Blocks a switch"
+msgstr "Bloquea un interruptor"
+
+#: src/modules/Editor/EditorController.vala:2193
+msgid "Blocks a faucet"
+msgstr "Bloquea un grifo"
+
+#: src/modules/Editor/EditorController.vala:2195
+msgid "Blocks an installation point"
+msgstr "Bloquea un punto de instalación"
+
+#: src/modules/Editor/EditorController.vala:2738
+#, c-format
+msgid "Door · %s × %s"
+msgstr "Puerta · %s × %s"
+
+#: src/modules/Editor/EditorController.vala:2742
+#, c-format
+msgid "Window · %s × %s"
+msgstr "Ventana · %s × %s"
+
+#: src/modules/Editor/EditorController.vala:2747
+#, c-format
+msgid "Column · %s × %s"
+msgstr "Columna · %s × %s"
+
+#: src/modules/Editor/EditorController.vala:2771
+#, c-format
+msgid "Wall · %s · %s"
+msgstr "Muro · %s · %s"
+
+#: src/modules/Editor/EditorController.vala:2776
+#, c-format
+msgid "Vertex · %s, %s"
+msgstr "Vértice · %s, %s"
+
+#: src/modules/Editor/EditorController.vala:2782
+msgid "No walls yet"
+msgstr "Aún no hay muros"
+
+#: src/modules/Editor/EditorController.vala:2784
+#, c-format
+msgid "%d wall"
+msgid_plural "%d walls"
+msgstr[0] "%d muro"
+msgstr[1] "%d muros"
+
+#: src/modules/Editor/EditorController.vala:2791
+msgid "No closed rooms"
+msgstr "Sin estancias cerradas"
+
+#: src/modules/Editor/EditorController.vala:2793
+#, c-format
+msgid "%d room · %s"
+msgid_plural "%d rooms · %s"
+msgstr[0] "%d estancia · %s"
+msgstr[1] "%d estancias · %s"
+
+#: src/modules/Editor/PlanPainter.vala:420
+#, c-format
+msgid "Outside room by %s"
+msgstr "Fuera de la estancia por %s"
+
+#: src/modules/Editor/PlanPainter.vala:598
+#, c-format
+msgid "Route · %s"
+msgstr "Ruta · %s"
+
+#: src/modules/Editor/PlanPainter.vala:879
+msgid "Draw walls with the Wall tool"
+msgstr "Dibuja muros con la herramienta Muro"
+
+#: src/modules/Editor/PlanPainter.vala:881
+msgid "Click to place a vertex, double-click to finish"
+msgstr "Haz clic para colocar un vértice; doble clic para terminar"
+
+#: src/modules/Editor/PlanExporter.vala:124
+msgid "Could not write the PDF file."
+msgstr "No se pudo escribir el archivo PDF."
+
+#: src/modules/Editor/PlanExporter.vala:142
+msgid "Could not render the plan image."
+msgstr "No se pudo renderizar la imagen del plano."
+
+#: src/modules/Editor/PlanExporter.vala:151
+#, c-format
+msgid "Could not write the JPG file: %s"
+msgstr "No se pudo escribir el archivo JPG: %s"
+
+#: src/modules/Editor/PlanExporter.vala:157
+msgid "Could not write the JPG file."
+msgstr "No se pudo escribir el archivo JPG."
+
+#: src/modules/Editor/PlanExporter.vala:253
+msgid "Scale"
+msgstr "Escala"
+
+#: src/modules/Editor/PlanExporter.vala:363
+msgid "Untitled plan"
+msgstr "Plano sin título"
+
+#: src/modules/Editor/Inspector.vala:144
+msgid "Properties"
+msgstr "Propiedades"
+
+#: src/modules/Editor/Inspector.vala:170
+msgid "Warnings"
+msgstr "Avisos"
+
+#: src/modules/Editor/Inspector.vala:172
+msgid "Installation warnings"
+msgstr "Avisos de instalación"
+
+#: src/modules/Editor/Inspector.vala:206 src/modules/Editor/Inspector.vala:700
+#: data/ui/shortcuts-dialog.ui:41
+msgid "Wall"
+msgstr "Muro"
+
+#: src/modules/Editor/Inspector.vala:209 src/modules/Editor/Inspector.vala:785
+msgid "Length"
+msgstr "Longitud"
+
+#: src/modules/Editor/Inspector.vala:215
+msgid "Angle"
+msgstr "Ángulo"
+
+#: src/modules/Editor/Inspector.vala:222
+msgid "Thickness"
+msgstr "Grosor"
+
+#: src/modules/Editor/Inspector.vala:228 src/modules/Editor/Inspector.vala:318
+#: src/modules/Editor/Inspector.vala:398 src/modules/Editor/Inspector.vala:746
+msgid "Height"
+msgstr "Altura"
+
+#: src/modules/Editor/Inspector.vala:239
+msgid "Vertex"
+msgstr "Vértice"
+
+#: src/modules/Editor/Inspector.vala:242 src/modules/Editor/Inspector.vala:350
+#: src/modules/Editor/Inspector.vala:441 src/modules/Editor/Inspector.vala:718
+msgid "X"
+msgstr "X"
+
+#: src/modules/Editor/Inspector.vala:248 src/modules/Editor/Inspector.vala:362
+#: src/modules/Editor/Inspector.vala:453 src/modules/Editor/Inspector.vala:732
+msgid "Y"
+msgstr "Y"
+
+#: src/modules/Editor/Inspector.vala:259
+msgid "Opening"
+msgstr "Abertura"
+
+#: src/modules/Editor/Inspector.vala:262 src/modules/Editor/Inspector.vala:422
+#: src/modules/Editor/Inspector.vala:561 src/modules/Editor/Inspector.vala:668
+msgid "Model"
+msgstr "Modelo"
+
+#: src/modules/Editor/Inspector.vala:281 src/modules/Editor/Inspector.vala:687
+msgid "Import model…"
+msgstr "Importar modelo…"
+
+#: src/modules/Editor/Inspector.vala:293
+msgid "Offset"
+msgstr "Desplazamiento"
+
+#: src/modules/Editor/Inspector.vala:294
+msgid "From wall start"
+msgstr "Desde el inicio del muro"
+
+#: src/modules/Editor/Inspector.vala:306 src/modules/Editor/Inspector.vala:374
+#: src/modules/Editor/Inspector.vala:465
+msgid "Width"
+msgstr "Anchura"
+
+#: src/modules/Editor/Inspector.vala:330
+msgid "Sill"
+msgstr "Alféizar"
+
+#: src/modules/Editor/Inspector.vala:347 data/ui/shortcuts-dialog.ui:62
+msgid "Column"
+msgstr "Columna"
+
+#: src/modules/Editor/Inspector.vala:386 src/modules/Editor/Inspector.vala:477
+msgid "Depth"
+msgstr "Profundidad"
+
+#: src/modules/Editor/Inspector.vala:415 src/modules/Editor/Inspector.vala:1186
+#: data/ui/shortcuts-dialog.ui:69 src/modules/Domain/ModelDefinition.vala:132
+msgid "Furniture"
+msgstr "Mobiliario"
+
+#: src/modules/Editor/Inspector.vala:418 src/modules/Editor/Inspector.vala:532
+#: src/modules/Editor/Inspector.vala:605 src/modules/Editor/Inspector.vala:664
+msgid "Type"
+msgstr "Tipo"
+
+#: src/modules/Editor/Inspector.vala:489
+msgid "Rotation"
+msgstr "Rotación"
+
+#: src/modules/Editor/Inspector.vala:513
+msgid "Fit to nearest wall"
+msgstr "Ajustar al muro más cercano"
+
+#: src/modules/Editor/Inspector.vala:529
+msgid "New furniture"
+msgstr "Nuevo mobiliario"
+
+#: src/modules/Editor/Inspector.vala:586
+msgid "Snap to walls"
+msgstr "Ajustar a muros"
+
+#: src/modules/Editor/Inspector.vala:587
+msgid "Place free-standing items against the nearest wall"
+msgstr "Coloca los elementos exentos pegados al muro más cercano"
+
+#: src/modules/Editor/Inspector.vala:602 data/ui/shortcuts-dialog.ui:76
+msgid "Installation points"
+msgstr "Puntos de instalación"
+
+#: src/modules/Editor/Inspector.vala:631 data/ui/shortcuts-dialog.ui:83
+msgid "Installation routes"
+msgstr "Rutas de instalación"
+
+#: src/modules/Editor/Inspector.vala:632
+msgid "Click to add waypoints, double-click or press Enter to finish."
+msgstr "Haz clic para añadir puntos de paso; doble clic o Intro para terminar."
+
+#: src/modules/Editor/Inspector.vala:635 src/modules/Editor/Inspector.vala:781
+msgid "System"
+msgstr "Sistema"
+
+#: src/modules/Editor/Inspector.vala:661 src/modules/Editor/Inspector.vala:1432
+msgid "Installation point"
+msgstr "Punto de instalación"
+
+#: src/modules/Editor/Inspector.vala:698
+msgid "Mount"
+msgstr "Montaje"
+
+#: src/modules/Editor/Inspector.vala:701
+msgid "Ceiling"
+msgstr "Techo"
+
+#: src/modules/Editor/Inspector.vala:702
+msgid "Floor"
+msgstr "Suelo"
+
+#: src/modules/Editor/Inspector.vala:778
+msgid "Installation route"
+msgstr "Ruta de instalación"
+
+#: src/modules/Editor/Inspector.vala:789
+msgid "Radius"
+msgstr "Radio"
+
+#: src/modules/Editor/Inspector.vala:817
+msgid "Route cost"
+msgstr "Coste de la ruta"
+
+#: src/modules/Editor/Inspector.vala:831
+msgid "Project title"
+msgstr "Título del proyecto"
+
+#: src/modules/Editor/Inspector.vala:842
+msgid "Default thickness"
+msgstr "Grosor predeterminado"
+
+#: src/modules/Editor/Inspector.vala:854
+msgid "Default height"
+msgstr "Altura predeterminada"
+
+#: src/modules/Editor/Inspector.vala:866
+msgid "Orientation"
+msgstr "Orientación"
+
+#: src/modules/Editor/Inspector.vala:867
+msgid "Bearing of the top of the plan"
+msgstr "Rumbo de la parte superior del plano"
+
+#: src/modules/Editor/Inspector.vala:879
+msgid "Plan north"
+msgstr "Norte del plano"
+
+#: src/modules/Editor/Inspector.vala:881
+msgid "North (top of plan)"
+msgstr "Norte (arriba del plano)"
+
+#: src/modules/Editor/Inspector.vala:882
+msgid "East (right of plan)"
+msgstr "Este (derecha del plano)"
+
+#: src/modules/Editor/Inspector.vala:883
+msgid "South (bottom of plan)"
+msgstr "Sur (abajo del plano)"
+
+#: src/modules/Editor/Inspector.vala:884
+msgid "West (left of plan)"
+msgstr "Oeste (izquierda del plano)"
+
+#: src/modules/Editor/Inspector.vala:896
+msgid "Time of day"
+msgstr "Hora del día"
+
+#: src/modules/Editor/Inspector.vala:906
+msgid "Floor finish price"
+msgstr "Precio del acabado del suelo"
+
+#: src/modules/Editor/Inspector.vala:919
+msgid "Wall finish price"
+msgstr "Precio del acabado de la pared"
+
+#: src/modules/Editor/Inspector.vala:932
+msgid "Floor material"
+msgstr "Material del suelo"
+
+#: src/modules/Editor/Inspector.vala:946
+msgid "Wall finish"
+msgstr "Acabado de pared"
+
+#: src/modules/Editor/Inspector.vala:960
+msgid "Skirting board"
+msgstr "Rodapié"
+
+#: src/modules/Editor/Inspector.vala:970
+msgid "Skirting finish"
+msgstr "Acabado del rodapié"
+
+#: src/modules/Editor/Inspector.vala:984
+msgid "Skirting height"
+msgstr "Altura del rodapié"
+
+#: src/modules/Editor/Inspector.vala:997
+msgid "Skirting price"
+msgstr "Precio del rodapié"
+
+#: src/modules/Editor/Inspector.vala:1010
+#: src/modules/Editor/Inspector.vala:1210
+msgid "Crown moulding"
+msgstr "Cornisa"
+
+#: src/modules/Editor/Inspector.vala:1020
+msgid "Crown finish"
+msgstr "Acabado de la cornisa"
+
+#: src/modules/Editor/Inspector.vala:1034
+msgid "Crown height"
+msgstr "Altura de la cornisa"
+
+#: src/modules/Editor/Inspector.vala:1047
+msgid "Crown price"
+msgstr "Precio de la cornisa"
+
+#: src/modules/Editor/Inspector.vala:1060
+msgid "Import custom finish…"
+msgstr "Importar acabado personalizado…"
+
+#: src/modules/Editor/Inspector.vala:1158
+msgid "Default"
+msgstr "Predeterminado"
+
+#: src/modules/Editor/Inspector.vala:1183
+msgid "Cost estimate"
+msgstr "Estimación de coste"
+
+#: src/modules/Editor/Inspector.vala:1192
+msgid "Floor finishes"
+msgstr "Acabados de suelo"
+
+#: src/modules/Editor/Inspector.vala:1198
+msgid "Wall finishes"
+msgstr "Acabados de pared"
+
+#: src/modules/Editor/Inspector.vala:1204
+msgid "Skirting"
+msgstr "Rodapié"
+
+#: src/modules/Editor/Inspector.vala:1216
+msgid "Installations"
+msgstr "Instalaciones"
+
+#: src/modules/Editor/Inspector.vala:1222
+msgid "Estimated total"
+msgstr "Total estimado"
+
+#: src/modules/Editor/Inspector.vala:1234 data/ui/shortcuts-dialog.ui:166
+msgid "Delete selection"
+msgstr "Eliminar selección"
+
+#: src/modules/Editor/Inspector.vala:1390 data/ui/shortcuts-dialog.ui:48
+#: src/modules/Domain/ModelDefinition.vala:130
+msgid "Door"
+msgstr "Puerta"
+
+#: src/modules/Editor/Inspector.vala:1390 data/ui/shortcuts-dialog.ui:55
+#: src/modules/Domain/ModelDefinition.vala:128
+msgid "Window"
+msgstr "Ventana"
+
+#: src/modules/Editor/Inspector.vala:1529
+#, c-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d elemento"
+msgstr[1] "%d elementos"
+
+#: src/modules/Editor/Inspector.vala:1532
+#: src/modules/Editor/Inspector.vala:1536
+#: src/modules/Editor/Inspector.vala:1541
+#: src/modules/Editor/Inspector.vala:1547
+#, c-format
+msgid "%s × %s"
+msgstr "%s × %s"
+
+#: src/modules/Editor/Inspector.vala:1551
+#, c-format
+msgid "%d points · %d routes"
+msgstr "%d puntos · %d rutas"
+
+#: src/modules/Editor/ui/tool-bar.ui:16
+msgid "Select and edit (V)"
+msgstr "Seleccionar y editar (V)"
+
+#: src/modules/Editor/ui/tool-bar.ui:30
+msgid "Draw walls (W)"
+msgstr "Dibujar muros (W)"
+
+#: src/modules/Editor/ui/tool-bar.ui:44
+msgid "Place a door (D)"
+msgstr "Colocar una puerta (D)"
+
+#: src/modules/Editor/ui/tool-bar.ui:58
+msgid "Place a window (N)"
+msgstr "Colocar una ventana (N)"
+
+#: src/modules/Editor/ui/tool-bar.ui:72
+msgid "Place a column (C)"
+msgstr "Colocar una columna (C)"
+
+#: src/modules/Editor/ui/tool-bar.ui:86
+msgid "Place furniture (Alt+6)"
+msgstr "Colocar mobiliario (Alt+6)"
+
+#: src/modules/Editor/ui/tool-bar.ui:100
+msgid "Place installation points (P)"
+msgstr "Colocar puntos de instalación (P)"
+
+#: src/modules/Editor/ui/tool-bar.ui:114
+msgid "Draw installation routes (R)"
+msgstr "Trazar rutas de instalación (R)"
+
+#: src/modules/Editor/ui/tool-bar.ui:134
+msgid "Fit plan to window (F)"
+msgstr "Ajustar el plano a la ventana (F)"
+
+#: src/modules/Project/ZipArchive.vala:71
+msgid "The file does not exist."
+msgstr "El archivo no existe."
+
+#: src/modules/Project/ZipArchive.vala:77
+msgid "Could not read the file."
+msgstr "No se pudo leer el archivo."
+
+#: src/modules/Project/ZipArchive.vala:81
+#, c-format
+msgid "Could not read the file: %s"
+msgstr "No se pudo leer el archivo: %s"
+
+#: src/modules/Project/ZipArchive.vala:91
+msgid "The file is not a valid Planly archive."
+msgstr "El archivo no es un archivo de Planly válido."
+
+#: src/modules/Project/ZipArchive.vala:95
+msgid "The project file is too large."
+msgstr "El archivo del proyecto es demasiado grande."
+
+#: src/modules/Project/ZipArchive.vala:101
+msgid "The file is not a valid ZIP archive."
+msgstr "El archivo no es un ZIP válido."
+
+#: src/modules/Project/ZipArchive.vala:115
+msgid "Multi-volume ZIP archives are not supported."
+msgstr "No se admiten archivos ZIP multivolumen."
+
+#: src/modules/Project/ZipArchive.vala:119
+msgid "The ZIP directory is inconsistent."
+msgstr "El directorio del ZIP no es coherente."
+
+#: src/modules/Project/ZipArchive.vala:124
+#: src/modules/Project/ZipArchive.vala:175
+msgid "ZIP64 archives are not supported."
+msgstr "No se admiten archivos ZIP64."
+
+#: src/modules/Project/ZipArchive.vala:129
+msgid "The ZIP directory is outside the file."
+msgstr "El directorio del ZIP está fuera del archivo."
+
+#: src/modules/Project/ZipArchive.vala:140
+#: src/modules/Project/ZipArchive.vala:162
+msgid "The ZIP directory is truncated."
+msgstr "El directorio del ZIP está truncado."
+
+#: src/modules/Project/ZipArchive.vala:144
+msgid "The ZIP directory entry is invalid."
+msgstr "La entrada del directorio del ZIP no es válida."
+
+#: src/modules/Project/ZipArchive.vala:166
+msgid "Encrypted ZIP entries are not supported."
+msgstr "No se admiten entradas ZIP cifradas."
+
+#: src/modules/Project/ZipArchive.vala:170
+#, c-format
+msgid "Unsupported ZIP compression method %u."
+msgstr "Método de compresión ZIP no admitido %u."
+
+#: src/modules/Project/ZipArchive.vala:179
+msgid "The ZIP entry is outside the file."
+msgstr "La entrada del ZIP está fuera del archivo."
+
+#: src/modules/Project/ZipArchive.vala:183
+#: src/modules/Project/ZipArchive.vala:277
+msgid "The ZIP entry sizes are inconsistent."
+msgstr "Los tamaños de la entrada del ZIP no son coherentes."
+
+#: src/modules/Project/ZipArchive.vala:188
+msgid "The project expands to an unreasonable size."
+msgstr "El proyecto se expande a un tamaño desmesurado."
+
+#: src/modules/Project/ZipArchive.vala:195
+msgid "The archive contains an invalid entry name."
+msgstr "El archivo contiene un nombre de entrada no válido."
+
+#: src/modules/Project/ZipArchive.vala:202
+#, c-format
+msgid "The archive contains duplicate entry \"%s\"."
+msgstr "El archivo contiene la entrada duplicada «%s»."
+
+#: src/modules/Project/ZipArchive.vala:254
+#, c-format
+msgid "The archive does not contain \"%s\"."
+msgstr "El archivo no contiene «%s»."
+
+#: src/modules/Project/ZipArchive.vala:261
+msgid "The ZIP entry header is invalid."
+msgstr "La cabecera de la entrada del ZIP no es válida."
+
+#: src/modules/Project/ZipArchive.vala:269
+#: src/modules/Project/ZipArchive.vala:426
+msgid "The ZIP entry data is truncated."
+msgstr "Los datos de la entrada del ZIP están truncados."
+
+#: src/modules/Project/ZipArchive.vala:290
+#, c-format
+msgid "The ZIP entry \"%s\" is corrupted."
+msgstr "La entrada del ZIP «%s» está dañada."
+
+#: src/modules/Project/ZipArchive.vala:325
+msgid "The archive contains an empty entry name."
+msgstr "El archivo contiene un nombre de entrada vacío."
+
+#: src/modules/Project/ZipArchive.vala:330
+#: src/modules/Project/ZipArchive.vala:335
+msgid "The archive contains an unsafe entry name."
+msgstr "El archivo contiene un nombre de entrada no seguro."
+
+#: src/modules/Project/ZipArchive.vala:411
+msgid "The ZIP entry could not be decompressed."
+msgstr "No se pudo descomprimir la entrada del ZIP."
+
+#: src/modules/Project/ZipArchive.vala:417
+msgid "The ZIP entry is larger than declared."
+msgstr "La entrada del ZIP es mayor que lo declarado."
+
+#: src/modules/Project/ZipArchive.vala:431
+msgid "The ZIP entry size does not match its directory entry."
+msgstr ""
+"El tamaño de la entrada del ZIP no coincide con su entrada de directorio."
+
+#: src/modules/Project/ZipArchive.vala:470
+#, c-format
+msgid "The archive already contains \"%s\"."
+msgstr "El archivo ya contiene «%s»."
+
+#: src/modules/Project/ZipArchive.vala:474
+msgid "The file is too large for a ZIP entry."
+msgstr "El archivo es demasiado grande para una entrada ZIP."
+
+#: src/modules/Project/ZipArchive.vala:478
+msgid "The archive has too many entries."
+msgstr "El archivo tiene demasiadas entradas."
+
+#: src/modules/Project/ZipArchive.vala:514
+#: src/modules/Project/ZipArchive.vala:540
+#: src/modules/Project/ZipArchive.vala:569
+msgid "The archive is too large."
+msgstr "El archivo es demasiado grande."
+
+#: src/modules/Project/ZipArchive.vala:520
+msgid "The entry name is too long."
+msgstr "El nombre de la entrada es demasiado largo."
+
+#: src/modules/Project/ProjectSerializer.vala:342
+#, c-format
+msgid "The project manifest is not valid JSON: %s"
+msgstr "El manifiesto del proyecto no es JSON válido: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:350
+#: src/modules/Project/ProjectSerializer.vala:355
+msgid "The project manifest is not a JSON object."
+msgstr "El manifiesto del proyecto no es un objeto JSON."
+
+#: src/modules/Project/ProjectSerializer.vala:364
+msgid "The file is not a Planly project."
+msgstr "El archivo no es un proyecto de Planly."
+
+#: src/modules/Project/ProjectSerializer.vala:373
+#, c-format
+msgid "This project was created by a newer version of Planly (format %lld)."
+msgstr ""
+"Este proyecto se creó con una versión más reciente de Planly (formato %lld)."
+
+#: src/modules/Project/ProjectSerializer.vala:378
+#, c-format
+msgid "This project uses an unsupported format version (%lld)."
+msgstr "Este proyecto usa una versión de formato no admitida (%lld)."
+
+#: src/modules/Project/ProjectSerializer.vala:398
+msgid "The drawing scale is outside the supported range."
+msgstr "La escala del dibujo está fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:413
+msgid "The default wall thickness is outside the supported range."
+msgstr "El grosor predeterminado del muro está fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:423
+msgid "The default wall height is outside the supported range."
+msgstr "La altura predeterminada del muro está fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:432
+msgid "The floor finish price cannot be negative."
+msgstr "El precio del acabado del suelo no puede ser negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:441
+msgid "The wall finish price cannot be negative."
+msgstr "El precio del acabado de la pared no puede ser negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:459
+msgid "The project uses an unknown floor finish."
+msgstr "El proyecto usa un acabado de suelo desconocido."
+
+#: src/modules/Project/ProjectSerializer.vala:471
+msgid "The project uses an unknown wall finish."
+msgstr "El proyecto usa un acabado de pared desconocido."
+
+#: src/modules/Project/ProjectSerializer.vala:489
+msgid "The project uses an unknown skirting finish."
+msgstr "El proyecto usa un acabado de rodapié desconocido."
+
+#: src/modules/Project/ProjectSerializer.vala:500
+msgid "The skirting height is outside the supported range."
+msgstr "La altura del rodapié está fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:511
+msgid "The skirting price cannot be negative."
+msgstr "El precio del rodapié no puede ser negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:529
+msgid "The project uses an unknown crown finish."
+msgstr "El proyecto usa un acabado de cornisa desconocido."
+
+#: src/modules/Project/ProjectSerializer.vala:540
+msgid "The crown moulding height is outside the supported range."
+msgstr "La altura de la cornisa está fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:551
+msgid "The crown moulding price cannot be negative."
+msgstr "El precio de la cornisa no puede ser negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:562
+msgid "The solar hour is outside the supported range."
+msgstr "La hora solar está fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:591
+#, c-format
+msgid "Furniture %u references a model that is not embedded in the project."
+msgstr ""
+"El mobiliario %u hace referencia a un modelo que no está incrustado en el "
+"proyecto."
+
+#: src/modules/Project/ProjectSerializer.vala:602
+#, c-format
+msgid "Opening %u references a model that is not embedded in the project."
+msgstr ""
+"La abertura %u hace referencia a un modelo que no está incrustado en el "
+"proyecto."
+
+#: src/modules/Project/ProjectSerializer.vala:613
+#, c-format
+msgid ""
+"Installation point %u references a model that is not embedded in the project."
+msgstr ""
+"El punto de instalación %u hace referencia a un modelo que no está "
+"incrustado en el proyecto."
+
+#: src/modules/Project/ProjectSerializer.vala:854
+#, c-format
+msgid "Node %u: %s"
+msgstr "Nodo %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:858
+#, c-format
+msgid "Duplicate node id %u."
+msgstr "Id de nodo duplicado %u."
+
+#: src/modules/Project/ProjectSerializer.vala:893
+#, c-format
+msgid "Wall %u: %s"
+msgstr "Muro %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:897
+#, c-format
+msgid "Duplicate wall id %u."
+msgstr "Id de muro duplicado %u."
+
+#: src/modules/Project/ProjectSerializer.vala:902
+#, c-format
+msgid "Wall %u references a node that does not exist."
+msgstr "El muro %u hace referencia a un nodo que no existe."
+
+#: src/modules/Project/ProjectSerializer.vala:906
+#, c-format
+msgid "Wall %u starts and ends at the same node."
+msgstr "El muro %u empieza y termina en el mismo nodo."
+
+#: src/modules/Project/ProjectSerializer.vala:910
+#, c-format
+msgid "Wall %u is thinner than the minimum."
+msgstr "El muro %u es más fino que el mínimo."
+
+#: src/modules/Project/ProjectSerializer.vala:914
+#, c-format
+msgid "Wall %u is lower than the minimum."
+msgstr "El muro %u es más bajo que el mínimo."
+
+#: src/modules/Project/ProjectSerializer.vala:922
+#, c-format
+msgid "Wall %u is too short."
+msgstr "El muro %u es demasiado corto."
+
+#: src/modules/Project/ProjectSerializer.vala:970
+#: src/modules/Project/ProjectSerializer.vala:975
+#, c-format
+msgid "Opening %u: %s"
+msgstr "Abertura %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:979
+#, c-format
+msgid "Duplicate opening id %u."
+msgstr "Id de abertura duplicado %u."
+
+#: src/modules/Project/ProjectSerializer.vala:988
+#, c-format
+msgid "Opening %u has unknown kind \"%s\"."
+msgstr "La abertura %u tiene un tipo desconocido «%s»."
+
+#: src/modules/Project/ProjectSerializer.vala:993
+#, c-format
+msgid "Opening %u references a wall that does not exist."
+msgstr "La abertura %u hace referencia a un muro que no existe."
+
+#: src/modules/Project/ProjectSerializer.vala:998
+#, c-format
+msgid "Opening %u is too narrow."
+msgstr "La abertura %u es demasiado estrecha."
+
+#: src/modules/Project/ProjectSerializer.vala:1002
+#, c-format
+msgid "Opening %u is too low."
+msgstr "La abertura %u es demasiado baja."
+
+#: src/modules/Project/ProjectSerializer.vala:1006
+#, c-format
+msgid "Opening %u has a negative sill."
+msgstr "La abertura %u tiene un alféizar negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:1011
+#, c-format
+msgid "Door %u must start at the floor."
+msgstr "La puerta %u debe empezar en el suelo."
+
+#: src/modules/Project/ProjectSerializer.vala:1018
+#, c-format
+msgid "Opening %u does not fit along its wall."
+msgstr "La abertura %u no cabe a lo largo de su muro."
+
+#: src/modules/Project/ProjectSerializer.vala:1022
+#, c-format
+msgid "Opening %u is taller than its wall."
+msgstr "La abertura %u es más alta que su muro."
+
+#: src/modules/Project/ProjectSerializer.vala:1028
+#, c-format
+msgid "Opening %u has an invalid model reference."
+msgstr "La abertura %u tiene una referencia de modelo no válida."
+
+#: src/modules/Project/ProjectSerializer.vala:1038
+#, c-format
+msgid "Opening %u overlaps another opening on the same wall."
+msgstr "La abertura %u se solapa con otra abertura del mismo muro."
+
+#: src/modules/Project/ProjectSerializer.vala:1085
+#, c-format
+msgid "Column %u: %s"
+msgstr "Columna %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:1089
+#, c-format
+msgid "Duplicate column id %u."
+msgstr "Id de columna duplicado %u."
+
+#: src/modules/Project/ProjectSerializer.vala:1096
+#, c-format
+msgid "Column %u has dimensions outside the supported range."
+msgstr "La columna %u tiene dimensiones fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:1142
+#: src/modules/Project/ProjectSerializer.vala:1148
+#, c-format
+msgid "Furniture %u: %s"
+msgstr "Mobiliario %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:1152
+#, c-format
+msgid "Duplicate furniture id %u."
+msgstr "Id de mobiliario duplicado %u."
+
+#: src/modules/Project/ProjectSerializer.vala:1165
+#, c-format
+msgid "Furniture %u has unknown kind \"%s\"."
+msgstr "El mobiliario %u tiene un tipo desconocido «%s»."
+
+#: src/modules/Project/ProjectSerializer.vala:1173
+#, c-format
+msgid "Furniture %u has dimensions outside the supported range."
+msgstr "El mobiliario %u tiene dimensiones fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:1178
+#, c-format
+msgid "Furniture %u has a negative price."
+msgstr "El mobiliario %u tiene un precio negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:1184
+#, c-format
+msgid "Furniture %u has an invalid model reference."
+msgstr "El mobiliario %u tiene una referencia de modelo no válida."
+
+#: src/modules/Project/ProjectSerializer.vala:1234
+#: src/modules/Project/ProjectSerializer.vala:1241
+#, c-format
+msgid "Installation point %u: %s"
+msgstr "Punto de instalación %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:1246
+#, c-format
+msgid "Duplicate installation point id %u."
+msgstr "Id de punto de instalación duplicado %u."
+
+#: src/modules/Project/ProjectSerializer.vala:1251
+#, c-format
+msgid "Installation point %u has unknown kind \"%s\"."
+msgstr "El punto de instalación %u tiene un tipo desconocido «%s»."
+
+#: src/modules/Project/ProjectSerializer.vala:1257
+#, c-format
+msgid "Installation point %u has unknown mount \"%s\"."
+msgstr "El punto de instalación %u tiene un montaje desconocido «%s»."
+
+#: src/modules/Project/ProjectSerializer.vala:1263
+#, c-format
+msgid "Installation point %u has a height outside the supported range."
+msgstr "El punto de instalación %u tiene una altura fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:1268
+#, c-format
+msgid "Installation point %u has a negative price."
+msgstr "El punto de instalación %u tiene un precio negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:1275
+#, c-format
+msgid "Installation point %u has an invalid model reference."
+msgstr "El punto de instalación %u tiene una referencia de modelo no válida."
+
+#: src/modules/Project/ProjectSerializer.vala:1319
+#: src/modules/Project/ProjectSerializer.vala:1347
+#, c-format
+msgid "Installation route %u: %s"
+msgstr "Ruta de instalación %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:1324
+#, c-format
+msgid "Duplicate installation route id %u."
+msgstr "Id de ruta de instalación duplicado %u."
+
+#: src/modules/Project/ProjectSerializer.vala:1329
+#, c-format
+msgid "Installation route %u has unknown system \"%s\"."
+msgstr "La ruta de instalación %u tiene un sistema desconocido «%s»."
+
+#: src/modules/Project/ProjectSerializer.vala:1335
+#, c-format
+msgid "Installation route %u has a radius outside the supported range."
+msgstr "La ruta de instalación %u tiene un radio fuera del rango admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:1340
+#, c-format
+msgid "Installation route %u has a negative price."
+msgstr "La ruta de instalación %u tiene un precio negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:1352
+#, c-format
+msgid "Installation route %u needs at least two vertices."
+msgstr "La ruta de instalación %u necesita al menos dos vértices."
+
+#: src/modules/Project/ProjectSerializer.vala:1373
+#, c-format
+msgid "Installation route %u vertex %u: %s"
+msgstr "Ruta de instalación %u vértice %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:1379
+#, c-format
+msgid "Installation route %u has a vertex height outside the supported range."
+msgstr ""
+"La ruta de instalación %u tiene una altura de vértice fuera del rango "
+"admitido."
+
+#: src/modules/Project/ProjectSerializer.vala:1531
+#, c-format
+msgid "Custom finish %u: %s"
+msgstr "Acabado personalizado %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:1535
+#, c-format
+msgid "Custom finish %u has an invalid id."
+msgstr "El acabado personalizado %u tiene un id no válido."
+
+#: src/modules/Project/ProjectSerializer.vala:1539
+#, c-format
+msgid "Duplicate custom finish %s."
+msgstr "Acabado personalizado duplicado %s."
+
+#: src/modules/Project/ProjectSerializer.vala:1546
+#, c-format
+msgid "Custom finish %u has an unknown category."
+msgstr "El acabado personalizado %u tiene una categoría desconocida."
+
+#: src/modules/Project/ProjectSerializer.vala:1552
+#, c-format
+msgid "Custom finish %u has an unknown pattern."
+msgstr "El acabado personalizado %u tiene un patrón desconocido."
+
+#: src/modules/Project/ProjectSerializer.vala:1557
+#, c-format
+msgid "Custom finish %u has an invalid name."
+msgstr "El acabado personalizado %u tiene un nombre no válido."
+
+#: src/modules/Project/ProjectSerializer.vala:1562
+#, c-format
+msgid "Custom finish %u has a color outside the 0..1 range."
+msgstr "El acabado personalizado %u tiene un color fuera del rango 0..1."
+
+#: src/modules/Project/ProjectSerializer.vala:1567
+#, c-format
+msgid "Custom finish %u has a negative price."
+msgstr "El acabado personalizado %u tiene un precio negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:1618
+#, c-format
+msgid "Asset %u: %s"
+msgstr "Recurso %u: %s"
+
+#: src/modules/Project/ProjectSerializer.vala:1622
+#, c-format
+msgid "Asset %u has an invalid SHA-256 hash."
+msgstr "El recurso %u tiene un hash SHA-256 no válido."
+
+#: src/modules/Project/ProjectSerializer.vala:1626
+#, c-format
+msgid "Asset %u has an empty name."
+msgstr "El recurso %u tiene un nombre vacío."
+
+#: src/modules/Project/ProjectSerializer.vala:1630
+#, c-format
+msgid "Asset %u has a negative size."
+msgstr "El recurso %u tiene un tamaño negativo."
+
+#: src/modules/Project/ProjectSerializer.vala:1634
+#, c-format
+msgid "Duplicate asset %s in the manifest."
+msgstr "Recurso duplicado %s en el manifiesto."
+
+#: src/modules/Project/ProjectSerializer.vala:1650
+#: src/modules/Project/ProjectSerializer.vala:1669
+#: src/modules/Project/ProjectSerializer.vala:1688
+#: src/modules/Project/ProjectSerializer.vala:1724
+#: src/modules/Project/ProjectSerializer.vala:1754
+#: src/modules/Project/ProjectSerializer.vala:1776
+#, c-format
+msgid "Missing field \"%s\"."
+msgstr "Falta el campo «%s»."
+
+#: src/modules/Project/ProjectSerializer.vala:1656
+#, c-format
+msgid "Field \"%s\" must be a string."
+msgstr "El campo «%s» debe ser una cadena."
+
+#: src/modules/Project/ProjectSerializer.vala:1675
+#, c-format
+msgid "Field \"%s\" must be a boolean."
+msgstr "El campo «%s» debe ser un booleano."
+
+#: src/modules/Project/ProjectSerializer.vala:1694
+#, c-format
+msgid "Field \"%s\" must be an integer."
+msgstr "El campo «%s» debe ser un entero."
+
+#: src/modules/Project/ProjectSerializer.vala:1711
+#, c-format
+msgid "Field \"%s\" must be a positive id."
+msgstr "El campo «%s» debe ser un id positivo."
+
+#: src/modules/Project/ProjectSerializer.vala:1729
+#: src/modules/Project/ProjectSerializer.vala:1738
+#, c-format
+msgid "Field \"%s\" must be a number."
+msgstr "El campo «%s» debe ser un número."
+
+#: src/modules/Project/ProjectSerializer.vala:1742
+#, c-format
+msgid "Field \"%s\" must be a finite number."
+msgstr "El campo «%s» debe ser un número finito."
+
+#: src/modules/Project/ProjectSerializer.vala:1759
+#: src/modules/Project/ProjectSerializer.vala:1764
+#, c-format
+msgid "Field \"%s\" must be an object."
+msgstr "El campo «%s» debe ser un objeto."
+
+#: src/modules/Project/ProjectSerializer.vala:1781
+#: src/modules/Project/ProjectSerializer.vala:1786
+#, c-format
+msgid "Field \"%s\" must be an array."
+msgstr "El campo «%s» debe ser una matriz."
+
+#: src/modules/Project/ProjectSerializer.vala:1799
+#: src/modules/Project/ProjectSerializer.vala:1804
+#, c-format
+msgid "Each %s must be an object."
+msgstr "Cada %s debe ser un objeto."
+
+#: src/modules/Project/ProjectStore.vala:240
+#, c-format
+msgid "Furniture %u uses a model that is not available."
+msgstr "El mobiliario %u usa un modelo que no está disponible."
+
+#: src/modules/Project/ProjectStore.vala:245
+#, c-format
+msgid "Furniture %u uses a model of the wrong category."
+msgstr "El mobiliario %u usa un modelo de la categoría incorrecta."
+
+#: src/modules/Project/ProjectStore.vala:256
+#, c-format
+msgid "Opening %u uses a model that is not available."
+msgstr "La abertura %u usa un modelo que no está disponible."
+
+#: src/modules/Project/ProjectStore.vala:262
+#, c-format
+msgid "Opening %u uses a model of the wrong category."
+msgstr "La abertura %u usa un modelo de la categoría incorrecta."
+
+#: src/modules/Project/ProjectStore.vala:273
+#, c-format
+msgid "Installation point %u uses a model that is not available."
+msgstr "El punto de instalación %u usa un modelo que no está disponible."
+
+#: src/modules/Project/ProjectStore.vala:279
+#, c-format
+msgid "Installation point %u uses a model of the wrong category."
+msgstr "El punto de instalación %u usa un modelo de la categoría incorrecta."
+
+#: src/modules/Project/ProjectStore.vala:306
+#: src/modules/Rendering3D/PhotoExport.vala:86
+msgid "No file name was given."
+msgstr "No se indicó ningún nombre de archivo."
+
+#: src/modules/Project/ProjectStore.vala:310
+msgid "There is no plan to save."
+msgstr "No hay ningún plano que guardar."
+
+#: src/modules/Project/ProjectStore.vala:323
+msgid "An asset has an invalid SHA-256 hash."
+msgstr "Un recurso tiene un hash SHA-256 no válido."
+
+#: src/modules/Project/ProjectStore.vala:328
+#, c-format
+msgid "Asset \"%s\" does not match its checksum."
+msgstr "El recurso «%s» no coincide con su suma de comprobación."
+
+#: src/modules/Project/ProjectStore.vala:333
+#, c-format
+msgid "Asset \"%s\" is too large for a project file."
+msgstr "El recurso «%s» es demasiado grande para un archivo de proyecto."
+
+#: src/modules/Project/ProjectStore.vala:375
+msgid "The project file does not contain a manifest."
+msgstr "El archivo del proyecto no contiene un manifiesto."
+
+#: src/modules/Project/ProjectStore.vala:383
+msgid "The project manifest is not valid UTF-8."
+msgstr "El manifiesto del proyecto no es UTF-8 válido."
+
+#: src/modules/Project/ProjectStore.vala:441
+#, c-format
+msgid "The project is missing its embedded asset \"%s\"."
+msgstr "Al proyecto le falta su recurso incrustado «%s»."
+
+#: src/modules/Project/ProjectStore.vala:451
+#, c-format
+msgid "Embedded asset \"%s\" does not match its checksum."
+msgstr "El recurso incrustado «%s» no coincide con su suma de comprobación."
+
+#: src/modules/Project/ProjectStore.vala:458
+#, c-format
+msgid "Asset \"%s\" does not match the size recorded in the manifest."
+msgstr "El recurso «%s» no coincide con el tamaño registrado en el manifiesto."
+
+#: src/modules/Project/ProjectStore.vala:465
+#, c-format
+msgid "Could not install asset \"%s\" into the library: %s"
+msgstr "No se pudo instalar el recurso «%s» en la biblioteca: %s"
+
+#: src/modules/Project/ProjectStore.vala:503
+#, c-format
+msgid "Could not create the folder \"%s\"."
+msgstr "No se pudo crear la carpeta «%s»."
+
+#: src/modules/Project/ProjectStore.vala:511
+msgid "Could not create a temporary file."
+msgstr "No se pudo crear un archivo temporal."
+
+#: src/modules/Project/ProjectStore.vala:521
+#, c-format
+msgid "Could not write the project file: %s"
+msgstr "No se pudo escribir el archivo del proyecto: %s"
+
+#: src/modules/Project/ProjectStore.vala:527
+msgid "Could not write the project file."
+msgstr "No se pudo escribir el archivo del proyecto."
+
+#: data/ui/window.ui:48
+msgid "Project: Untitled"
+msgstr "Proyecto: sin título"
+
+#: data/ui/window.ui:115
 msgid "Main menu"
 msgstr "Menú principal"
 
-#: data/ui/window.ui:136
-msgid "Scale: 1:200"
-msgstr ""
-
-#: data/ui/window.ui:190
-msgid "Units: metric"
-msgstr ""
-
-#: data/ui/window.ui:203
-msgid "Grid: on"
-msgstr ""
-
-#: data/ui/window.ui:218 data/ui/shortcuts-dialog.ui:99
+#: data/ui/window.ui:198 data/ui/shortcuts-dialog.ui:136
 msgid "Zoom out"
-msgstr ""
+msgstr "Alejar"
 
-#: data/ui/window.ui:231 data/ui/shortcuts-dialog.ui:105
+#: data/ui/window.ui:211 data/ui/shortcuts-dialog.ui:142
 msgid "Reset zoom"
-msgstr ""
+msgstr "Restablecer zoom"
 
-#: data/ui/window.ui:244 data/ui/shortcuts-dialog.ui:93
+#: data/ui/window.ui:224 data/ui/shortcuts-dialog.ui:130
 msgid "Zoom in"
-msgstr ""
+msgstr "Acercar"
 
-#: data/ui/window.ui:267
+#: data/ui/window.ui:247
 msgid "Not saved yet"
-msgstr ""
+msgstr "Aún sin guardar"
 
-#: data/ui/shortcuts-dialog.ui:8
-msgid "General"
-msgstr ""
+#: data/ui/window.ui:264
+msgid "2D"
+msgstr "2D"
+
+#: data/ui/window.ui:294
+msgid "3D"
+msgstr "3D"
 
 #: data/ui/shortcuts-dialog.ui:17
 msgid "Quit"
-msgstr ""
+msgstr "Salir"
 
 #: data/ui/shortcuts-dialog.ui:23
 msgid "About"
-msgstr ""
+msgstr "Acerca de"
 
 #: data/ui/shortcuts-dialog.ui:31
 msgid "Tools"
-msgstr ""
+msgstr "Herramientas"
 
-#: data/ui/shortcuts-dialog.ui:90
-msgid "Canvas"
-msgstr ""
+#: data/ui/shortcuts-dialog.ui:34
+msgid "Select"
+msgstr "Seleccionar"
 
-#: data/ui/shortcuts-dialog.ui:111
-msgid "Snap to 45° increments"
-msgstr ""
+#: data/ui/shortcuts-dialog.ui:113
+msgid "Save plan as"
+msgstr "Guardar plano como"
 
-#: data/ui/shortcuts-dialog.ui:117
-msgid "Delete"
-msgstr ""
+#: data/ui/shortcuts-dialog.ui:127
+msgid "Plan"
+msgstr "Plano"
 
-#: data/ui/shortcuts-dialog.ui:123
-msgid "Cancel / Back to transform mode"
-msgstr ""
+#: data/ui/shortcuts-dialog.ui:148
+msgid "Fit plan to window"
+msgstr "Ajustar el plano a la ventana"
+
+#: data/ui/shortcuts-dialog.ui:154
+msgid "Undo"
+msgstr "Deshacer"
+
+#: data/ui/shortcuts-dialog.ui:160
+msgid "Redo"
+msgstr "Rehacer"
+
+#: data/ui/shortcuts-dialog.ui:172
+msgid "Finish wall chain or route"
+msgstr "Terminar cadena de muros o ruta"
+
+#: data/ui/shortcuts-dialog.ui:178
+msgid "Cancel drawing / clear selection"
+msgstr "Cancelar dibujo / limpiar selección"
 
 #: data/io.github.dprietob.planly.desktop.in:2
 #: data/io.github.dprietob.planly.metainfo.xml.in:5
 msgid "Planly"
-msgstr ""
+msgstr "Planly"
 
 #: data/io.github.dprietob.planly.desktop.in:3
 msgid "Floor Plan Editor"
@@ -200,7 +1835,7 @@ msgstr "Dibuja y mide planos a escala real"
 
 #: data/io.github.dprietob.planly.desktop.in:10
 msgid "plan;floor;draw;measure;architecture;"
-msgstr ""
+msgstr "plan;plano;floor;draw;measure;architecture;arquitectura;"
 
 #: data/io.github.dprietob.planly.metainfo.xml.in:6
 msgid "Floor plan editor"
@@ -208,41 +1843,212 @@ msgstr "Editor de planos"
 
 #: data/io.github.dprietob.planly.metainfo.xml.in:12
 msgid "Daniel Prieto"
-msgstr ""
+msgstr "Daniel Prieto"
 
 #: data/io.github.dprietob.planly.metainfo.xml.in:16
-#, fuzzy
 msgid ""
 "Planly is a simple, fast floor plan editor. Draw walls on a canvas and "
 "instantly see their length in pixels and real-world meters, as well as their "
 "angle in degrees."
 msgstr ""
-"Planly es un editor de planos sencillo y rápido. Dibuja líneas en el canvas "
-"y ve al instante su longitud en píxeles y metros reales, así como su ángulo "
-"en grados."
+"Planly es un editor de planos sencillo y rápido. Dibuja muros sobre el "
+"lienzo y consulta al instante su longitud en píxeles y metros reales, así "
+"como su ángulo en grados."
 
 #: data/io.github.dprietob.planly.metainfo.xml.in:21
-#, fuzzy
 msgid ""
 "Hold Shift while drawing to snap walls to the 8 cardinal directions (0°, "
 "45°, 90° …). Click on any existing wall to select and edit it."
 msgstr ""
-"Mantén Mayús mientras dibujas para fijar las líneas a las 8 direcciones "
-"cardinales (0°, 45°, 90°…). Haz clic sobre cualquier línea existente para "
-"seleccionarla."
+"Mantén Mayús mientras dibujas para ajustar los muros a las 8 direcciones "
+"cardinales (0°, 45°, 90°…). Haz clic sobre cualquier muro existente para "
+"seleccionarlo y editarlo."
 
 #: data/io.github.dprietob.planly.metainfo.xml.in:35
 msgid "Initial release."
 msgstr "Versión inicial."
 
-#~ msgid "Pixels: "
-#~ msgstr "Píxeles: "
+#: src/modules/Rendering3D/PhotoExport.vala:90
+msgid "The rendered image is incomplete."
+msgstr "La imagen renderizada está incompleta."
 
-#~ msgid "Meters: "
-#~ msgstr "Metros: "
+#: src/modules/Rendering3D/PhotoExport.vala:107
+#: src/modules/Rendering3D/PhotoExport.vala:129
+msgid "Could not write the rendered image."
+msgstr "No se pudo escribir la imagen renderizada."
 
-#~ msgid "Degrees: "
-#~ msgstr "Grados: "
+#: src/modules/Rendering3D/PhotoExport.vala:116
+msgid "Could not render the image."
+msgstr "No se pudo renderizar la imagen."
 
-#~ msgid "Drawing lines on the canvas"
-#~ msgstr "Dibujando líneas en el canvas"
+#: src/modules/Rendering3D/PhotoExport.vala:124
+#, c-format
+msgid "Could not write the rendered image: %s"
+msgstr "No se pudo escribir la imagen renderizada: %s"
+
+#: src/modules/Rendering3D/SceneRenderer.vala:292
+msgid "The GPU could not create an offscreen render target."
+msgstr "La GPU no pudo crear un objetivo de render fuera de pantalla."
+
+#: src/modules/Rendering3D/SceneRenderer.vala:327
+msgid "The GPU returned no image for the render."
+msgstr "La GPU no devolvió ninguna imagen para el render."
+
+#: src/modules/Domain/ModelDefinition.vala:218
+msgid "The bundled model could not be loaded."
+msgstr "No se pudo cargar el modelo incluido."
+
+#: src/modules/Domain/ModelDefinition.vala:229
+#, c-format
+msgid "The built-in model \"%s\" does not exist."
+msgstr "El modelo integrado «%s» no existe."
+
+#: src/modules/Domain/ModelDefinition.vala:265
+msgid "The model needs a name."
+msgstr "El modelo necesita un nombre."
+
+#: src/modules/Domain/ModelDefinition.vala:270
+msgid "The model category is not supported."
+msgstr "La categoría del modelo no es compatible."
+
+#: src/modules/Domain/ModelDefinition.vala:274
+msgid "The model price must be a non-negative number."
+msgstr "El precio del modelo debe ser un número no negativo."
+
+#: src/modules/Domain/ModelDefinition.vala:278
+msgid "The OBJ file is empty."
+msgstr "El archivo OBJ está vacío."
+
+#: src/modules/Domain/ModelDefinition.vala:316
+msgid "Could not read the model file."
+msgstr "No se pudo leer el archivo del modelo."
+
+#: src/modules/Domain/ModelDefinition.vala:320
+#, c-format
+msgid "Could not read the model file: %s"
+msgstr "No se pudo leer el archivo del modelo: %s"
+
+#: src/modules/Domain/ModelDefinition.vala:365
+msgid "The model asset is empty."
+msgstr "El recurso del modelo está vacío."
+
+#: src/modules/Domain/ModelDefinition.vala:373
+#, c-format
+msgid "The model asset is not valid JSON: %s"
+msgstr "El recurso del modelo no es JSON válido: %s"
+
+#: src/modules/Domain/ModelDefinition.vala:380
+msgid "The model asset is not a JSON object."
+msgstr "El recurso del modelo no es un objeto JSON."
+
+#: src/modules/Domain/ModelDefinition.vala:388
+msgid "The model asset has an unknown format."
+msgstr "El recurso del modelo tiene un formato desconocido."
+
+#: src/modules/Domain/ModelDefinition.vala:394
+msgid "The model asset has an unsupported format version."
+msgstr "El recurso del modelo tiene una versión de formato no admitida."
+
+#: src/modules/Domain/ModelDefinition.vala:405
+msgid "The model asset is missing required fields."
+msgstr "Al recurso del modelo le faltan campos obligatorios."
+
+#: src/modules/Domain/ModelDefinition.vala:410
+msgid "The model asset has an unknown category."
+msgstr "El recurso del modelo tiene una categoría desconocida."
+
+#: src/modules/Domain/ModelDefinition.vala:420
+msgid "The model asset materials must be an object."
+msgstr "Los materiales del recurso del modelo deben ser un objeto."
+
+#: src/modules/Domain/ModelDefinition.vala:429
+msgid "The model asset materials must be strings."
+msgstr "Los materiales del recurso del modelo deben ser cadenas."
+
+#: src/modules/Domain/ModelDefinition.vala:503
+msgid "The model does not contain any faces."
+msgstr "El modelo no contiene ninguna cara."
+
+#: src/modules/Domain/FinishDefinition.vala:134
+msgid "The finish needs a name."
+msgstr "El acabado necesita un nombre."
+
+#: src/modules/Domain/FinishDefinition.vala:138
+msgid "The finish name is too long."
+msgstr "El nombre del acabado es demasiado largo."
+
+#: src/modules/Domain/FinishDefinition.vala:143
+msgid "The finish category is not supported."
+msgstr "La categoría del acabado no es compatible."
+
+#: src/modules/Domain/FinishDefinition.vala:148
+msgid "The finish pattern is not supported."
+msgstr "El patrón del acabado no es compatible."
+
+#: src/modules/Domain/FinishDefinition.vala:153
+msgid "The finish color must be in the 0..1 range."
+msgstr "El color del acabado debe estar en el rango 0..1."
+
+#: src/modules/Domain/FinishDefinition.vala:158
+msgid "The finish price must be a non-negative number."
+msgstr "El precio del acabado debe ser un número no negativo."
+
+#: src/modules/Domain/FinishDefinition.vala:182
+msgid "Could not read the finish file."
+msgstr "No se pudo leer el archivo del acabado."
+
+#: src/modules/Domain/FinishDefinition.vala:186
+#, c-format
+msgid "Could not read the finish file: %s"
+msgstr "No se pudo leer el archivo del acabado: %s"
+
+#: src/modules/Domain/FinishDefinition.vala:201
+#, c-format
+msgid "The finish file is not valid JSON: %s"
+msgstr "El archivo del acabado no es JSON válido: %s"
+
+#: src/modules/Domain/FinishDefinition.vala:208
+msgid "The finish file is not a JSON object."
+msgstr "El archivo del acabado no es un objeto JSON."
+
+#: src/modules/Domain/FinishDefinition.vala:216
+msgid "The finish file has an unknown format."
+msgstr "El archivo del acabado tiene un formato desconocido."
+
+#: src/modules/Domain/FinishDefinition.vala:222
+msgid "The finish file has an unsupported format version."
+msgstr "El archivo del acabado tiene una versión de formato no admitida."
+
+#: src/modules/Domain/FinishDefinition.vala:231
+msgid "The finish file is missing required fields."
+msgstr "Al archivo del acabado le faltan campos obligatorios."
+
+#: src/modules/Domain/FinishDefinition.vala:236
+msgid "The finish file has an unknown category."
+msgstr "El archivo del acabado tiene una categoría desconocida."
+
+#: src/modules/Domain/FinishDefinition.vala:241
+msgid "The finish file has an unknown pattern."
+msgstr "El archivo del acabado tiene un patrón desconocido."
+
+#: src/modules/Domain/FinishDefinition.vala:245
+msgid "The finish file is missing its color."
+msgstr "Al archivo del acabado le falta el color."
+
+#: src/modules/Domain/FinishDefinition.vala:251
+#: src/modules/Domain/FinishDefinition.vala:263
+#: src/modules/Domain/FinishDefinition.vala:272
+msgid "The finish color must be an array of three numbers."
+msgstr "El color del acabado debe ser una matriz de tres números."
+
+#: src/modules/Domain/FinishDefinition.vala:256
+msgid "The finish color must have three components."
+msgstr "El color del acabado debe tener tres componentes."
+
+#: src/modules/Domain/FinishDefinition.vala:278
+msgid "The finish file is missing its price."
+msgstr "Al archivo del acabado le falta el precio."
+
+#: src/modules/Domain/FinishDefinition.vala:291
+msgid "The finish asset is empty."
+msgstr "El recurso del acabado está vacío."
