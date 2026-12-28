@@ -7,7 +7,8 @@ namespace Planly.Domain {
         OUTSIDE_ROOM = 1,
         OBSTRUCTS_DOOR = 2,
         OBSTRUCTS_WINDOW = 3,
-        BLOCKS_DOOR_SWING = 4
+        BLOCKS_DOOR_SWING = 4,
+        OBSTRUCTS_POINT = 5
     }
 
     // One geometric problem found on the plan. The warning carries ids and
@@ -22,6 +23,8 @@ namespace Planly.Domain {
         public uint opening_id;
         public uint wall_id;
         public double overflow;
+        public uint point_id;
+        public int point_kind;
     }
 
     // Validates furniture placement against the room and the openings. It
@@ -39,6 +42,11 @@ namespace Planly.Domain {
         // face, so this band catches wardrobes and paintings placed in front
         // of a window or door without flagging pieces standing in the room.
         public const double OPENING_CLEARANCE = 0.10;
+
+        // Furniture flush against a wall sits at the wall face while a wall
+        // mounted point sits on the wall centreline, so the point clearance
+        // follows the wall thickness plus a small margin.
+        public const double POINT_CLEARANCE = 0.05;
 
         private const int SWING_SEGMENTS = 12;
 
@@ -59,7 +67,9 @@ namespace Planly.Domain {
                     (int) item.kind,
                     0,
                     0,
-                    0.0
+                    0.0,
+                    0,
+                    0
                 };
 
                 if (Furniture.kind_requires_wall (item.kind)
@@ -119,8 +129,49 @@ namespace Planly.Domain {
                         warnings += warning;
                     }
                 }
+
+                foreach (var point in plan.installation_points ()) {
+                    if (!point_can_be_blocked (point.kind)) {
+                        continue;
+                    }
+                    if (!item.contains (point.x, point.y,
+                        point_clearance (plan, point))) {
+                        continue;
+                    }
+                    var warning = base_warning;
+                    warning.kind = PlanWarningKind.OBSTRUCTS_POINT;
+                    warning.point_id = point.id;
+                    warning.point_kind = (int) point.kind;
+                    warnings += warning;
+                }
             }
             return warnings;
+        }
+
+        // Sockets, switches and faucets are the fixtures a piece of furniture
+        // can physically cover in the room. Other installation elements are
+        // reported by InstallationValidator instead.
+        private static bool point_can_be_blocked (InstallationPointKind kind)
+        {
+            return kind == InstallationPointKind.SOCKET
+                || kind == InstallationPointKind.SWITCH
+                || kind == InstallationPointKind.FAUCET;
+        }
+
+        private static double point_clearance (FloorPlan plan,
+            InstallationPoint point)
+        {
+            if (point.mount != InstallationMount.WALL) {
+                return POINT_CLEARANCE;
+            }
+            foreach (var wall in plan.walls.walls ()) {
+                double distance = plan.walls.distance_to_wall_body (wall,
+                    point.x, point.y);
+                if (distance <= POINT_CLEARANCE) {
+                    return wall.thickness / 2.0 + POINT_CLEARANCE;
+                }
+            }
+            return POINT_CLEARANCE;
         }
 
         private static Room? choose_room (Room[] rooms, Furniture item,

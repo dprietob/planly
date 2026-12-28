@@ -2183,6 +2183,17 @@ namespace Planly.Editor {
                 return _("Obstructs a window");
             case PlanWarningKind.BLOCKS_DOOR_SWING:
                 return _("Blocks the door swing");
+            case PlanWarningKind.OBSTRUCTS_POINT:
+                switch ((InstallationPointKind) warning.point_kind) {
+                case InstallationPointKind.SOCKET:
+                    return _("Blocks a socket");
+                case InstallationPointKind.SWITCH:
+                    return _("Blocks a switch");
+                case InstallationPointKind.FAUCET:
+                    return _("Blocks a faucet");
+                default:
+                    return _("Blocks an installation point");
+                }
             default:
                 return "";
             }

@@ -85,6 +85,67 @@ namespace PlanlyTests {
                 == PlanWarningKind.OBSTRUCTS_WINDOW);
         });
 
+        GLib.Test.add_func ("/domain/validator_obstructs_installation_points", () => {
+            WallSegment bottom;
+            var plan = furniture_room_plan (out bottom);
+            var socket = plan.add_installation_point (
+                InstallationPointKind.SOCKET, InstallationMount.WALL,
+                2.0, 0.0, 0.3);
+            var switch_point = plan.add_installation_point (
+                InstallationPointKind.SWITCH, InstallationMount.WALL,
+                1.0, 0.0, 1.1);
+            var faucet = plan.add_installation_point (
+                InstallationPointKind.FAUCET, InstallationMount.WALL,
+                3.0, 0.0, 0.9);
+            plan.add_installation_point (
+                InstallationPointKind.CEILING_LAMP, InstallationMount.CEILING,
+                2.0, 1.5, 2.5);
+
+            // A cabinet flush against the wall covers the socket at its
+            // centre, even though the socket sits on the wall centreline.
+            var cabinet = plan.add_furniture_with_dimensions (
+                FurnitureKind.RECTANGLE, 2.0, 0.12 / 2.0 + 0.3, 1.0, 0.6);
+            var warnings = PlanValidator.validate (plan);
+            GLib.assert_cmpint (1, GLib.CompareOperator.EQ, warnings.length);
+            GLib.assert_true (warnings[0].kind
+                == PlanWarningKind.OBSTRUCTS_POINT);
+            GLib.assert_cmpuint (cabinet.id, GLib.CompareOperator.EQ,
+                warnings[0].furniture_id);
+            GLib.assert_cmpuint (socket.id, GLib.CompareOperator.EQ,
+                warnings[0].point_id);
+            GLib.assert_cmpint ((int) InstallationPointKind.SOCKET,
+                GLib.CompareOperator.EQ, warnings[0].point_kind);
+
+            // Moving it into the room clears the warning.
+            plan.move_furniture (cabinet, 2.0, 1.5);
+            GLib.assert_cmpint (0, GLib.CompareOperator.EQ,
+                PlanValidator.validate (plan).length);
+
+            // A wide unit covers the switch and faucet too, but not the
+            // ceiling lamp.
+            var wide = plan.add_furniture_with_dimensions (
+                FurnitureKind.RECTANGLE, 2.0, 0.12 / 2.0 + 0.3, 3.0, 0.6);
+            warnings = PlanValidator.validate (plan);
+            GLib.assert_cmpint (3, GLib.CompareOperator.EQ, warnings.length);
+            bool found_socket = false;
+            bool found_switch = false;
+            bool found_faucet = false;
+            foreach (var warning in warnings) {
+                GLib.assert_true (warning.kind
+                    == PlanWarningKind.OBSTRUCTS_POINT);
+                GLib.assert_cmpuint (wide.id, GLib.CompareOperator.EQ,
+                    warning.furniture_id);
+                if (warning.point_id == socket.id) {
+                    found_socket = true;
+                } else if (warning.point_id == switch_point.id) {
+                    found_switch = true;
+                } else if (warning.point_id == faucet.id) {
+                    found_faucet = true;
+                }
+            }
+            GLib.assert_true (found_socket && found_switch && found_faucet);
+        });
+
         GLib.Test.add_func ("/domain/validator_door_swing", () => {
             WallSegment bottom;
             var plan = furniture_room_plan (out bottom);
