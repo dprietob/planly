@@ -187,15 +187,25 @@ namespace Planly.Rendering3D {
             }
 
             foreach (var opening in plan.walls.openings ()) {
-                var mesh = opening_panel_mesh (opening);
                 bool is_door = opening.kind == OpeningKind.DOOR;
-                model.add (new ScenePart (
-                    is_door ? ScenePartKind.DOOR : ScenePartKind.WINDOW,
-                    opening.id,
-                    is_door
-                        ? linear_color (0.55f, 0.35f, 0.22f)
-                        : linear_color (0.55f, 0.72f, 0.84f),
-                    mesh));
+                var model_kind = is_door ? ScenePartKind.DOOR
+                    : ScenePartKind.WINDOW;
+                var fallback_color = is_door
+                    ? linear_color (0.55f, 0.35f, 0.22f)
+                    : linear_color (0.55f, 0.72f, 0.84f);
+                var imported = plan.model_for_opening (opening);
+                bool rendered_model = false;
+                if (imported != null
+                    && imported.category == ModelDefinition.category_for_opening (
+                        opening.kind)) {
+                    rendered_model = add_model_parts (model, model_kind,
+                        opening.id, imported, opening_model_mesh (opening,
+                            imported), false);
+                }
+                if (!rendered_model) {
+                    model.add (new ScenePart (model_kind, opening.id,
+                        fallback_color, opening_panel_mesh (opening)));
+                }
             }
 
             var sun = SolarLighting.for_plan (plan);
@@ -257,9 +267,21 @@ namespace Planly.Rendering3D {
             }
 
             foreach (var point in plan.installation_points ()) {
-                var mesh = installation_point_mesh (point);
-                model.add (new ScenePart (ScenePartKind.INSTALLATION_POINT,
-                    point.id, installation_point_color (point.kind), mesh));
+                var imported = plan.model_for_installation_point (point);
+                bool rendered_model = false;
+                if (imported != null
+                    && ModelDefinition.point_accepts_model (point.kind,
+                        imported.category)) {
+                    rendered_model = add_model_parts (model,
+                        ScenePartKind.INSTALLATION_POINT, point.id, imported,
+                        point_model_mesh (plan, point, imported), false);
+                }
+                if (!rendered_model) {
+                    var mesh = installation_point_mesh (point);
+                    model.add (new ScenePart (
+                        ScenePartKind.INSTALLATION_POINT, point.id,
+                        installation_point_color (point.kind), mesh));
+                }
             }
 
             foreach (var route in plan.installation_routes ()) {
@@ -662,6 +684,153 @@ namespace Planly.Rendering3D {
             float green = diffuse.y < 0.0f ? 0.0f : (diffuse.y > 1.0f ? 1.0f : diffuse.y);
             float blue = diffuse.z < 0.0f ? 0.0f : (diffuse.z > 1.0f ? 1.0f : diffuse.z);
             return linear_color (red, green, blue);
+        }
+
+        // Adds every mesh part of a parsed model, returning false when the
+        // model has no usable geometry so the caller can keep its fallback.
+        private static bool add_model_parts (SceneModel scene,
+            ScenePartKind kind, uint source_id, ModelDefinition definition,
+            ModelTransform transform, bool warning)
+        {
+            string? parse_error = null;
+            var parsed = definition.parse_model (out parse_error);
+            if (parsed == null || parsed.is_empty || transform == null) {
+                return false;
+            }
+            bool added = false;
+            foreach (var part in parsed.parts) {
+                var mesh = transform.apply (part.mesh);
+                if (mesh.index_count == 0) {
+                    continue;
+                }
+                var color = warning
+                    ? warning_furniture_color ()
+                    : model_part_color (part.diffuse_color);
+                scene.add (new ScenePart (kind, source_id, color, mesh));
+                added = true;
+            }
+            return added;
+        }
+
+        private class ModelTransform : Object
+        {
+            public Geometry.Vec3 origin;
+            public Geometry.Vec3 axis_x;
+            public Geometry.Vec3 axis_y;
+            public Geometry.Vec3 axis_z;
+            public float scale_x = 1.0f;
+            public float scale_y = 1.0f;
+            public float scale_z = 1.0f;
+            public ModelDefinition definition;
+
+            public MeshData apply (MeshData source)
+            {
+                var mesh = new MeshData ();
+                if (source == null || source.vertex_count == 0
+                    || definition == null) {
+                    return mesh;
+                }
+                double center_x = (definition.model_min.x
+                    + definition.model_max.x) * 0.5;
+                double center_z = (definition.model_min.z
+                    + definition.model_max.z) * 0.5;
+                double base_y = definition.model_min.y;
+                for (int vertex = 0; vertex < source.vertex_count; vertex++) {
+                    var position = source.position_at (vertex);
+                    var normal = source.normal_at (vertex);
+                    var uv = source.texture_coordinate_at (vertex);
+                    float local_x = (float) ((position.x - center_x)
+                        * scale_x);
+                    float local_y = (float) ((position.y - base_y)
+                        * scale_y);
+                    float local_z = (float) ((position.z - center_z)
+                        * scale_z);
+                    float world_x = origin.x + axis_x.x * local_x
+                        + axis_y.x * local_y + axis_z.x * local_z;
+                    float world_y = origin.y + axis_x.y * local_x
+                        + axis_y.y * local_y + axis_z.y * local_z;
+                    float world_z = origin.z + axis_x.z * local_x
+                        + axis_y.z * local_y + axis_z.z * local_z;
+                    // Inverse-transpose of the basis+scale matrix preserves
+                    // normals under non-uniform scaling.
+                    float nx = normal.x / (float) Math.fmax (scale_x, 1e-6f);
+                    float ny = normal.y / (float) Math.fmax (scale_y, 1e-6f);
+                    float nz = normal.z / (float) Math.fmax (scale_z, 1e-6f);
+                    float normal_world_x = axis_x.x * nx + axis_y.x * ny
+                        + axis_z.x * nz;
+                    float normal_world_y = axis_x.y * nx + axis_y.y * ny
+                        + axis_z.y * nz;
+                    float normal_world_z = axis_x.z * nx + axis_y.z * ny
+                        + axis_z.z * nz;
+                    var transformed = Geometry.Vec3 (normal_world_x,
+                        normal_world_y, normal_world_z).normalized ();
+                    mesh.add_vertex (Geometry.Vec3 (world_x, world_y, world_z),
+                        transformed, uv.u, uv.v);
+                }
+                for (int index = 0; index < source.index_count; index++) {
+                    mesh.add_index (source.index_at (index));
+                }
+                return mesh;
+            }
+        }
+
+        private static ModelTransform? opening_model_mesh (Opening opening,
+            ModelDefinition definition)
+        {
+            var wall = opening.wall;
+            if (wall == null || wall.length <= 1e-6
+                || definition.width <= 1e-6 || definition.height <= 1e-6) {
+                return null;
+            }
+            double length = wall.length;
+            double dir_x = (wall.end.x - wall.start.x) / length;
+            double dir_y = (wall.end.y - wall.start.y) / length;
+            var center = opening.center ();
+            var transform = new ModelTransform ();
+            transform.definition = definition;
+            transform.origin = Geometry.Vec3 ((float) center.x,
+                (float) opening.sill, (float) center.y);
+            transform.axis_x = Geometry.Vec3 ((float) dir_x, 0.0f,
+                (float) dir_y);
+            transform.axis_y = Geometry.Vec3.up ();
+            transform.axis_z = transform.axis_x.cross (transform.axis_y)
+                .normalized ();
+            float scale_x = (float) (opening.width / definition.width);
+            float scale_y = (float) (opening.height / definition.height);
+            transform.scale_x = scale_x;
+            transform.scale_y = scale_y;
+            transform.scale_z = (scale_x + scale_y) * 0.5f;
+            return transform;
+        }
+
+        private static ModelTransform? point_model_mesh (FloorPlan plan,
+            InstallationPoint point, ModelDefinition definition)
+        {
+            if (definition.width <= 1e-6 || definition.height <= 1e-6) {
+                return null;
+            }
+            var transform = new ModelTransform ();
+            transform.definition = definition;
+            var axis_x = Geometry.Vec3 (1.0f, 0.0f, 0.0f);
+            if (point.mount == InstallationMount.WALL) {
+                var wall = plan.walls.wall_at (point.x, point.y, 0.35);
+                if (wall != null && wall.length > 1e-6) {
+                    double dir_x = (wall.end.x - wall.start.x) / wall.length;
+                    double dir_y = (wall.end.y - wall.start.y) / wall.length;
+                    axis_x = Geometry.Vec3 ((float) dir_x, 0.0f,
+                        (float) dir_y);
+                }
+            }
+            var axis_y = Geometry.Vec3.up ();
+            transform.axis_x = axis_x;
+            transform.axis_y = axis_y;
+            transform.axis_z = axis_x.cross (axis_y).normalized ();
+            // Center the model on the mounting point so wall-mounted plates
+            // and fixtures sit at the configured height.
+            transform.origin = Geometry.Vec3 ((float) point.x,
+                (float) (point.height - definition.height * 0.5),
+                (float) point.y);
+            return transform;
         }
 
         // Maps a model mesh into the plan's world coordinates: centered on

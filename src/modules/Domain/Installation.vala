@@ -59,6 +59,7 @@ namespace Planly.Domain {
         public double y;
         public double height;
         public double price;
+        public string model_id;
     }
 
     // Value copy of an installation route. Vertices are copied by value, so
@@ -94,6 +95,7 @@ namespace Planly.Domain {
         public double y { get; internal set; default = 0.0; }
         public double height { get; internal set; default = DEFAULT_HEIGHT; }
         public double price { get; internal set; default = 0.0; }
+        public string model_id { get; internal set; default = ""; }
 
         public InstallationPoint (InstallationPointKind kind,
             InstallationMount mount, double x, double y, double height)

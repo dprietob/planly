@@ -162,6 +162,8 @@ namespace Planly.Project {
                 builder.add_double_value (opening.height);
                 builder.set_member_name ("sill");
                 builder.add_double_value (opening.sill);
+                builder.set_member_name ("model_id");
+                builder.add_string_value (opening.model_id);
                 builder.end_object ();
             }
             builder.end_array ();
@@ -231,6 +233,8 @@ namespace Planly.Project {
                 builder.add_double_value (point.height);
                 builder.set_member_name ("price");
                 builder.add_double_value (point.price);
+                builder.set_member_name ("model_id");
+                builder.add_string_value (point.model_id);
                 builder.end_object ();
             }
             builder.end_array ();
@@ -589,6 +593,28 @@ namespace Planly.Project {
                     return false;
                 }
             }
+            foreach (var opening in state.openings) {
+                if (opening.model_id.length == 0
+                    || ModelDefinition.is_builtin_id (opening.model_id)) {
+                    continue;
+                }
+                if (!asset_hashes.contains (opening.model_id)) {
+                    error = _("Opening %u references a model that is not embedded in the project.").printf (
+                        opening.id);
+                    return false;
+                }
+            }
+            foreach (var point in state.installation_points) {
+                if (point.model_id.length == 0
+                    || ModelDefinition.is_builtin_id (point.model_id)) {
+                    continue;
+                }
+                if (!asset_hashes.contains (point.model_id)) {
+                    error = _("Installation point %u references a model that is not embedded in the project.").printf (
+                        point.id);
+                    return false;
+                }
+            }
 
             var result = new FloorPlan ();
             result.title = title;
@@ -933,6 +959,7 @@ namespace Planly.Project {
                 double width = 0.0;
                 double height = 0.0;
                 double sill = 0.0;
+                string model_id = "";
                 if (!read_id (item, "id", out id, out error)
                     || !read_id (item, "wall", out wall_id, out error)
                     || !read_string (item, "kind", out kind_text, out error)
@@ -940,6 +967,11 @@ namespace Planly.Project {
                     || !read_number (item, "width", out width, out error)
                     || !read_number (item, "height", out height, out error)
                     || !read_number (item, "sill", out sill, out error)) {
+                    error = _("Opening %u: %s").printf (index, error);
+                    return false;
+                }
+                if (item.has_member ("model_id")
+                    && !read_string (item, "model_id", out model_id, out error)) {
                     error = _("Opening %u: %s").printf (index, error);
                     return false;
                 }
@@ -990,6 +1022,13 @@ namespace Planly.Project {
                     error = _("Opening %u is taller than its wall.").printf (id);
                     return false;
                 }
+                if (model_id.length > 0
+                    && !ModelDefinition.is_builtin_id (model_id)
+                    && !ProjectAsset.is_valid_hash (model_id)) {
+                    error = _("Opening %u has an invalid model reference.").printf (
+                        id);
+                    return false;
+                }
                 for (int previous = 0; previous < opening_wall_ids.length; previous++) {
                     if (opening_wall_ids[previous] != wall_id) {
                         continue;
@@ -1012,7 +1051,8 @@ namespace Planly.Project {
                     offset = offset,
                     width = width,
                     height = height,
-                    sill = sill
+                    sill = sill,
+                    model_id = model_id
                 };
             }
 
@@ -1183,6 +1223,7 @@ namespace Planly.Project {
                     double y = 0.0;
                     double height = 0.0;
                     double price = 0.0;
+                    string model_id = "";
                     if (!read_id (item, "id", out id, out error)
                         || !read_string (item, "kind", out kind_text, out error)
                         || !read_string (item, "mount", out mount_text, out error)
@@ -1190,6 +1231,13 @@ namespace Planly.Project {
                         || !read_number (item, "y", out y, out error)
                         || !read_number (item, "height", out height, out error)
                         || !read_number (item, "price", out price, out error)) {
+                        error = _("Installation point %u: %s").printf (
+                            index, error);
+                        return false;
+                    }
+                    if (item.has_member ("model_id")
+                        && !read_string (item, "model_id", out model_id,
+                            out error)) {
                         error = _("Installation point %u: %s").printf (
                             index, error);
                         return false;
@@ -1221,6 +1269,13 @@ namespace Planly.Project {
                             id);
                         return false;
                     }
+                    if (model_id.length > 0
+                        && !ModelDefinition.is_builtin_id (model_id)
+                        && !ProjectAsset.is_valid_hash (model_id)) {
+                        error = _("Installation point %u has an invalid model reference.").printf (
+                            id);
+                        return false;
+                    }
                     seen_point_ids.insert (id, true);
                     installation_points[index] = InstallationPointState () {
                         id = id,
@@ -1229,7 +1284,8 @@ namespace Planly.Project {
                         x = x,
                         y = y,
                         height = height,
-                        price = price
+                        price = price,
+                        model_id = model_id
                     };
                 }
             }

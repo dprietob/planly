@@ -406,6 +406,86 @@ namespace Planly.Domain {
             return model_lookup (item.model_id);
         }
 
+        public ModelDefinition? model_for_opening (Opening opening)
+        {
+            if (opening == null || opening.model_id.length == 0) {
+                return null;
+            }
+            return model_lookup (opening.model_id);
+        }
+
+        public ModelDefinition? model_for_installation_point (
+            InstallationPoint point)
+        {
+            if (point == null || point.model_id.length == 0) {
+                return null;
+            }
+            return model_lookup (point.model_id);
+        }
+
+        public bool set_opening_model (Opening opening, string model_id,
+            ModelDefinition? model)
+        {
+            if (opening == null) {
+                return false;
+            }
+            bool found = false;
+            foreach (var candidate in walls.openings ()) {
+                if (candidate == opening) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+            if (model_id.length == 0) {
+                if (opening.model_id.length == 0) {
+                    return false;
+                }
+                opening.model_id = "";
+                return true;
+            }
+            if (model == null
+                || model.category != ModelDefinition.category_for_opening (
+                    opening.kind)) {
+                return false;
+            }
+            if (opening.model_id == model_id) {
+                return false;
+            }
+            register_model (model_id, model);
+            opening.model_id = model_id;
+            return true;
+        }
+
+        public bool set_installation_point_model (InstallationPoint point,
+            string model_id, ModelDefinition? model)
+        {
+            if (point == null || !contains_installation_point (point)) {
+                return false;
+            }
+            if (model_id.length == 0) {
+                if (point.model_id.length == 0) {
+                    return false;
+                }
+                point.model_id = "";
+                return true;
+            }
+            if (model == null
+                || !ModelDefinition.point_accepts_model (point.kind,
+                    model.category)) {
+                return false;
+            }
+            if (point.model_id == model_id) {
+                return false;
+            }
+            register_model (model_id, model);
+            point.model_id = model_id;
+            point.price = model.price;
+            return true;
+        }
+
         public Room[] rooms ()
         {
             return walls.rooms ();
@@ -1211,7 +1291,8 @@ namespace Planly.Domain {
                     x = point.x,
                     y = point.y,
                     height = point.height,
-                    price = point.price
+                    price = point.price,
+                    model_id = point.model_id
                 };
             }
             state.installation_points = points;
@@ -1274,6 +1355,7 @@ namespace Planly.Domain {
                     point_state.x, point_state.y, point_state.height);
                 point.id = point_state.id;
                 point.price = point_state.price;
+                point.model_id = point_state.model_id;
                 point_list.add (point);
             }
             next_installation_point_id = state.next_installation_point_id;

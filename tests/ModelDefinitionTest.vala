@@ -1,6 +1,9 @@
 using Planly.AssetImport;
 using Planly.Domain;
+using Planly.Geometry;
+using Planly.Editor;
 using Planly.Project;
+using Planly.Rendering3D;
 
 namespace PlanlyTests {
 
@@ -223,6 +226,370 @@ namespace PlanlyTests {
                 ModelCategory.FURNITURE, 10.0, out rejected, out error) == false);
             GLib.assert_true (rejected == null);
             GLib.assert_true (error.length > 0);
+            project_remove_tree (directory);
+        });
+
+
+        GLib.Test.add_func ("/models/plan_furniture_opening_point_and_undo", () => {
+            string? error;
+            var model = model_definition_from_test (ModelCategory.FURNITURE,
+                42.5, out error);
+            GLib.assert_true (model != null);
+            if (model == null) {
+                return;
+            }
+            var controller = new EditorController ();
+            controller.auto_fit_furniture = false;
+            GLib.assert_true (controller.add_imported_model (model));
+            GLib.assert_cmpint (0, GLib.CompareOperator.EQ,
+                controller.project_assets ().length);
+            controller.furniture_model_id = model.hash;
+            var item = controller.add_furniture_at (FurnitureKind.RECTANGLE,
+                1.0, 1.0);
+            GLib.assert_true (item != null);
+            if (item == null) {
+                return;
+            }
+            GLib.assert_true (item.model_id == model.hash);
+            GLib.assert_true (item.has_model);
+            GLib.assert_true (doubles_close (item.width, 2.0, 1e-4));
+            GLib.assert_true (doubles_close (item.depth, 2.0, 1e-4));
+            GLib.assert_true (doubles_close (item.price, 42.5));
+            GLib.assert_cmpint (1, GLib.CompareOperator.EQ,
+                controller.project_assets ().length);
+            GLib.assert_true (controller.project_assets ()[0].hash
+                == model.hash);
+
+            // Clearing the model keeps the furniture as a plain shape and
+            // undo restores the model reference.
+            GLib.assert_true (controller.set_furniture_model (item, ""));
+            GLib.assert_false (item.has_model);
+            controller.undo ();
+            var restored = controller.furniture_by_id (item.id);
+            GLib.assert_true (restored != null);
+            if (restored != null) {
+                GLib.assert_true (restored.model_id == model.hash);
+            }
+
+            // Built-in models render and serialize without being embedded.
+            var plan = new FloorPlan ();
+            var builtin_item = plan.add_model_furniture (
+                ModelDefinition.BUILTIN_STOOL_ID,
+                ModelDefinition.from_builtin (ModelDefinition.BUILTIN_STOOL_ID,
+                    out error), 0.5, 0.5);
+            GLib.assert_true (builtin_item != null);
+            GLib.assert_true (builtin_item.has_model);
+            if (builtin_item != null) {
+                GLib.assert_true (builtin_item.model_footprint.length >= 3);
+            }
+        });
+
+        GLib.Test.add_func ("/models/opening_and_point_models", () => {
+            string? error;
+            var door_model = model_definition_from_test (ModelCategory.DOOR,
+                120.0, out error);
+            var socket_model = model_definition_from_test (ModelCategory.SOCKET,
+                18.0, out error);
+            GLib.assert_true (door_model != null);
+            GLib.assert_true (socket_model != null);
+            if (door_model == null || socket_model == null) {
+                return;
+            }
+            var controller = new EditorController ();
+            var wall = controller.plan.walls.add_wall (
+                controller.plan.walls.add_node (0.0, 1.0),
+                controller.plan.walls.add_node (4.0, 1.0), 0.2, 2.8, out error);
+            GLib.assert_true (wall.length == 1);
+            controller.add_imported_model (door_model);
+            controller.add_imported_model (socket_model);
+            var opening = controller.plan.walls.add_opening (wall[0],
+                OpeningKind.DOOR, 2.0, 0.9, 2.1, 0.0, out error);
+            GLib.assert_true (opening != null);
+            if (opening != null) {
+                GLib.assert_true (controller.set_opening_model (opening,
+                    door_model.hash));
+                GLib.assert_true (opening.model_id == door_model.hash);
+                // A socket model cannot be used by a door.
+                GLib.assert_false (controller.set_opening_model (opening,
+                    socket_model.hash));
+                GLib.assert_true (controller.set_opening_model (opening, ""));
+                GLib.assert_true (opening.model_id.length == 0);
+            }
+            var point = controller.plan.add_installation_point (
+                InstallationPointKind.SOCKET, InstallationMount.WALL,
+                1.0, 1.0, 0.3);
+            GLib.assert_true (controller.set_installation_point_model (point,
+                socket_model.hash));
+            GLib.assert_true (point.model_id == socket_model.hash);
+            GLib.assert_true (doubles_close (point.price, 18.0));
+            GLib.assert_false (controller.set_installation_point_model (point,
+                door_model.hash));
+            GLib.assert_true (controller.set_installation_point_model (point,
+                ""));
+            GLib.assert_true (point.model_id.length == 0);
+        });
+
+        GLib.Test.add_func ("/models/serializer_assets_and_scene_rendering", () => {
+            string? error = null;
+            var furniture_model = model_definition_from_test (
+                ModelCategory.FURNITURE, 50.0, out error);
+            var opening_model = model_definition_from_test (
+                ModelCategory.WINDOW, 150.0, out error);
+            var switch_model = model_definition_from_test (
+                ModelCategory.SWITCH, 9.0, out error);
+            GLib.assert_true (furniture_model != null);
+            GLib.assert_true (opening_model != null);
+            GLib.assert_true (switch_model != null);
+            if (furniture_model == null || opening_model == null
+                || switch_model == null) {
+                return;
+            }
+            var plan = new FloorPlan ();
+            var graph = plan.walls;
+            var n0 = graph.add_node (0.0, 0.0);
+            var n1 = graph.add_node (4.0, 0.0);
+            var n2 = graph.add_node (4.0, 3.0);
+            var n3 = graph.add_node (0.0, 3.0);
+            var wall = graph.add_wall (n0, n1, 0.2, 2.8, out error);
+            GLib.assert_true (error == null);
+            graph.add_wall (n1, n2, 0.2, 2.8, out error);
+            graph.add_wall (n2, n3, 0.2, 2.8, out error);
+            graph.add_wall (n3, n0, 0.2, 2.8, out error);
+            var opening = graph.add_opening (wall[0], OpeningKind.WINDOW,
+                2.0, 1.0, 1.2, 0.9, out error);
+            GLib.assert_true (opening != null);
+            plan.register_model (opening_model.hash, opening_model);
+            plan.register_model (switch_model.hash, switch_model);
+            plan.register_model (furniture_model.hash, furniture_model);
+            if (opening != null) {
+                GLib.assert_true (plan.set_opening_model (opening,
+                    opening_model.hash, opening_model));
+            }
+            var point = plan.add_installation_point (
+                InstallationPointKind.SWITCH, InstallationMount.WALL,
+                2.0, 0.0, 1.1);
+            GLib.assert_true (plan.set_installation_point_model (point,
+                switch_model.hash, switch_model));
+            var item = plan.add_model_furniture (furniture_model.hash,
+                furniture_model, 2.0, 1.5);
+            GLib.assert_true (item != null);
+            if (item != null) {
+                item.width = 1.0;
+                item.depth = 1.0;
+            }
+
+            var scene = SceneBuilder.build (plan);
+            ScenePart? furniture_part = null;
+            ScenePart? window_part = null;
+            ScenePart? point_part = null;
+            foreach (var part in scene.parts ()) {
+                if (part.kind == ScenePartKind.FURNITURE
+                    && item != null && part.source_id == item.id) {
+                    furniture_part = part;
+                } else if (part.kind == ScenePartKind.WINDOW
+                    && opening != null && part.source_id == opening.id) {
+                    window_part = part;
+                } else if (part.kind == ScenePartKind.INSTALLATION_POINT
+                    && part.source_id == point.id) {
+                    point_part = part;
+                }
+            }
+            GLib.assert_true (furniture_part != null);
+            GLib.assert_true (window_part != null);
+            GLib.assert_true (point_part != null);
+            if (furniture_part != null) {
+                Vec3 minimum;
+                Vec3 maximum;
+                furniture_part.mesh.bounds (out minimum, out maximum);
+                GLib.assert_true (doubles_close (minimum.x, 1.5, 0.01));
+                GLib.assert_true (doubles_close (maximum.x, 2.5, 0.01));
+                GLib.assert_true (doubles_close (minimum.z, 1.0, 0.01));
+                GLib.assert_true (doubles_close (maximum.z, 2.0, 0.01));
+                GLib.assert_true (doubles_close (maximum.y, 0.5, 0.01));
+                // MTL red colour, converted to linear space.
+                GLib.assert_true (floats_close_f (furniture_part.color.x, 1.0f));
+                GLib.assert_true (floats_close_f (furniture_part.color.y, 0.0f));
+            }
+            if (window_part != null) {
+                Vec3 minimum;
+                Vec3 maximum;
+                window_part.mesh.bounds (out minimum, out maximum);
+                GLib.assert_true (doubles_close (minimum.x, 1.5, 0.01));
+                GLib.assert_true (doubles_close (maximum.x, 2.5, 0.01));
+                GLib.assert_true (doubles_close (minimum.y, 0.9, 0.01));
+                GLib.assert_true (doubles_close (maximum.y, 2.1, 0.01));
+            }
+            if (point_part != null) {
+                Vec3 minimum;
+                Vec3 maximum;
+                point_part.mesh.bounds (out minimum, out maximum);
+                GLib.assert_true (doubles_close (minimum.x, 1.0, 0.01));
+                GLib.assert_true (doubles_close (maximum.x, 3.0, 0.01));
+                GLib.assert_true (doubles_close (minimum.y, 0.6, 0.01));
+                GLib.assert_true (doubles_close (maximum.y, 1.6, 0.01));
+            }
+
+            // Warning colour replaces the model colour when furniture sticks
+            // out of the room.
+            item.x = 4.5;
+            var warned = SceneBuilder.build (plan);
+            bool found_warning = false;
+            foreach (var part in warned.parts ()) {
+                if (part.kind == ScenePartKind.FURNITURE
+                    && part.source_id == item.id) {
+                    found_warning = true;
+                    GLib.assert_true (part.color.x > part.color.y);
+                    GLib.assert_true (part.color.x > part.color.z);
+                }
+            }
+            GLib.assert_true (found_warning);
+
+            // Serializer embeds and validates every model reference.
+            ProjectAsset[] asset_list = {
+                new ProjectAsset ("furniture.model",
+                    furniture_model.to_payload ()),
+                new ProjectAsset ("opening.model",
+                    opening_model.to_payload ()),
+                new ProjectAsset ("switch.model", switch_model.to_payload ())
+            };
+            string manifest = ProjectSerializer.serialize (plan, asset_list);
+            FloorPlan? loaded = null;
+            ProjectAssetRef[] refs = {};
+            GLib.assert_true (ProjectSerializer.deserialize (manifest,
+                out loaded, out refs, out error));
+            GLib.assert_true (loaded != null);
+            GLib.assert_cmpint (3, GLib.CompareOperator.EQ, refs.length);
+            if (loaded != null) {
+                var loaded_furniture = loaded.furniture ();
+                GLib.assert_cmpint (1, GLib.CompareOperator.EQ,
+                    loaded_furniture.length);
+                if (loaded_furniture.length == 1) {
+                    GLib.assert_true (loaded_furniture[0].model_id
+                        == furniture_model.hash);
+                }
+                var loaded_openings = loaded.walls.openings ();
+                GLib.assert_cmpint (1, GLib.CompareOperator.EQ,
+                    loaded_openings.length);
+                if (loaded_openings.length == 1) {
+                    GLib.assert_true (loaded_openings[0].model_id
+                        == opening_model.hash);
+                }
+                var loaded_points = loaded.installation_points ();
+                GLib.assert_cmpint (1, GLib.CompareOperator.EQ,
+                    loaded_points.length);
+                if (loaded_points.length == 1) {
+                    GLib.assert_true (loaded_points[0].model_id
+                        == switch_model.hash);
+                }
+            }
+            // Dropping an embedded model from the manifest is rejected.
+            string broken = manifest.replace (
+                "\"model_id\" : \"" + opening_model.hash + "\"",
+                "\"model_id\" : \"\"");
+            GLib.assert_true (broken != manifest);
+            // References were blanked consistently, so build a dangling
+            // variant instead by removing the asset entry for the opening.
+            string without_asset = manifest.replace (
+                "\"hash\" : \"" + opening_model.hash + "\"",
+                "\"hash\" : \"x\"");
+            GLib.assert_true (without_asset != manifest);
+            GLib.assert_false (ProjectSerializer.deserialize (without_asset,
+                out loaded, out refs, out error));
+        });
+
+        GLib.Test.add_func ("/models/project_load_installs_missing_assets", () => {
+            string? error = null;
+            var model = model_definition_from_test (ModelCategory.FURNITURE,
+                25.0, out error);
+            GLib.assert_true (model != null);
+            if (model == null || error != null) {
+                return;
+            }
+            string directory = "";
+            try {
+                directory = DirUtils.make_tmp ("planly-model-project-XXXXXX");
+            } catch (FileError file_error) {
+                GLib.assert_true (false);
+                return;
+            }
+            string path = Path.build_filename (directory, "room.planly");
+            var plan = new FloorPlan ();
+            var wall = plan.walls.add_wall (plan.walls.add_node (0.0, 0.0),
+                plan.walls.add_node (4.0, 0.0), 0.2, 2.8, out error);
+            GLib.assert_true (wall.length == 1);
+            var item = plan.add_model_furniture (model.hash, model, 1.0, 1.0);
+            GLib.assert_true (item != null);
+            var store_a = new ProjectStore (Path.build_filename (directory,
+                "library-a"));
+            ProjectAsset[] assets = {
+                new ProjectAsset ("unit.model", model.to_payload ())
+            };
+            GLib.assert_true (store_a.save (path, plan, assets, out error));
+            string library_b = Path.build_filename (directory, "library-b");
+            var store_b = new ProjectStore (library_b);
+            FloorPlan? loaded = null;
+            ProjectAsset[] loaded_assets = {};
+            GLib.assert_true (store_b.load (path, out loaded, out loaded_assets,
+                out error));
+            GLib.assert_true (loaded != null);
+            if (loaded != null) {
+                var found = loaded.furniture ();
+                GLib.assert_cmpint (1, GLib.CompareOperator.EQ, found.length);
+                if (found.length == 1) {
+                    GLib.assert_true (found[0].model_id == model.hash);
+                    GLib.assert_true (found[0].has_model);
+                }
+            }
+            GLib.assert_true (FileUtils.test (Path.build_filename (library_b,
+                model.hash), FileTest.EXISTS));
+            GLib.assert_true (store_b.library_model (model.hash) != null);
+
+            // A manifest referencing a model that is not embedded fails.
+            string manifest = ProjectSerializer.serialize (plan, {});
+            ProjectAssetRef[] refs = {};
+            GLib.assert_false (ProjectSerializer.deserialize (manifest,
+                out loaded, out refs, out error));
+            project_remove_tree (directory);
+        });
+
+        GLib.Test.add_func ("/models/library_models_selectable", () => {
+            string directory = "";
+            try {
+                directory = DirUtils.make_tmp ("planly-model-select-XXXXXX");
+            } catch (FileError file_error) {
+                GLib.assert_true (false);
+            }
+            if (directory.length == 0) {
+                return;
+            }
+            string model_path = Path.build_filename (directory, "unit.obj");
+            string? error;
+            ModelDefinition? imported = null;
+            try {
+                FileUtils.set_contents (model_path, MODEL_TEST_OBJ);
+                FileUtils.set_contents (Path.build_filename (directory,
+                    "sample.mtl"), MODEL_TEST_MTL);
+                var store = new ProjectStore (Path.build_filename (directory,
+                    "library"));
+                GLib.assert_true (store.import_model (model_path, "Sofa",
+                    ModelCategory.FURNITURE, 350.0, out imported, out error));
+                if (imported != null) {
+                    var controller = new EditorController ();
+                    GLib.assert_true (controller.add_imported_model (imported));
+                    var model = controller.plan.model_lookup (imported.hash);
+                    GLib.assert_true (model != null);
+                    controller.furniture_model_id = imported.hash;
+                    controller.auto_fit_furniture = false;
+                    var item = controller.add_furniture_at (
+                        FurnitureKind.RECTANGLE, 2.0, 2.0);
+                    GLib.assert_true (item != null);
+                    if (item != null) {
+                        GLib.assert_true (item.model_id == imported.hash);
+                    }
+                }
+            } catch (FileError file_error) {
+                GLib.assert_true (false);
+            }
             project_remove_tree (directory);
         });
     }

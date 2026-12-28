@@ -457,16 +457,28 @@ namespace Planly.Editor {
             changed ();
         }
 
+        // Registers a library model so it can be chosen and placed. The
+        // payload is embedded in the project only when the model is used.
         public bool add_imported_model (ModelDefinition model)
         {
             if (model == null) {
                 return false;
             }
             plan.register_model (model.hash, model);
-            ensure_model_asset (model);
-            mark_modified ();
             changed ();
             return true;
+        }
+
+        // Makes a library finish selectable without marking the project
+        // modified or embedding its payload until it is actually used.
+        public void register_library_finish (FinishDefinition definition)
+        {
+            if (definition == null) {
+                return;
+            }
+            finish_definitions.insert (definition.hash, definition);
+            plan.register_custom_finish (definition.to_material ());
+            changed ();
         }
 
         public bool add_imported_finish (FinishDefinition definition)
@@ -495,6 +507,19 @@ namespace Planly.Editor {
             var asset = new ProjectAsset (
                 "%s.model".printf (model.name), model.to_payload ());
             assets.add (asset);
+        }
+
+        // Embeds an imported model when its id is its payload hash. Built-in
+        // models ship with the application and never enter the project.
+        private void ensure_model_asset_for_id (string model_id,
+            ModelDefinition? model)
+        {
+            if (model == null || model_id.length == 0
+                || ModelDefinition.is_builtin_id (model_id)
+                || model_id != model.hash) {
+                return;
+            }
+            ensure_model_asset (model);
         }
 
         private void ensure_finish_asset (FinishDefinition definition)
@@ -1389,6 +1414,35 @@ namespace Planly.Editor {
                 opening.height, sill);
         }
 
+        public bool set_opening_model (Opening opening, string model_id)
+        {
+            if (opening == null) {
+                return false;
+            }
+            string normalized = model_id ?? "";
+            ModelDefinition? model = null;
+            if (normalized.length > 0) {
+                model = plan.model_lookup (normalized);
+                if (model == null || model.category
+                    != ModelDefinition.category_for_opening (opening.kind)) {
+                    return false;
+                }
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_opening_model (opening, normalized, model)) {
+                return false;
+            }
+            if (model != null) {
+                ensure_model_asset_for_id (normalized, model);
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
         // Raw column move used while dragging, without recording history.
         public bool move_column (Column column, double x, double y)
         {
@@ -1508,7 +1562,7 @@ namespace Planly.Editor {
                     error_reported (_("The selected model cannot be placed as furniture."));
                     return null;
                 }
-                ensure_model_asset (model);
+                ensure_model_asset_for_id (furniture_model_id_value, model);
             } else {
                 item = plan.add_furniture (kind, point_x, point_y);
             }
@@ -1677,8 +1731,8 @@ namespace Planly.Editor {
             if (!plan.set_furniture_model (item, normalized, model)) {
                 return false;
             }
-            if (model != null && normalized == model.hash) {
-                ensure_model_asset (model);
+            if (model != null) {
+                ensure_model_asset_for_id (normalized, model);
             }
             push_history (before, selected_wall_id (), selected_node_id (),
                 selected_opening_id (), selected_column_id (),
@@ -1836,6 +1890,36 @@ namespace Planly.Editor {
             var before = plan.capture_state ();
             if (!plan.set_installation_point_price (point, price)) {
                 return false;
+            }
+            push_history (before, selected_wall_id (), selected_node_id (),
+                selected_opening_id (), selected_column_id (),
+                selected_furniture_id (), selected_installation_point_id (),
+                selected_installation_route_id ());
+            changed ();
+            return true;
+        }
+
+        public bool set_installation_point_model (InstallationPoint point,
+            string model_id)
+        {
+            if (point == null) {
+                return false;
+            }
+            string normalized = model_id ?? "";
+            ModelDefinition? model = null;
+            if (normalized.length > 0) {
+                model = plan.model_lookup (normalized);
+                if (model == null || !ModelDefinition.point_accepts_model (
+                    point.kind, model.category)) {
+                    return false;
+                }
+            }
+            var before = plan.capture_state ();
+            if (!plan.set_installation_point_model (point, normalized, model)) {
+                return false;
+            }
+            if (model != null) {
+                ensure_model_asset_for_id (normalized, model);
             }
             push_history (before, selected_wall_id (), selected_node_id (),
                 selected_opening_id (), selected_column_id (),

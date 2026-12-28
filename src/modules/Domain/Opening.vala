@@ -36,6 +36,9 @@ namespace Planly.Domain {
         public double height { get; internal set; default = DOOR_DEFAULT_HEIGHT; }
         public double sill { get; internal set; default = 0.0; }
 
+        // Imported or bundled 3D model rendered in place of the flat panel.
+        public string model_id { get; internal set; default = ""; }
+
         public Opening (OpeningKind kind, WallSegment wall)
         {
             Object (kind: kind);

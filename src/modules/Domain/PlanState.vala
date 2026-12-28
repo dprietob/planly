@@ -31,6 +31,7 @@ namespace Planly.Domain {
         public double width;
         public double height;
         public double sill;
+        public string model_id;
     }
 
     // Value snapshot of one column.
@@ -128,7 +129,8 @@ namespace Planly.Domain {
                     || !doubles_close (openings[index].offset, other.openings[index].offset)
                     || !doubles_close (openings[index].width, other.openings[index].width)
                     || !doubles_close (openings[index].height, other.openings[index].height)
-                    || !doubles_close (openings[index].sill, other.openings[index].sill)) {
+                    || !doubles_close (openings[index].sill, other.openings[index].sill)
+                    || openings[index].model_id != other.openings[index].model_id) {
                     return false;
                 }
             }
@@ -166,7 +168,8 @@ namespace Planly.Domain {
                     || !doubles_close (point.x, other_point.x)
                     || !doubles_close (point.y, other_point.y)
                     || !doubles_close (point.height, other_point.height)
-                    || !doubles_close (point.price, other_point.price)) {
+                    || !doubles_close (point.price, other_point.price)
+                    || point.model_id != other_point.model_id) {
                     return false;
                 }
             }

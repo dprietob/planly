@@ -153,7 +153,8 @@ namespace Planly.Domain {
                     opening.offset,
                     opening.width,
                     opening.height,
-                    opening.sill
+                    opening.sill,
+                    opening.model_id
                 };
                 opening_cursor++;
             }
@@ -208,6 +209,7 @@ namespace Planly.Domain {
                 opening.width = opening_state.width;
                 opening.height = opening_state.height;
                 opening.sill = opening_state.sill;
+                opening.model_id = opening_state.model_id;
                 opening_list.add (opening);
             }
 

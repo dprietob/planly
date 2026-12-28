@@ -233,20 +233,51 @@ namespace Planly.Project {
                 if (item.model_id.length == 0) {
                     continue;
                 }
-                if (ModelDefinition.is_builtin_id (item.model_id)) {
-                    string? builtin_error;
-                    if (ModelDefinition.from_builtin (item.model_id,
-                        out builtin_error) == null) {
-                        error = _("Furniture %u uses a built-in model that is not available.").printf (
-                            item.id);
-                        return false;
-                    }
+                var model = plan.model_lookup (item.model_id);
+                if (model == null
+                    || (!ModelDefinition.is_builtin_id (item.model_id)
+                        && !ProjectAsset.is_valid_hash (item.model_id))) {
+                    error = _("Furniture %u uses a model that is not available.").printf (
+                        item.id);
+                    return false;
+                }
+                if (model.category != ModelCategory.FURNITURE) {
+                    error = _("Furniture %u uses a model of the wrong category.").printf (
+                        item.id);
+                    return false;
+                }
+            }
+            foreach (var opening in plan.walls.openings ()) {
+                if (opening.model_id.length == 0) {
                     continue;
                 }
-                if (!ProjectAsset.is_valid_hash (item.model_id)
-                    || plan.model_lookup (item.model_id) == null) {
-                    error = _("Furniture %u uses a model that is not embedded in the project.").printf (
-                        item.id);
+                var model = plan.model_lookup (opening.model_id);
+                if (model == null) {
+                    error = _("Opening %u uses a model that is not available.").printf (
+                        opening.id);
+                    return false;
+                }
+                if (model.category != ModelDefinition.category_for_opening (
+                    opening.kind)) {
+                    error = _("Opening %u uses a model of the wrong category.").printf (
+                        opening.id);
+                    return false;
+                }
+            }
+            foreach (var point in plan.installation_points ()) {
+                if (point.model_id.length == 0) {
+                    continue;
+                }
+                var model = plan.model_lookup (point.model_id);
+                if (model == null) {
+                    error = _("Installation point %u uses a model that is not available.").printf (
+                        point.id);
+                    return false;
+                }
+                if (!ModelDefinition.point_accepts_model (point.kind,
+                    model.category)) {
+                    error = _("Installation point %u uses a model of the wrong category.").printf (
+                        point.id);
                     return false;
                 }
             }
