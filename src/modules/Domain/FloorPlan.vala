@@ -1059,6 +1059,36 @@ namespace Planly.Domain {
             return null;
         }
 
+        public Column? column_by_id (uint id)
+        {
+            foreach (var column in column_list) {
+                if (column.id == id) {
+                    return column;
+                }
+            }
+            return null;
+        }
+
+        public WallSegment? wall_by_id (uint id)
+        {
+            foreach (var wall in walls.walls ()) {
+                if (wall.id == id) {
+                    return wall;
+                }
+            }
+            return null;
+        }
+
+        public Opening? opening_by_id (uint id)
+        {
+            foreach (var opening in walls.openings ()) {
+                if (opening.id == id) {
+                    return opening;
+                }
+            }
+            return null;
+        }
+
         // ---- Installations ---------------------------------------------
 
         public int installation_point_count {

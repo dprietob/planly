@@ -280,6 +280,77 @@ namespace PlanlyTests {
             assert_vec3_close (Vec3 (4.1f, 2.5f, 3.1f), maximum);
         });
 
+        GLib.Test.add_func ("/scene/part_picker_selects_nearest_object", () => {
+            var plan = new FloorPlan ();
+            string? error = null;
+            var graph = plan.walls;
+            var n0 = graph.add_node (0.0, 0.0);
+            var n1 = graph.add_node (4.0, 0.0);
+            var n2 = graph.add_node (4.0, 3.0);
+            var n3 = graph.add_node (0.0, 3.0);
+            var bottom = graph.add_wall (n0, n1, 0.2, 2.5, out error);
+            graph.add_wall (n1, n2, 0.2, 2.5, out error);
+            graph.add_wall (n2, n3, 0.2, 2.5, out error);
+            graph.add_wall (n3, n0, 0.2, 2.5, out error);
+            var door = graph.add_opening (bottom[0], OpeningKind.DOOR, 2.0,
+                0.9, 2.1, 0.0, out error);
+            GLib.assert_true (door != null);
+            var item = plan.add_furniture_with_dimensions (
+                FurnitureKind.RECTANGLE, 2.0, 1.5, 1.2, 0.6);
+            plan.skirting_enabled = true;
+            var model = SceneBuilder.build (plan);
+
+            ScenePartKind kind;
+            uint source_id;
+            // Straight down over the piece selects its top face, ignoring
+            // the floor and any skirting or ceiling sun patches.
+            var floor_ray = new Ray (Vec3 (2.0f, 5.0f, 1.5f),
+                Vec3 (0.0f, -1.0f, 0.0f));
+            GLib.assert_true (ScenePicker.pick (model, floor_ray, out kind,
+                out source_id));
+            GLib.assert_true (kind == ScenePartKind.FURNITURE);
+            GLib.assert_cmpuint (item.id, GLib.CompareOperator.EQ, source_id);
+
+            // Through the doorway the door panel is in front of the wall.
+            var door_ray = new Ray (Vec3 (2.0f, 1.0f, -5.0f),
+                Vec3 (0.0f, 0.0f, 1.0f));
+            GLib.assert_true (ScenePicker.pick (model, door_ray, out kind,
+                out source_id));
+            GLib.assert_true (kind == ScenePartKind.DOOR);
+            if (door != null) {
+                GLib.assert_cmpuint (door.id, GLib.CompareOperator.EQ,
+                    source_id);
+            }
+
+            // A solid part of the bottom wall selects the wall itself.
+            var wall_ray = new Ray (Vec3 (0.5f, 1.0f, -5.0f),
+                Vec3 (0.0f, 0.0f, 1.0f));
+            GLib.assert_true (ScenePicker.pick (model, wall_ray, out kind,
+                out source_id));
+            GLib.assert_true (kind == ScenePartKind.WALL);
+            GLib.assert_cmpuint (bottom[0].id, GLib.CompareOperator.EQ,
+                source_id);
+
+            // Rays that only meet the floor select nothing.
+            var empty_ray = new Ray (Vec3 (3.5f, 5.0f, 2.5f),
+                Vec3 (0.0f, -1.0f, 0.0f));
+            GLib.assert_false (ScenePicker.pick (model, empty_ray, out kind,
+                out source_id));
+
+            // Trims and sunlight patches are not selectable objects.
+            GLib.assert_false (ScenePicker.is_selectable (
+                ScenePartKind.SKIRTING));
+            GLib.assert_false (ScenePicker.is_selectable (
+                ScenePartKind.SUN_PATCH));
+            GLib.assert_true (ScenePicker.is_selectable (
+                ScenePartKind.WINDOW));
+            GLib.assert_true (plan.wall_by_id (bottom[0].id) == bottom[0]);
+            GLib.assert_true (plan.opening_by_id (door.id) == door);
+            var column = plan.add_column (1.0, 1.0, 0.3, 0.3, 2.5);
+            GLib.assert_true (plan.column_by_id (column.id) == column);
+            GLib.assert_true (plan.column_by_id (column.id + 100) == null);
+        });
+
         GLib.Test.add_func ("/scene/rotated_furniture_footprint", () => {
             var plan = new FloorPlan ();
             var item = plan.add_furniture_with_dimensions (

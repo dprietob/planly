@@ -15,6 +15,8 @@ namespace Planly.Rendering3D {
         public signal void frame_rendered (double milliseconds, int draw_calls, int triangles);
         public signal void surface_clicked (double x, double y, double height,
             InstallationMount mount);
+        public signal void part_clicked (ScenePartKind kind, uint source_id);
+        public signal void selection_cleared ();
         public signal void finish_requested ();
         public signal void cancel_requested ();
         public signal void delete_requested ();
@@ -85,9 +87,13 @@ namespace Planly.Rendering3D {
                 queue_render ();
             });
             orbit_gesture.drag_end.connect ((offset_x, offset_y) => {
-                if (pick_enabled && !orbit_moved) {
+                if (!orbit_moved) {
                     grab_focus ();
-                    pick_at (orbit_start_x, orbit_start_y);
+                    if (pick_enabled) {
+                        pick_at (orbit_start_x, orbit_start_y);
+                    } else {
+                        pick_part_at (orbit_start_x, orbit_start_y);
+                    }
                 }
             });
             add_controller (orbit_gesture);
@@ -138,9 +144,10 @@ namespace Planly.Rendering3D {
             add_controller (keys);
         }
 
-        // Enables pointer picking while an installation tool is active, so
-        // a plain click places a point or route waypoint on the surface
-        // under the cursor while dragging still orbits the camera.
+        // Enables surface picking while a placement tool is active, so a
+        // plain click places the current item on the surface under the
+        // cursor while dragging still orbits the camera. With the select
+        // tool, a plain click picks an existing scene object instead.
         public void set_pick_enabled (bool enabled)
         {
             pick_enabled = enabled;
@@ -164,6 +171,24 @@ namespace Planly.Rendering3D {
                 return;
             }
             surface_clicked (x, y, world_height, mount);
+        }
+
+        private void pick_part_at (double screen_x, double screen_y)
+        {
+            int width = get_width ();
+            int height = get_height ();
+            if (width <= 0 || height <= 0) {
+                return;
+            }
+            var ray = camera.screen_point_to_ray ((float) screen_x,
+                (float) screen_y, (float) width, (float) height);
+            ScenePartKind kind;
+            uint source_id;
+            if (ScenePicker.pick (scene, ray, out kind, out source_id)) {
+                part_clicked (kind, source_id);
+            } else {
+                selection_cleared ();
+            }
         }
 
         // Queues a high-quality offscreen render to the given image path.

@@ -53,6 +53,7 @@ namespace Planly {
         private Rendering3D.Viewport3D? viewport = null;
         private Project.ProjectStore store;
         private string? current_path = null;
+        private bool closing_after_confirm = false;
 
         private GLib.SimpleAction tool_action;
         private GLib.SimpleAction undo_action;
@@ -100,6 +101,7 @@ namespace Planly {
             setup_menus ();
             register_actions ();
             connect_signals ();
+            close_request.connect (on_close_request);
             load_library_assets ();
             apply_unit_system ();
             update_status ();
@@ -251,6 +253,21 @@ namespace Planly {
             application.set_accels_for_action ("win.zoom-fit", { "<Control>9" });
             application.set_accels_for_action ("win.undo", { "<Control>z" });
             application.set_accels_for_action ("win.redo", { "<Control><Shift>z", "<Control>y" });
+        }
+
+        // Asks before discarding unsaved work when the window is closed
+        // from the titlebar, the keyboard shortcut or the application quit
+        // action.
+        private bool on_close_request ()
+        {
+            if (closing_after_confirm || !controller.modified) {
+                return false;
+            }
+            confirm_discard (_("Close Planly?"), () => {
+                closing_after_confirm = true;
+                close ();
+            });
+            return true;
         }
 
         // ---- Project persistence ---------------------------------------
@@ -816,7 +833,7 @@ namespace Planly {
             controller.tool_changed.connect ((tool) => {
                 tool_action.set_state (new GLib.Variant.string (tool_key (tool)));
                 if (viewport != null) {
-                    viewport.set_pick_enabled (is_installation_tool (tool));
+                    viewport.set_pick_enabled (tool != Editor.EditorTool.SELECT);
                 }
             });
             controller.history_changed.connect (update_history_actions);
@@ -879,8 +896,13 @@ namespace Planly {
                 var created = new Rendering3D.Viewport3D ();
                 created.set_dark (color_theme.is_dark);
                 created.set_plan (controller.plan, true);
-                created.set_pick_enabled (is_installation_tool (controller.tool));
+                created.set_pick_enabled (
+                    controller.tool != Editor.EditorTool.SELECT);
                 created.surface_clicked.connect (on_viewport_surface_clicked);
+                created.part_clicked.connect (on_viewport_part_clicked);
+                created.selection_cleared.connect (() => {
+                    controller.clear_selection ();
+                });
                 created.finish_requested.connect (() => {
                     if (controller.is_drawing_route) {
                         controller.finish_installation_route ();
@@ -917,12 +939,6 @@ namespace Planly {
             }
         }
 
-        private static bool is_installation_tool (Editor.EditorTool tool)
-        {
-            return tool == Editor.EditorTool.INSTALLATION_POINT
-                || tool == Editor.EditorTool.INSTALLATION_ROUTE;
-        }
-
         // Places or routes at the picked surface point, converting world
         // coordinates back to plan coordinates in the domain layer.
         private void on_viewport_surface_clicked (double x, double y,
@@ -933,6 +949,42 @@ namespace Planly {
                     controller.installation_point_kind, mount, x, y, height);
             } else if (controller.tool == Editor.EditorTool.INSTALLATION_ROUTE) {
                 controller.add_route_draft_vertex (x, y, height);
+            } else {
+                controller.place_at (x, y);
+            }
+        }
+
+        // Selects the corresponding plan object when clicking a solid in
+        // the 3D view; the inspector then edits position, size and rotation.
+        private void on_viewport_part_clicked(
+            Rendering3D.ScenePartKind kind, uint source_id)
+        {
+            switch (kind) {
+            case Rendering3D.ScenePartKind.WALL:
+                controller.select_wall (controller.plan.wall_by_id (source_id));
+                break;
+            case Rendering3D.ScenePartKind.DOOR:
+            case Rendering3D.ScenePartKind.WINDOW:
+                controller.select_opening (
+                    controller.plan.opening_by_id (source_id));
+                break;
+            case Rendering3D.ScenePartKind.COLUMN:
+                controller.select_column (
+                    controller.plan.column_by_id (source_id));
+                break;
+            case Rendering3D.ScenePartKind.FURNITURE:
+                controller.select_furniture (controller.furniture_by_id (source_id));
+                break;
+            case Rendering3D.ScenePartKind.INSTALLATION_POINT:
+                controller.select_installation_point (
+                    controller.installation_point_by_id (source_id));
+                break;
+            case Rendering3D.ScenePartKind.INSTALLATION_ROUTE:
+                controller.select_installation_route (
+                    controller.installation_route_by_id (source_id));
+                break;
+            default:
+                break;
             }
         }
 

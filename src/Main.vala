@@ -81,7 +81,13 @@ namespace Planly {
         private void register_actions()
         {
             var quit_action = new SimpleAction("quit", null);
-            quit_action.activate.connect(() => quit());
+            quit_action.activate.connect(() => {
+                if (active_window != null) {
+                    active_window.close();
+                } else {
+                    quit();
+                }
+            });
             add_action(quit_action);
             set_accels_for_action("app.quit", { "<Control>q" });
 
