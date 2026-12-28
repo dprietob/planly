@@ -398,6 +398,42 @@ namespace Planly.Domain {
 
         // Returns the imported model attached to a furniture piece, or null
         // when it is a plain 2D shape or the asset is missing.
+        // Lists the registered models of one category, including the
+        // bundled models that ship with the application.
+        public ModelDefinition[] models_for_category (ModelCategory category)
+        {
+            var matches = new GLib.GenericArray<ModelDefinition> ();
+            ModelDefinition? builtin = null;
+            if (category == ModelCategory.FURNITURE) {
+                builtin = model_lookup (ModelDefinition.BUILTIN_STOOL_ID);
+            }
+            bool has_builtin = false;
+            foreach (var model in model_table.get_values ()) {
+                if (model == null || model.category != category) {
+                    continue;
+                }
+                if (builtin != null && model.hash == builtin.hash) {
+                    has_builtin = true;
+                }
+                matches.add (model);
+            }
+            if (builtin != null && !has_builtin) {
+                matches.add (builtin);
+            }
+            matches.sort ((a, b) => {
+                int name_order = strcmp (a.name.down (), b.name.down ());
+                if (name_order != 0) {
+                    return name_order;
+                }
+                return strcmp (a.hash, b.hash);
+            });
+            ModelDefinition[] result = new ModelDefinition[matches.length];
+            for (uint index = 0; index < matches.length; index++) {
+                result[index] = matches[index];
+            }
+            return result;
+        }
+
         public ModelDefinition? model_for_furniture (Furniture item)
         {
             if (item == null || item.model_id.length == 0) {

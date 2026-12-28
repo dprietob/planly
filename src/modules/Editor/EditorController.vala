@@ -457,6 +457,27 @@ namespace Planly.Editor {
             changed ();
         }
 
+        // Registers the installed global library so every model and finish
+        // is selectable in this project without marking it modified. Payloads
+        // are embedded only when the user actually uses them.
+        public void register_library_assets (ModelDefinition[] models,
+            FinishDefinition[] finishes)
+        {
+            foreach (var model in models) {
+                if (model != null && model.hash.length > 0) {
+                    plan.register_model (model.hash, model);
+                }
+            }
+            foreach (var finish in finishes) {
+                if (finish == null || finish.hash.length == 0) {
+                    continue;
+                }
+                finish_definitions.insert (finish.hash, finish);
+                plan.register_custom_finish (finish.to_material ());
+            }
+            changed ();
+        }
+
         // Registers a library model so it can be chosen and placed. The
         // payload is embedded in the project only when the model is used.
         public bool add_imported_model (ModelDefinition model)

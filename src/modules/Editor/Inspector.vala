@@ -25,6 +25,8 @@ namespace Planly.Editor {
         private Adw.SpinRow node_y_row;
 
         private Adw.PreferencesGroup opening_group;
+        private Adw.ComboRow opening_model_row;
+        private Gtk.Button opening_import_model_button;
         private Adw.SpinRow opening_offset_row;
         private Adw.SpinRow opening_width_row;
         private Adw.SpinRow opening_height_row;
@@ -39,6 +41,7 @@ namespace Planly.Editor {
 
         private Adw.PreferencesGroup furniture_tool_group;
         private Adw.ComboRow furniture_kind_row;
+        private Adw.ComboRow furniture_model_tool_row;
         private Adw.SwitchRow auto_fit_row;
 
         private Adw.PreferencesGroup installation_point_tool_group;
@@ -48,6 +51,8 @@ namespace Planly.Editor {
 
         private Adw.PreferencesGroup installation_point_group;
         private Adw.ActionRow installation_point_kind_row_info;
+        private Adw.ComboRow installation_point_model_row;
+        private Gtk.Button installation_point_import_model_button;
         private Adw.ComboRow installation_point_mount_row;
         private Adw.SpinRow installation_point_x_row;
         private Adw.SpinRow installation_point_y_row;
@@ -64,6 +69,7 @@ namespace Planly.Editor {
 
         private Adw.PreferencesGroup furniture_group;
         private Adw.ActionRow furniture_type_row;
+        private Adw.ComboRow furniture_model_row;
         private Adw.SpinRow furniture_x_row;
         private Adw.SpinRow furniture_y_row;
         private Adw.SpinRow furniture_width_row;
@@ -98,6 +104,18 @@ namespace Planly.Editor {
         private Adw.ComboRow crown_material_row;
         private Adw.SpinRow crown_height_row;
         private Adw.SpinRow crown_price_row;
+
+        private string furniture_tool_model_signature = "";
+        private string furniture_model_signature = "";
+        private string opening_model_signature = "";
+        private string installation_point_model_signature = "";
+        private string floor_finish_signature = "";
+        private string wall_finish_signature = "";
+        private string skirting_finish_signature = "";
+        private string crown_finish_signature = "";
+
+        public signal void import_model_requested (ModelCategory category);
+        public signal void import_finish_requested (FinishCategory category);
 
         private Adw.PreferencesGroup cost_group;
         private Adw.ActionRow cost_furniture_row;
@@ -240,6 +258,37 @@ namespace Planly.Editor {
             var group = new Adw.PreferencesGroup ();
             group.title = _("Opening");
 
+            opening_model_row = new Adw.ComboRow ();
+            opening_model_row.title = _("Model");
+            opening_model_row.notify["selected"].connect (() => {
+                if (updating || controller.selected_opening == null) {
+                    return;
+                }
+                var opening = controller.selected_opening;
+                var models = controller.plan.models_for_category (
+                    ModelDefinition.category_for_opening (opening.kind));
+                uint selected = opening_model_row.selected;
+                if (selected >= 1 && selected <= models.length) {
+                    controller.set_opening_model (opening,
+                        models[selected - 1].hash);
+                } else {
+                    controller.set_opening_model (opening, "");
+                }
+            });
+            group.add (opening_model_row);
+
+            opening_import_model_button = new Gtk.Button.with_label (
+                _("Import model…"));
+            opening_import_model_button.halign = Gtk.Align.CENTER;
+            opening_import_model_button.clicked.connect (() => {
+                var opening = controller.selected_opening;
+                import_model_requested (
+                    opening != null
+                        ? ModelDefinition.category_for_opening (opening.kind)
+                        : ModelCategory.WINDOW);
+            });
+            group.add (opening_import_model_button);
+
             opening_offset_row = new Adw.SpinRow.with_range (0.0, 100.0, 0.05);
             opening_offset_row.title = _("Offset");
             opening_offset_row.subtitle = _("From wall start");
@@ -369,6 +418,25 @@ namespace Planly.Editor {
             furniture_type_row.title = _("Type");
             group.add (furniture_type_row);
 
+            furniture_model_row = new Adw.ComboRow ();
+            furniture_model_row.title = _("Model");
+            furniture_model_row.notify["selected"].connect (() => {
+                if (updating || controller.selected_furniture == null) {
+                    return;
+                }
+                var models = controller.plan.models_for_category (
+                    ModelCategory.FURNITURE);
+                uint selected = furniture_model_row.selected;
+                if (selected >= 1 && selected <= models.length) {
+                    controller.set_furniture_model (
+                        controller.selected_furniture, models[selected - 1].hash);
+                } else {
+                    controller.set_furniture_model (
+                        controller.selected_furniture, "");
+                }
+            });
+            group.add (furniture_model_row);
+
             furniture_x_row = new Adw.SpinRow.with_range (-1000.0, 1000.0, 0.01);
             furniture_x_row.title = _("X");
             furniture_x_row.digits = 2;
@@ -489,6 +557,31 @@ namespace Planly.Editor {
             });
             group.add (furniture_kind_row);
 
+            furniture_model_tool_row = new Adw.ComboRow ();
+            furniture_model_tool_row.title = _("Model");
+            furniture_model_tool_row.notify["selected"].connect (() => {
+                if (updating) {
+                    return;
+                }
+                var models = controller.plan.models_for_category (
+                    ModelCategory.FURNITURE);
+                uint selected = furniture_model_tool_row.selected;
+                if (selected >= 1 && selected <= models.length) {
+                    controller.furniture_model_id = models[selected - 1].hash;
+                } else {
+                    controller.furniture_model_id = "";
+                }
+            });
+            group.add (furniture_model_tool_row);
+
+            var furniture_import_button = new Gtk.Button.with_label (
+                _("Import 3D model…"));
+            furniture_import_button.halign = Gtk.Align.CENTER;
+            furniture_import_button.clicked.connect (() => {
+                import_model_requested (ModelCategory.FURNITURE);
+            });
+            group.add (furniture_import_button);
+
             auto_fit_row = new Adw.SwitchRow ();
             auto_fit_row.title = _("Snap to walls");
             auto_fit_row.subtitle = _("Place free-standing items against the nearest wall");
@@ -570,6 +663,36 @@ namespace Planly.Editor {
             installation_point_kind_row_info = new Adw.ActionRow ();
             installation_point_kind_row_info.title = _("Type");
             group.add (installation_point_kind_row_info);
+
+            installation_point_model_row = new Adw.ComboRow ();
+            installation_point_model_row.title = _("Model");
+            installation_point_model_row.notify["selected"].connect (() => {
+                if (updating || controller.selected_installation_point == null) {
+                    return;
+                }
+                var point = controller.selected_installation_point;
+                var models = controller.plan.models_for_category (
+                    ModelDefinition.category_for_point (point.kind));
+                uint selected = installation_point_model_row.selected;
+                if (selected >= 1 && selected <= models.length) {
+                    controller.set_installation_point_model (point,
+                        models[selected - 1].hash);
+                } else {
+                    controller.set_installation_point_model (point, "");
+                }
+            });
+            group.add (installation_point_model_row);
+
+            installation_point_import_model_button = new Gtk.Button.with_label (
+                _("Import model…"));
+            installation_point_import_model_button.halign = Gtk.Align.CENTER;
+            installation_point_import_model_button.clicked.connect (() => {
+                var point = controller.selected_installation_point;
+                import_model_requested (point != null
+                    ? ModelDefinition.category_for_point (point.kind)
+                    : ModelCategory.SOCKET);
+            });
+            group.add (installation_point_import_model_button);
 
             installation_point_mount_row = new Adw.ComboRow ();
             installation_point_mount_row.title = _("Mount");
@@ -933,6 +1056,14 @@ namespace Planly.Editor {
             });
             group.add (crown_price_row);
 
+            var import_finish_button = new Gtk.Button.with_label (
+                _("Import custom finish…"));
+            import_finish_button.halign = Gtk.Align.CENTER;
+            import_finish_button.clicked.connect (() => {
+                import_finish_requested (FinishCategory.FLOOR);
+            });
+            group.add (import_finish_button);
+
             return group;
         }
 
@@ -957,33 +1088,93 @@ namespace Planly.Editor {
         {
             var row = new Adw.ComboRow ();
             row.title = title;
-            var names = new Gtk.StringList (null);
-            foreach (var material in FinishCatalog.for_category (category)) {
-                names.append (material.label);
-            }
-            row.model = names;
             return row;
         }
 
-        private static FinishMaterial? material_at (FinishCategory category,
+        private FinishMaterial? material_at (FinishCategory category,
             uint index)
         {
-            var materials = FinishCatalog.for_category (category);
+            var materials = controller.plan.finishes_for_category (category);
             if (index >= materials.length) {
                 return null;
             }
             return materials[index];
         }
 
-        private static uint material_index (FinishCategory category, string id)
+        private uint material_index (FinishCategory category, string id)
         {
-            var materials = FinishCatalog.for_category (category);
+            var materials = controller.plan.finishes_for_category (category);
             for (uint index = 0; index < materials.length; index++) {
                 if (materials[index].id == id) {
                     return index;
                 }
             }
             return 0;
+        }
+
+        // Rebuilds a finish combo when the project gained custom finishes
+        // or the unit system changed how prices are shown.
+        private void sync_finish_row (Adw.ComboRow row, FinishCategory category,
+            ref string signature)
+        {
+            var materials = controller.plan.finishes_for_category (category);
+            string current = "%d;".printf ((int) controller.units.system);
+            foreach (var material in materials) {
+                current += material.id + "|" + material.label + ";";
+            }
+            if (current == signature) {
+                return;
+            }
+            var names = new Gtk.StringList (null);
+            foreach (var material in materials) {
+                string label = material.label;
+                if (material.price_per_unit > 0.0) {
+                    if (category == FinishCategory.FLOOR
+                        || category == FinishCategory.WALL) {
+                        label += " · " + controller.units.format_price_per_area (
+                            material.price_per_unit);
+                    } else {
+                        label += " · " + controller.units.format_price_per_length (
+                            material.price_per_unit);
+                    }
+                }
+                names.append (label);
+            }
+            row.model = names;
+            signature = current;
+        }
+
+        // Rebuilds a model combo when the available models changed and
+        // selects the model currently used by the edited element.
+        private void sync_model_row (Adw.ComboRow row,
+            ModelDefinition[] models, string selected_id, ref string signature)
+        {
+            string current = "";
+            foreach (var model in models) {
+                current += model.hash + "|" + model.name + ";";
+            }
+            if (current != signature) {
+                var names = new Gtk.StringList (null);
+                names.append (_("Default"));
+                foreach (var model in models) {
+                    string label = model.name;
+                    if (model.price > 0.0) {
+                        label += " · " + controller.units.format_price (
+                            model.price);
+                    }
+                    names.append (label);
+                }
+                row.model = names;
+                signature = current;
+            }
+            uint selected = 0;
+            for (uint index = 0; index < models.length; index++) {
+                if (models[index].hash == selected_id) {
+                    selected = index + 1;
+                    break;
+                }
+            }
+            row.selected = selected;
         }
 
         private Adw.PreferencesGroup build_cost_group ()
@@ -1113,6 +1304,46 @@ namespace Planly.Editor {
             var furniture = controller.selected_furniture;
             var installation_point = controller.selected_installation_point;
             var installation_route = controller.selected_installation_route;
+
+            sync_finish_row (floor_material_row, FinishCategory.FLOOR,
+                ref floor_finish_signature);
+            sync_finish_row (wall_material_row, FinishCategory.WALL,
+                ref wall_finish_signature);
+            sync_finish_row (skirting_material_row, FinishCategory.SKIRTING,
+                ref skirting_finish_signature);
+            sync_finish_row (crown_material_row, FinishCategory.CROWN,
+                ref crown_finish_signature);
+
+            var furniture_models = controller.plan.models_for_category (
+                ModelCategory.FURNITURE);
+            sync_model_row (furniture_model_tool_row, furniture_models,
+                controller.furniture_model_id, ref furniture_tool_model_signature);
+            if (furniture != null) {
+                sync_model_row (furniture_model_row, furniture_models,
+                    furniture.model_id, ref furniture_model_signature);
+            }
+            if (opening != null) {
+                var opening_models = controller.plan.models_for_category (
+                    ModelDefinition.category_for_opening (opening.kind));
+                sync_model_row (opening_model_row, opening_models,
+                    opening.model_id, ref opening_model_signature);
+            }
+            bool point_has_models = false;
+            if (installation_point != null) {
+                var kind = installation_point.kind;
+                point_has_models = kind == InstallationPointKind.SOCKET
+                    || kind == InstallationPointKind.SWITCH
+                    || kind == InstallationPointKind.FAUCET;
+                if (point_has_models) {
+                    var point_models = controller.plan.models_for_category (
+                        ModelDefinition.category_for_point (kind));
+                    sync_model_row (installation_point_model_row, point_models,
+                        installation_point.model_id,
+                        ref installation_point_model_signature);
+                }
+            }
+            installation_point_model_row.visible = point_has_models;
+            installation_point_import_model_button.visible = point_has_models;
 
             wall_group.visible = wall != null;
             node_group.visible = node != null;

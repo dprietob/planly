@@ -1,3 +1,5 @@
+using Planly.Domain;
+
 namespace Planly {
 
     private delegate void PendingAction ();
@@ -88,9 +90,17 @@ namespace Planly {
 
             lbl_version.label = Config.VERSION;
 
+            inspector.import_model_requested.connect ((category) => {
+                import_model_dialog.begin (category);
+            });
+            inspector.import_finish_requested.connect ((category) => {
+                import_finish_dialog.begin ();
+            });
+
             setup_menus ();
             register_actions ();
             connect_signals ();
+            load_library_assets ();
             apply_unit_system ();
             update_status ();
             update_zoom ();
@@ -115,10 +125,17 @@ namespace Planly {
             project_menu.append_item (new GLib.MenuItem (_("Save"), "win.save-doc"));
             project_menu.append_item (new GLib.MenuItem (_("Save As…"), "win.save-as-doc"));
 
+            var library_menu = new GLib.Menu ();
+            library_menu.append_item (new GLib.MenuItem (
+                _("Import 3D model…"), "win.import-model"));
+            library_menu.append_item (new GLib.MenuItem (
+                _("Import finish…"), "win.import-finish"));
+
             var settings_menu = new GLib.Menu ();
             settings_menu.append_submenu (_("Project"), project_menu);
             settings_menu.append_submenu (_("Appearance"), theme_menu);
             settings_menu.append_submenu (_("Units"), units_menu);
+            settings_menu.append_submenu (_("Library"), library_menu);
             settings_menu.append_item (new GLib.MenuItem (_("Settings"), "win.preferences"));
             settings_menu.append_item (new GLib.MenuItem (_("Keyboard Shortcuts"), "app.shortcuts"));
             settings_menu.append_item (new GLib.MenuItem (_("About Planly"), "app.about"));
@@ -153,7 +170,21 @@ namespace Planly {
             render_action.activate.connect (on_render_activated);
             add_action (render_action);
 
-            add_placeholder_action ("preferences");
+            var preferences_action = new GLib.SimpleAction ("preferences", null);
+            preferences_action.activate.connect (on_preferences_activated);
+            add_action (preferences_action);
+
+            var import_model_action = new GLib.SimpleAction ("import-model", null);
+            import_model_action.activate.connect (() => {
+                import_model_dialog.begin (ModelCategory.FURNITURE);
+            });
+            add_action (import_model_action);
+
+            var import_finish_action = new GLib.SimpleAction ("import-finish", null);
+            import_finish_action.activate.connect (() => {
+                import_finish_dialog.begin ();
+            });
+            add_action (import_finish_action);
 
             tool_action = new GLib.SimpleAction.stateful ("active-tool",
                 GLib.VariantType.STRING, new GLib.Variant.string ("select"));
@@ -238,6 +269,7 @@ namespace Planly {
         private void start_new_document ()
         {
             controller.new_document ();
+            load_library_assets ();
             current_path = null;
             if (viewport != null) {
                 viewport.set_plan (controller.plan, true);
@@ -354,6 +386,7 @@ namespace Planly {
                 return;
             }
             controller.load_plan (loaded_plan, loaded_assets);
+            load_library_assets ();
             current_path = path;
             if (viewport != null) {
                 viewport.set_plan (controller.plan, true);
@@ -505,13 +538,229 @@ namespace Planly {
             }
         }
 
-        private void add_placeholder_action (string name)
+        // Registers the installed global asset library in the current plan
+        // so imported models and finishes are selectable in every project.
+        private void load_library_assets ()
         {
-            var action = new GLib.SimpleAction (name, null);
-            // TODO: implement once project files exist.
-            action.activate.connect (() => {
+            var models = store.library_models ();
+            var finishes = store.library_finishes ();
+            if (models.length == 0 && finishes.length == 0) {
+                return;
+            }
+            controller.register_library_assets (models, finishes);
+        }
+
+        private void on_preferences_activated ()
+        {
+            var dialog = new Adw.PreferencesDialog ();
+            dialog.title = _("Settings");
+            var page = new Adw.PreferencesPage ();
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("General");
+
+            var units_row = new Adw.ComboRow ();
+            units_row.title = _("Measurement system");
+            var units_model = new Gtk.StringList (null);
+            units_model.append (_("Metric (m)"));
+            units_model.append (_("Imperial (ft, in)"));
+            units_row.model = units_model;
+            units_row.selected = settings.get_string ("unit-system") == "imperial"
+                ? 1 : 0;
+            units_row.notify["selected"].connect (() => {
+                if (units_row.selected > 1) {
+                    return;
+                }
+                settings.set_string ("unit-system",
+                    units_row.selected == 1 ? "imperial" : "metric");
             });
-            add_action (action);
+            group.add (units_row);
+
+            var theme_row = new Adw.ComboRow ();
+            theme_row.title = _("Appearance");
+            var theme_model = new Gtk.StringList (null);
+            theme_model.append (_("Follow system"));
+            theme_model.append (_("Light"));
+            theme_model.append (_("Dark"));
+            theme_row.model = theme_model;
+            string scheme = settings.get_string ("color-scheme");
+            theme_row.selected = scheme == "light" ? 1
+                : scheme == "dark" ? 2 : 0;
+            theme_row.notify["selected"].connect (() => {
+                switch (theme_row.selected) {
+                case 1:
+                    settings.set_string ("color-scheme", "light");
+                    break;
+                case 2:
+                    settings.set_string ("color-scheme", "dark");
+                    break;
+                default:
+                    settings.set_string ("color-scheme", "system");
+                    break;
+                }
+            });
+            group.add (theme_row);
+
+            page.add (group);
+            dialog.add (page);
+            dialog.present (this);
+        }
+
+        private async void import_model_dialog (ModelCategory initial_category)
+        {
+            var chooser = new Gtk.FileDialog ();
+            chooser.title = _("Import 3D model");
+            chooser.accept_label = _("Choose");
+            var filter = new Gtk.FileFilter ();
+            filter.name = _("Wavefront OBJ model");
+            filter.add_pattern ("*.obj");
+            filter.add_pattern ("*.OBJ");
+            chooser.default_filter = filter;
+            try {
+                var file = yield chooser.open (this, null);
+                string? path = file.get_path ();
+                if (path != null) {
+                    show_model_import_form (path, initial_category);
+                }
+            } catch (GLib.Error error) {
+                if (error.code != GLib.IOError.CANCELLED) {
+                    report ("%s: %s".printf (_("Could not import the model"),
+                        error.message));
+                }
+            }
+        }
+
+        private void show_model_import_form (string path,
+            ModelCategory initial_category)
+        {
+            string base_name = Path.get_basename (path);
+            if (base_name.down ().has_suffix (".obj")) {
+                base_name = base_name.substring (0, base_name.length - 4);
+            }
+
+            var dialog = new Adw.Dialog ();
+            dialog.title = _("Import 3D model");
+            dialog.content_width = 440;
+            dialog.content_height = 420;
+
+            var outer = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            var page = new Adw.PreferencesPage ();
+            var group = new Adw.PreferencesGroup ();
+            group.title = _("Model details");
+            group.description = _(
+                "The OBJ file and its referenced MTL files are installed in the shared library and embedded in projects that use them.");
+
+            var name_row = new Adw.EntryRow ();
+            name_row.title = _("Name");
+            name_row.text = base_name;
+            name_row.show_apply_button = false;
+            group.add (name_row);
+
+            var category_row = new Adw.ComboRow ();
+            category_row.title = _("Category");
+            var categories = new Gtk.StringList (null);
+            for (int index = 0; index <= (int) ModelCategory.DOOR; index++) {
+                categories.append (ModelDefinition.category_label (
+                    (ModelCategory) index));
+            }
+            category_row.model = categories;
+            category_row.selected = (uint) initial_category
+                <= (uint) ModelCategory.DOOR ? (uint) initial_category : 0;
+            group.add (category_row);
+
+            var price_row = new Adw.SpinRow.with_range (0.0, 1000000.0, 1.0);
+            price_row.title = _("Price");
+            price_row.subtitle = controller.units.price_suffix ();
+            price_row.digits = 2;
+            group.add (price_row);
+
+            page.add (group);
+            outer.append (page);
+
+            var footer = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 12);
+            footer.halign = Gtk.Align.END;
+            footer.margin_start = 18;
+            footer.margin_end = 18;
+            footer.margin_top = 12;
+            footer.margin_bottom = 18;
+            var cancel_button = new Gtk.Button.with_label (_("Cancel"));
+            cancel_button.clicked.connect (() => dialog.close ());
+            footer.append (cancel_button);
+            var import_button = new Gtk.Button.with_label (_("Import"));
+            import_button.add_css_class ("suggested-action");
+            import_button.clicked.connect (() => {
+                string chosen_name = name_row.text.strip ();
+                if (chosen_name.length == 0) {
+                    chosen_name = base_name;
+                }
+                uint selected_category = category_row.selected;
+                if (selected_category > (uint) ModelCategory.DOOR) {
+                    selected_category = 0;
+                }
+                string? error = null;
+                ModelDefinition? model = null;
+                if (!store.import_model (path, chosen_name,
+                    (ModelCategory) selected_category, price_row.value,
+                    out model, out error) || model == null) {
+                    report (error ?? _("The model could not be imported."));
+                    return;
+                }
+                controller.add_imported_model (model);
+                if (model.category == ModelCategory.FURNITURE) {
+                    controller.furniture_model_id = model.hash;
+                } else if (controller.selected_opening != null
+                    && model.category == ModelDefinition.category_for_opening (
+                        controller.selected_opening.kind)) {
+                    controller.set_opening_model (
+                        controller.selected_opening, model.hash);
+                } else if (controller.selected_installation_point != null
+                    && ModelDefinition.point_accepts_model (
+                        controller.selected_installation_point.kind,
+                        model.category)) {
+                    controller.set_installation_point_model (
+                        controller.selected_installation_point, model.hash);
+                }
+                inspector.refresh ();
+                dialog.close ();
+                report (_("Imported model: %s").printf (model.name));
+            });
+            footer.append (import_button);
+            outer.append (footer);
+
+            dialog.child = outer;
+            dialog.present (this);
+        }
+
+        private async void import_finish_dialog ()
+        {
+            var chooser = new Gtk.FileDialog ();
+            chooser.title = _("Import finish");
+            chooser.accept_label = _("Import");
+            var filter = new Gtk.FileFilter ();
+            filter.name = _("Planly finish");
+            filter.add_pattern ("*.json");
+            chooser.default_filter = filter;
+            try {
+                var file = yield chooser.open (this, null);
+                string? path = file.get_path ();
+                if (path == null) {
+                    return;
+                }
+                string? error = null;
+                FinishDefinition? finish = null;
+                if (!store.import_finish (path, out finish, out error)
+                    || finish == null) {
+                    report (error ?? _("The finish could not be imported."));
+                    return;
+                }
+                controller.register_library_finish (finish);
+                inspector.refresh ();
+                report (_("Imported finish: %s").printf (finish.name));
+            } catch (GLib.Error error) {
+                if (error.code != GLib.IOError.CANCELLED) {
+                    report ("%s: %s".printf (_("Could not import the finish"),
+                        error.message));
+                }
+            }
         }
 
         private static Editor.EditorTool tool_from_key (string key)

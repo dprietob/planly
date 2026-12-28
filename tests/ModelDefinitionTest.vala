@@ -309,6 +309,10 @@ namespace PlanlyTests {
                 GLib.assert_true (controller.set_opening_model (opening,
                     door_model.hash));
                 GLib.assert_true (opening.model_id == door_model.hash);
+                GLib.assert_cmpint (1, GLib.CompareOperator.EQ,
+                    controller.project_assets ().length);
+                GLib.assert_true (controller.project_assets ()[0].hash
+                    == door_model.hash);
                 // A socket model cannot be used by a door.
                 GLib.assert_false (controller.set_opening_model (opening,
                     socket_model.hash));
@@ -322,6 +326,8 @@ namespace PlanlyTests {
                 socket_model.hash));
             GLib.assert_true (point.model_id == socket_model.hash);
             GLib.assert_true (doubles_close (point.price, 18.0));
+            GLib.assert_cmpint (2, GLib.CompareOperator.EQ,
+                controller.project_assets ().length);
             GLib.assert_false (controller.set_installation_point_model (point,
                 door_model.hash));
             GLib.assert_true (controller.set_installation_point_model (point,
@@ -591,6 +597,69 @@ namespace PlanlyTests {
                 GLib.assert_true (false);
             }
             project_remove_tree (directory);
+        });
+
+
+        GLib.Test.add_func ("/models/library_registration_and_categories", () => {
+            string? error = null;
+            var furniture = model_definition_from_test (
+                ModelCategory.FURNITURE, 30.0, out error);
+            var door = model_definition_from_test (ModelCategory.DOOR, 90.0,
+                out error);
+            GLib.assert_true (furniture != null);
+            GLib.assert_true (door != null);
+            if (furniture == null || door == null) {
+                return;
+            }
+            var finish = FinishDefinition.from_values ("Custom tile",
+                FinishCategory.FLOOR, 0.2f, 0.3f, 0.4f, FinishPattern.TILES,
+                12.5, out error);
+            GLib.assert_true (finish != null);
+            if (finish == null) {
+                return;
+            }
+            var controller = new EditorController ();
+            ModelDefinition[] models = { furniture, door };
+            FinishDefinition[] finishes = { finish };
+            controller.register_library_assets (models, finishes);
+            GLib.assert_false (controller.modified);
+            GLib.assert_cmpint (0, GLib.CompareOperator.EQ,
+                controller.project_assets ().length);
+
+            var furniture_models = controller.plan.models_for_category (
+                ModelCategory.FURNITURE);
+            var builtin = ModelDefinition.from_builtin (
+                ModelDefinition.BUILTIN_STOOL_ID, out error);
+            GLib.assert_true (builtin != null);
+            bool found_furniture = false;
+            bool found_builtin = false;
+            foreach (var model in furniture_models) {
+                if (model.hash == furniture.hash) {
+                    found_furniture = true;
+                }
+                if (builtin != null && model.hash == builtin.hash) {
+                    found_builtin = true;
+                }
+            }
+            GLib.assert_true (found_furniture);
+            GLib.assert_true (found_builtin);
+            var door_models = controller.plan.models_for_category (
+                ModelCategory.DOOR);
+            GLib.assert_cmpint (1, GLib.CompareOperator.EQ,
+                door_models.length);
+            if (door_models.length == 1) {
+                GLib.assert_true (door_models[0].hash == door.hash);
+            }
+            var floor_finishes = controller.plan.finishes_for_category (
+                FinishCategory.FLOOR);
+            bool found_finish = false;
+            foreach (var material in floor_finishes) {
+                if (material.id == finish.hash) {
+                    found_finish = true;
+                    GLib.assert_true (material.label == "Custom tile");
+                }
+            }
+            GLib.assert_true (found_finish);
         });
     }
 }
