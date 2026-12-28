@@ -2,52 +2,71 @@
 
 # Planly
 
-A simple and fast floor plan editor for the GNOME desktop.
+Planly is a simple, fast floor plan editor for the GNOME desktop, built with
+Vala, GTK 4 and libadwaita. It combines a precise 2D plan editor with a
+real-time OpenGL 3.3 3D view and high-quality photo renders, so amateur
+renovators can draw a home and estimate its space and renovation cost.
 
-Planly lets you draw walls on a canvas at real-world scale (200 px = 1 m)
-and see lengths, angles and areas in pixels and meters as you draw.
+## Features
 
-- Draw walls click by click, open or closed, with straight segments or
-  cubic Bézier curves
-- Hold **Shift** while drawing to snap to the 8 cardinal directions
-  (0°, 45°, 90° …)
-- Architectural dimension lines and vertex angles painted on the canvas
-- Select shapes to move, resize and rotate them; double-click to edit
-  their vertices and Bézier handles
-- Zoom with buttons, Ctrl+wheel or Ctrl + / − / 0, with light, dark or
-  system appearance
+- **2D drawing**: walls snapped to the grid and 8 cardinal directions,
+  movable walls and vertices, editable thickness, length, angle and height,
+  doors, windows and columns, plus architectural labels and dimension lines.
+- **3D view**: real-time OpenGL 3.3 rendering with a free orbit camera,
+  skirting boards, crown moulding, procedural floor/wall finishes, solar
+  orientation and a time-of-day sunlight simulation, and supersampled PNG/JPEG
+  rendering.
+- **Installations**: electrical, network, plumbing and drainage points and
+  routes with mounting surfaces, warnings and per-point/route pricing.
+- **Furniture**: plain 2D shapes extruded into simple 3D solids or imported
+  OBJ/MTL models. Furniture that extends beyond a room is highlighted in red
+  in both views with the overhang shown in the configured units. Wall-mounted
+  items require a wall, and obstacles covering openings or fittings are
+  reported.
+- **Custom assets**: import 3D models for furniture, sockets, switches,
+  faucets, windows and doors, and import custom floor, wall, skirting and
+  crown finishes. Imported assets are installed in a global library shared
+  by all projects and embedded in `.planly` files when used, so opening a
+  project on another device restores them automatically.
+- **Cost estimate**: editable prices for furniture, imported models, finishes,
+  installation points and routes, totaled live in the inspector.
+- **Export**: 2D plan export to JPG or PDF with scale and orientation, plus
+  3D photo render export to PNG or JPEG.
+- **Desktop integration**: metric or imperial units, light/dark/system
+  appearance, keyboard shortcuts, About dialog and GSettings preferences.
 
-Planly is work in progress: project files (save/open/export) and the
-remaining tools (column, bulb, outlet, door, window, faucet, furniture)
-are not implemented yet.
+## Project files and the asset library
 
-## Made for GNOME
+Projects are saved as `.planly` files: ZIP archives containing a versioned
+`manifest.json` and one entry per embedded custom asset under `assets/`.
+Saves are atomic. The global asset library lives at
+`$XDG_DATA_HOME/io.github.dprietob.planly/library/` (usually
+`~/.local/share/io.github.dprietob.planly/library/`), and opening a project
+installs any missing asset into that library.
 
-Planly is built with GTK 4 and libadwaita to feel right at home on the
-GNOME desktop, following the GNOME Human Interface Guidelines and
-respecting the system style.
+Custom finishes are small JSON descriptors:
 
-## Your data stays on your device
-
-Planly keeps everything local: there is no online account and nothing
-leaves your computer. Application preferences such as the theme and
-window state are stored with GSettings, and the drawing palette can be
-edited in `~/.config/planly/colors.conf`.
-
-## Developing and Building
-
-The easiest way to build and run Planly is with [GNOME Builder]: open the
-project and press Run.
-
-To build the Flatpak from the command line:
-
-```shell
-flatpak install flathub org.gnome.Platform//50 org.gnome.Sdk//50
-flatpak-builder --user --install --force-clean build-flatpak io.github.dprietob.planly.yaml
-flatpak run io.github.dprietob.planly
+```json
+{
+  "format": "planly-finish",
+  "format_version": 1,
+  "name": "Terracotta tiles",
+  "category": "floor",
+  "pattern": "tiles",
+  "color": "#b5532f",
+  "price_per_unit": 18.5
+}
 ```
 
-Or build natively with Meson and Ninja:
+Models are selected as Wavefront `.obj` files; Planly bundles the referenced
+`.mtl` files and stores the geometry as a self-describing `planly-model`
+asset. Models can be imported from the main menu (**Library**) or from the
+relevant inspector group.
+
+## Developing and building
+
+The easiest way to build and run Planly is with [GNOME Builder]: open the
+project and press Run. Natively:
 
 ```shell
 meson setup _build
@@ -55,50 +74,74 @@ ninja -C _build
 ./_build/planly
 ```
 
-Run the test suite (unit tests plus desktop/metainfo, translation and
-GSettings validation) with:
+Run the full test suite (unit tests plus desktop, AppStream, translation and
+GSettings validation):
 
 ```shell
-meson test -C _build
+meson test -C _build --print-errorlogs
 ```
 
-Dependencies: Vala, GTK 4 (>= 4.21.1), libadwaita (>= 1.9), Meson, Ninja
-and gettext. On Fedora:
+Dependencies: Vala, Meson, Ninja, gettext, GTK 4 (>= 4.21.1), libadwaita
+(>= 1.9), libepoxy, json-glib and zlib.
+
+On Fedora:
 
 ```shell
-sudo dnf install vala vala-devel gtk4-devel libadwaita-devel meson ninja-build gettext-devel
+sudo dnf install vala vala-devel gtk4-devel libadwaita-devel libepoxy-devel \
+    json-glib-devel zlib-devel meson ninja-build gettext-devel
 ```
 
 On Debian/Ubuntu:
 
 ```shell
-sudo apt install valac libvala-dev libgtk-4-dev libadwaita-1-dev meson ninja-build gettext
+sudo apt install valac libvala-dev libgtk-4-dev libadwaita-1-dev libepoxy-dev \
+    libjson-glib-dev zlib1g-dev meson ninja-build gettext
 ```
 
-### Project structure
+When adding a translatable string to a new source file, add it to
+`po/POTFILES`, update the catalog with `ninja -C _build planly-pot`, and
+keep `po/es.po` in sync; the test suite checks both.
+
+## Packaging and platforms
+
+See [packaging/README.md](packaging/README.md) for Debian/Ubuntu `.deb`
+building, Fedora RPM building, the Flatpak manifest and the documented
+limitations for AppImage and macOS.
+
+Quick links:
+
+- Debian/Ubuntu: `packaging/debian/build-deb.sh`
+- Fedora: `packaging/fedora/planly.spec` and `packaging/fedora/build-rpm.sh`
+- Flatpak: `io.github.dprietob.planly.yaml`
+
+## Made for GNOME
+
+Planly follows the GNOME Human Interface Guidelines and respects the system
+style. Your data stays on your device: there is no account and nothing
+leaves your computer. Projects, imported assets and preferences are stored
+locally.
+
+## Project structure
 
 ```
 planly/
 ├── meson.build
 ├── meson_options.txt
 ├── io.github.dprietob.planly.yaml    # Flatpak manifest
-├── data/                             # desktop, metainfo, gschema, .ui, icons
-├── po/                               # translations (POTFILES)
-├── tests/                            # unit tests + data/i18n checks
+├── data/                             # desktop, metainfo, gschema, .ui, icons, models
+├── po/                               # translations and POTFILES
+├── packaging/                        # Debian/Fedora packaging notes and scripts
+├── tests/                            # unit tests and data/i18n validation
 └── src/
-    ├── Main.vala                     # Application entry point
-    ├── Window.vala                   # shell: composition root and wiring
-    └── modules/Canvas/
-        ├── models/                   # Shape, Wall, Vertex, enums
-        ├── validators/               # WallStoreValidator
-        ├── actions/                  # one action per canvas operation
-        ├── controllers/              # CanvasController (owns the shape store)
-        ├── services/                 # DrawingMath, ColorTheme
-        └── ui/                       # Scene, ToolBar, WallRenderer
+    ├── Main.vala                     # application entry point and actions
+    ├── Window.vala                   # window shell, menus, dialogs and wiring
+    └── modules/
+        ├── Domain/                   # walls, openings, furniture, finishes, costs
+        ├── Editor/                   # controller, camera, inspector, exporters
+        ├── Rendering3D/              # OpenGL scene, solar light, photo export
+        ├── AssetImport/              # OBJ/MTL parser
+        ├── Geometry/                 # vectors, matrices, meshes, boxes
+        └── Project/                  # ZIP project format and asset library
 ```
-
-When adding a translatable string to a new file, add the file to
-`po/POTFILES` and refresh the catalog with `ninja -C _build planly-pot`;
-the test suite checks both.
 
 [GNOME Builder]: https://apps.gnome.org/Builder/

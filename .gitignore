@@ -1,5 +1,5 @@
 # Meson build directories
-_build/
+_build*/
 
 # Flatpak build artifacts
 .flatpak-builder/
