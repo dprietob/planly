@@ -1079,16 +1079,18 @@ namespace Planly {
         // transaction; the viewport streams the pointer ray while dragging.
         private void on_viewport_part_drag_started (
             Rendering3D.ScenePartKind kind, uint source_id,
-            Geometry.Ray ray)
+            Geometry.Ray ray, bool shift, bool control)
         {
             select_scene_part (kind, source_id);
             var drag_kind = drag_kind_for (kind);
             if (drag_kind == Editor.ObjectDragKind.NONE) {
                 return;
             }
+            var drag_mode = Editor.ObjectDrag.mode_for (drag_kind, shift,
+                control);
             controller.begin_edit ();
             object_drag = new Editor.ObjectDrag (controller);
-            if (!object_drag.begin (drag_kind, source_id, ray)) {
+            if (!object_drag.begin (drag_kind, source_id, ray, drag_mode)) {
                 object_drag = null;
                 controller.finish_edit ();
             }

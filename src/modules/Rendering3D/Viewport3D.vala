@@ -17,7 +17,7 @@ namespace Planly.Rendering3D {
             InstallationMount mount);
         public signal void part_clicked (ScenePartKind kind, uint source_id);
         public signal void part_drag_started (ScenePartKind kind,
-            uint source_id, Geometry.Ray ray);
+            uint source_id, Geometry.Ray ray, bool shift, bool control);
         public signal void part_dragged (Geometry.Ray ray);
         public signal void part_drag_ended ();
         public signal void selection_cleared ();
@@ -93,7 +93,14 @@ namespace Planly.Rendering3D {
                         if (ScenePicker.pick (scene, ray, out kind,
                             out source_id) && is_draggable (kind)) {
                             dragging_part = true;
-                            part_drag_started (kind, source_id, ray);
+                            var modifiers =
+                                orbit_gesture.get_current_event_state ();
+                            bool shift = (modifiers
+                                & Gdk.ModifierType.SHIFT_MASK) != 0;
+                            bool control = (modifiers
+                                & Gdk.ModifierType.CONTROL_MASK) != 0;
+                            part_drag_started (kind, source_id, ray, shift,
+                                control);
                         }
                     }
                 }

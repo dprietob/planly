@@ -1417,6 +1417,22 @@ namespace Planly.Editor {
             return true;
         }
 
+        // Raw opening resize used while dragging, without recording history.
+        public bool resize_opening (Opening opening, double width,
+            double height, double sill)
+        {
+            if (opening == null) {
+                return false;
+            }
+            string? error = null;
+            if (!plan.walls.resize_opening (opening, width, height, sill,
+                out error)) {
+                return false;
+            }
+            changed ();
+            return true;
+        }
+
         public bool set_opening_width (Opening opening, double width)
         {
             return opening != null && set_opening_size (opening, width, opening.height,
@@ -1701,6 +1717,19 @@ namespace Planly.Editor {
         public bool set_furniture_depth (Furniture item, double depth)
         {
             return item != null && set_furniture_size (item, item.width, depth);
+        }
+
+        // Raw furniture rotation used while dragging, without history.
+        public bool rotate_furniture (Furniture item, double degrees)
+        {
+            if (item == null) {
+                return false;
+            }
+            bool rotated = plan.rotate_furniture (item, degrees);
+            if (rotated) {
+                changed ();
+            }
+            return rotated;
         }
 
         public bool set_furniture_rotation (Furniture item, double degrees)

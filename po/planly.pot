@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: planly\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:45+0100\n"
+"POT-Creation-Date: 2026-12-28 20:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -539,120 +539,120 @@ msgstr ""
 msgid "The wall is too short for this opening."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1564
+#: src/modules/Editor/EditorController.vala:1580
 msgid "Paintings and shelves need a wall."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1577
+#: src/modules/Editor/EditorController.vala:1593
 msgid "The selected model is not available."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1583
+#: src/modules/Editor/EditorController.vala:1599
 msgid "The selected model cannot be placed as furniture."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:1782
+#: src/modules/Editor/EditorController.vala:1811
 msgid "There are no walls to fit this item against."
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2142
+#: src/modules/Editor/EditorController.vala:2171
 msgid "Wall-mounted points must sit on a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2144
+#: src/modules/Editor/EditorController.vala:2173
 msgid "Point is above the top of its wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2146
+#: src/modules/Editor/EditorController.vala:2175
 msgid "Add walls before routing cables or pipes"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2171
+#: src/modules/Editor/EditorController.vala:2200
 msgid "Painting must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2174
+#: src/modules/Editor/EditorController.vala:2203
 msgid "Shelf must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2176
+#: src/modules/Editor/EditorController.vala:2205
 msgid "Must be placed against a wall"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2178
+#: src/modules/Editor/EditorController.vala:2207
 #, c-format
 msgid "Outside the room by %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2181
+#: src/modules/Editor/EditorController.vala:2210
 msgid "Blocks a door"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2183
+#: src/modules/Editor/EditorController.vala:2212
 msgid "Obstructs a window"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2185
+#: src/modules/Editor/EditorController.vala:2214
 msgid "Blocks the door swing"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2189
+#: src/modules/Editor/EditorController.vala:2218
 msgid "Blocks a socket"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2191
+#: src/modules/Editor/EditorController.vala:2220
 msgid "Blocks a switch"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2193
+#: src/modules/Editor/EditorController.vala:2222
 msgid "Blocks a faucet"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2195
+#: src/modules/Editor/EditorController.vala:2224
 msgid "Blocks an installation point"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2738
+#: src/modules/Editor/EditorController.vala:2767
 #, c-format
 msgid "Door · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2742
+#: src/modules/Editor/EditorController.vala:2771
 #, c-format
 msgid "Window · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2747
+#: src/modules/Editor/EditorController.vala:2776
 #, c-format
 msgid "Column · %s × %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2771
+#: src/modules/Editor/EditorController.vala:2800
 #, c-format
 msgid "Wall · %s · %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2776
+#: src/modules/Editor/EditorController.vala:2805
 #, c-format
 msgid "Vertex · %s, %s"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2782
+#: src/modules/Editor/EditorController.vala:2811
 msgid "No walls yet"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2784
+#: src/modules/Editor/EditorController.vala:2813
 #, c-format
 msgid "%d wall"
 msgid_plural "%d walls"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/modules/Editor/EditorController.vala:2791
+#: src/modules/Editor/EditorController.vala:2820
 msgid "No closed rooms"
 msgstr ""
 
-#: src/modules/Editor/EditorController.vala:2793
+#: src/modules/Editor/EditorController.vala:2822
 #, c-format
 msgid "%d room · %s"
 msgid_plural "%d rooms · %s"
